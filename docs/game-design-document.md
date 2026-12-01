@@ -628,6 +628,31 @@ coups are now one feature among many:
 ---
 
 ## 14. UI and art direction
+
+### 14.0 The player reads documents, not data (built)
+The numbers drive the simulation; the player never sees them. Everything about people and
+countries is written the way an intelligence service would write it:
+
+- **Documents** (`ui/documents/`): every file opens as a typed sheet of paper with a
+  classification marking (SECRET, TOP SECRET...), a file number and date, To / From / Subject,
+  a signature and sometimes a rubber stamp (UNDER SUSPICION, CONFIRMED, COMPROMISED, IN HAND,
+  AWAITING DECISION, REVIEWED, DISMISSED). Fonts: Courier Prime (typed text) and Special Elite
+  (stamps), both free (`assets/fonts/`, licences included).
+- **Personal files** are prose. Attributes the service is reasonably sure about become
+  sentences grouped by certainty: *"She is probably open to money. He may be careless with
+  secrets."* (phrases per attribute and band in `data/attribute_phrases.json`). "Moderate"
+  results are left out as uninformative. Unknowns appear as **Gaps in the file** ("Not yet
+  established: his nerve, honesty and discretion"). Suspicions are sentences without evidence
+  counts. Known traits are listed by name.
+- **Country briefs and the map card** describe stability and the security service in words
+  (restless, stable...; weak, formidable...).
+- **Government confidence** (trust) is words: strong, firm, shaky, weak, almost gone. Reviews say
+  whether confidence grew or weakened.
+- **What stays as numbers:** the currencies (funds, man-hours, red tape), because the player
+  budgets with them; dates; and objective progress ("2 of 3").
+- **Developer view:** F12 (debug builds only) shows the hidden truth in blue inside documents
+  (true traits and attributes, readiness, plans, planted reports) and a Plots document.
+
 - **Look:** Cold War archive. Paper dossiers, typewriter fonts, stamps, telex printouts,
   muted colours with a red accent (`ui/common/palette.gd`).
 - **Main screen:** the **world map** in the style of a relief atlas (built, with a placeholder

@@ -12,6 +12,8 @@ signal month_started(date: GameDate)
 signal year_started(date: GameDate)
 signal game_ended()
 signal speed_changed(speed: int, paused: bool)
+## The developer view (F12) was switched on or off.
+signal debug_reveal_changed(on: bool)
 ## An intelligence report arrived.
 signal report_received(report: Dictionary)
 ## The list of opportunities changed (new, expired, accepted, declined).

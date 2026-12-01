@@ -1,0 +1,230 @@
+[
+    {
+        "id": "loyalty_to_regime",
+        "name": "Loyalty to Regime",
+        "topic": "loyalty to the government",
+        "bands": [
+            "openly hostile to the government",
+            "no friend of the government",
+            "neither loyal nor disloyal to the government",
+            "loyal to the government",
+            "devoted to the regime"
+        ]
+    },
+    {
+        "id": "leak_risk",
+        "name": "Leak Risk",
+        "topic": "discretion",
+        "bands": [
+            "very discreet",
+            "discreet",
+            "neither discreet nor careless with secrets",
+            "careless with secrets",
+            "a serious security risk"
+        ]
+    },
+    {
+        "id": "bribe_susceptibility",
+        "name": "Bribe Susceptibility",
+        "topic": "attitude to money",
+        "bands": [
+            "beyond the reach of bribes",
+            "hard to buy",
+            "not obviously open to money",
+            "open to money",
+            "easily bought"
+        ]
+    },
+    {
+        "id": "blackmail_vulnerability",
+        "name": "Blackmail Vulnerability",
+        "topic": "vulnerability to pressure",
+        "bands": [
+            "without anything to hide",
+            "hard to pressure",
+            "not obviously vulnerable to pressure",
+            "vulnerable to pressure",
+            "wide open to blackmail"
+        ]
+    },
+    {
+        "id": "ambition",
+        "name": "Ambition",
+        "topic": "ambition",
+        "bands": [
+            "without ambition",
+            "content with the post held",
+            "modestly ambitious",
+            "ambitious",
+            "consumed by ambition"
+        ]
+    },
+    {
+        "id": "honesty",
+        "name": "Honesty",
+        "topic": "honesty",
+        "bands": [
+            "a habitual liar",
+            "not always truthful",
+            "as honest as most",
+            "honest",
+            "scrupulously honest"
+        ]
+    },
+    {
+        "id": "courage",
+        "name": "Courage",
+        "topic": "nerve",
+        "bands": [
+            "a coward under pressure",
+            "timid",
+            "of ordinary nerve",
+            "brave",
+            "fearless"
+        ]
+    },
+    {
+        "id": "competence",
+        "name": "Competence",
+        "topic": "ability",
+        "bands": [
+            "incompetent",
+            "of limited ability",
+            "competent",
+            "capable",
+            "highly capable"
+        ]
+    },
+    {
+        "id": "willingness_to_use_force",
+        "name": "Willingness to Use Force",
+        "topic": "attitude to violence",
+        "bands": [
+            "opposed to violence",
+            "reluctant to use force",
+            "willing to use force when ordered",
+            "quick to use force",
+            "ready to use any violence"
+        ]
+    },
+    {
+        "id": "momentum_sensitivity",
+        "name": "Momentum Sensitivity",
+        "topic": "steadiness",
+        "bands": [
+            "unmoved by which way the wind blows",
+            "steady in allegiances",
+            "inclined at times to follow the winning side",
+            "a follower of the winning side",
+            "a pure opportunist"
+        ]
+    },
+    {
+        "id": "recruit_difficulty",
+        "name": "Recruitment Difficulty",
+        "topic": "approachability",
+        "bands": [
+            "easy to approach",
+            "approachable",
+            "neither easy nor hard to approach",
+            "hard to approach",
+            "nearly impossible to approach"
+        ]
+    },
+    {
+        "id": "vengefulness",
+        "name": "Vengefulness",
+        "topic": "resentment",
+        "bands": [
+            "forgiving",
+            "not one to hold grudges",
+            "as resentful as anyone",
+            "vengeful",
+            "implacably vengeful"
+        ]
+    },
+    {
+        "id": "charisma",
+        "name": "Charisma",
+        "topic": "presence",
+        "bands": [
+            "colourless in company",
+            "unimpressive in public",
+            "an ordinary speaker",
+            "a persuasive personality",
+            "a magnetic personality"
+        ]
+    },
+    {
+        "id": "discipline",
+        "name": "Discipline",
+        "topic": "discipline",
+        "bands": [
+            "undisciplined",
+            "careless in habits",
+            "reasonably disciplined",
+            "disciplined",
+            "rigidly disciplined"
+        ]
+    },
+    {
+        "id": "popularity_with_troops",
+        "name": "Popularity with Troops",
+        "topic": "standing with the troops",
+        "bands": [
+            "despised by the troops",
+            "unpopular with the troops",
+            "tolerated by the troops",
+            "popular with the troops",
+            "idolised by the troops"
+        ]
+    },
+    {
+        "id": "public_reputation",
+        "name": "Public Reputation",
+        "topic": "public standing",
+        "bands": [
+            "widely despised",
+            "poorly regarded by the public",
+            "little known to the public",
+            "well regarded by the public",
+            "a public hero"
+        ]
+    },
+    {
+        "id": "piety",
+        "name": "Piety",
+        "topic": "faith",
+        "bands": [
+            "openly irreligious",
+            "indifferent to religion",
+            "conventionally religious",
+            "devout",
+            "deeply devout"
+        ]
+    },
+    {
+        "id": "health",
+        "name": "Health",
+        "topic": "health",
+        "bands": [
+            "in very poor health",
+            "in poor health",
+            "in ordinary health",
+            "in good health",
+            "in robust health"
+        ]
+    },
+    {
+        "id": "wealth",
+        "name": "Wealth",
+        "topic": "means",
+        "bands": [
+            "in serious debt",
+            "short of money",
+            "comfortably off",
+            "wealthy",
+            "very rich"
+        ]
+    }
+]

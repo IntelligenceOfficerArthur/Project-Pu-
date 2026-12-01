@@ -47,6 +47,7 @@ var _drag_moved := 0.0
 
 
 func _ready() -> void:
+	theme = Typewriter.theme()
 	_map = MapData.load_from()
 	_id_image = COUNTRY_IDS.get_image()
 	for c: Country in GameState.session.world.countries.values():
@@ -176,7 +177,7 @@ func _refresh_palette() -> void:
 		_palette_image.set_pixel(index, 0, col)
 	_palette_texture.update(_palette_image)
 	_legend.text = ["Political map", "Blocs: blue = Western, red = Eastern, grey = Non-aligned",
-			"Stability: red = unstable, green = stable"][_mode] + "    ·    Red hatching = unrest"
+			"Stability: red = unstable, green = stable"][_mode] + "  ·  Red hatching = unrest"
 
 
 func _country_color(c: Country) -> Color:
@@ -249,6 +250,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.toggle_pause()
 		KEY_1, KEY_2, KEY_3, KEY_4:
 			GameState.set_speed(key.keycode - KEY_0)
+		KEY_F12:
+			GameState.toggle_debug_reveal()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -286,8 +289,8 @@ func _build_overlay() -> void:
 	row.add_theme_constant_override("separation", 8)
 	bar.add_child(row)
 	_clock_label = Label.new()
-	_clock_label.custom_minimum_size = Vector2(320, 0)
-	_clock_label.add_theme_font_size_override("font_size", 20)
+	_clock_label.custom_minimum_size = Vector2(290, 0)
+	_clock_label.add_theme_font_size_override("font_size", 17)
 	_clock_label.add_theme_color_override("font_color", Palette.INK)
 	row.add_child(_clock_label)
 	_pause_button = _make_button(row, "Pause", GameState.toggle_pause)
@@ -295,6 +298,8 @@ func _build_overlay() -> void:
 		_speed_buttons.append(_make_button(row, ">".repeat(i), GameState.set_speed.bind(i)))
 	_resources_label = Label.new()
 	_resources_label.add_theme_color_override("font_color", Palette.INK)
+	_resources_label.add_theme_font_size_override("font_size", 13)
+	_resources_label.clip_text = true
 	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(_resources_label)
@@ -335,7 +340,9 @@ func _build_overlay() -> void:
 	_agenda_text = RichTextLabel.new()
 	_agenda_text.bbcode_enabled = true
 	_agenda_text.add_theme_color_override("default_color", Palette.INK)
-	_agenda_text.add_theme_font_size_override("normal_font_size", 14)
+	_agenda_text.add_theme_font_override("bold_font", Typewriter.bold())
+	_agenda_text.add_theme_font_override("italics_font", Typewriter.italic())
+	_agenda_text.add_theme_font_size_override("normal_font_size", 13)
 	_agenda_text.add_theme_font_size_override("bold_font_size", 15)
 	_agenda_text.add_theme_font_size_override("italics_font_size", 13)
 	agenda_panel.add_child(_agenda_text)
@@ -417,7 +424,7 @@ func _refresh_info() -> void:
 		"[b][font_size=22]%s[/font_size][/b]%s" % [c.name, tags],
 		"Capital: %s" % c.capital,
 		"%s · %s" % [Data.get_entry("regime_types", c.regime_type).get("name", ""), Data.get_entry("blocs", c.bloc).get("name", "")],
-		"Leader: %s" % (leader.display_name() if leader != null else "—"),
-		"Population: %.1f million" % c.population_millions,
-		"Stability %d" % c.stability,
+		"Leader: %s" % (leader.display_name() if leader != null else "unknown"),
+		"Population: about %d million" % maxi(1, roundi(c.population_millions)),
+		"The country is %s." % DocumentWriter.situation_words(c.stability),
 	])

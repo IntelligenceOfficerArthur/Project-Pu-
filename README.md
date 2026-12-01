@@ -68,8 +68,9 @@ docs/            Design and research documents
 - **World map** (opens when a game starts): drag to pan, mouse wheel to zoom, click a country.
   Map modes: Political, Blocs, Stability. **Desk** opens the debug desk. The top bar shows funds,
   man-hours, red tape and government trust; the panel on the right shows the government's agenda.
-- **Debug desk:** countries and their people, opportunities (Accept/Decline, with their cost),
-  reports and government reviews, dossiers. **Agenda** shows the agenda. **Map** goes back.
+- **Desk:** countries and their people, proposals (Approve/Reject), reports; every file opens
+  as a typed document. **Directive** shows the government's agenda. **Map** goes back.
+- **F12** (debug builds only): developer view with the hidden truth and the Plots document.
 
 ## Rules of the codebase
 - **Simulation is separate from presentation.** `core/` must not depend on `ui/`. The UI

@@ -129,8 +129,15 @@ func _make_objective(spec: Dictionary, priority_id: String, id: int) -> Dictiona
 		objective["target_id"] = target.id
 		objective["count"] = 1
 		target_name = target.display_name()
-	objective["text"] = str(spec.get("text", "")).replace("{count}", str(objective["count"])).replace("{target}", target_name)
+	objective["text"] = _plural(str(spec.get("text", "")).replace("{count}", str(objective["count"])).replace("{target}", target_name), int(objective["count"]))
 	return objective
+
+
+## "Uncover 1 secret(s)" -> "Uncover a secret"; "Uncover 2 secret(s)" -> "Uncover 2 secrets".
+static func _plural(text: String, count: int) -> String:
+	if count == 1:
+		return text.replace("1 secret(s)", "a secret").replace("1 sign(s)", "a sign").replace("(s)", "")
+	return text.replace("(s)", "s")
 
 
 ## Active people (not the player) who match an objective's roles and scope.
@@ -225,7 +232,12 @@ func review() -> Dictionary:
 		lines.append("Achieved: %s." % text)
 	for text in missed:
 		lines.append("Not achieved: %s." % text)
-	lines.append("Government trust %s by %d, now %d." % ["rises" if change >= 0 else "falls", absi(change), service.trust])
+	if change > 0:
+		lines.append("The government's confidence in the service has grown.")
+	elif change < 0:
+		lines.append("The government's confidence in the service has weakened.")
+	else:
+		lines.append("The government's confidence in the service is unchanged.")
 
 	var dismissed_now := service.trust < DISMISSAL_TRUST
 	if dismissed_now:

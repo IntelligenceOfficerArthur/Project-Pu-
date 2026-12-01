@@ -3,13 +3,28 @@ extends RefCounted
 ## Text for the service's resources and agenda, shared by the map and the desk.
 
 
-## "Funds 80k · Man-hours 40 of 96 free · Red tape 3 · Trust 50"
+## "Funds 80k · Man-hours 40/96 · Red tape 3 · Confidence: firm" (free/total man-hours)
+## The currencies are numbers (the player budgets with them); the government's
+## confidence is words: the number behind it stays hidden.
 static func resources_line() -> String:
 	var s: GameSession = GameState.session
 	var capacity := ServiceState.man_hours_capacity(s.world)
 	var free: int = GameState.opportunities.man_hours_free() if GameState.opportunities != null else capacity
-	return "Funds %dk  ·  Man-hours %d of %d free  ·  Red tape %d  ·  Trust %d" % [
-		s.service.money, free, capacity, s.service.red_tape, s.service.trust]
+	return "Funds %dk · Man-hours %d/%d · Red tape %d · Confidence: %s" % [
+		s.service.money, free, capacity, s.service.red_tape, trust_words(s.service.trust)]
+
+
+## The government's confidence in the service, in words.
+static func trust_words(trust: int) -> String:
+	if trust >= 80:
+		return "strong"
+	if trust >= 60:
+		return "firm"
+	if trust >= 40:
+		return "shaky"
+	if trust >= 25:
+		return "weak"
+	return "almost gone"
 
 
 ## The current agenda as BBCode: priorities, objectives with progress, review date.
@@ -34,8 +49,10 @@ static func agenda_bbcode() -> String:
 				continue
 			var p: Array[int] = GameState.agenda.progress(o)
 			var done := p[0] >= p[1]
-			var mark := "[color=#2e6b34]✔[/color]" if done else "☐"
-			lines.append("%s %s  [color=#5a554c](%d/%d)[/color]" % [mark, o["text"], p[0], p[1]])
+			var mark := "[color=#2e6b34][x][/color]" if done else "[ ]"
+			lines.append("%s %s  [color=#5a554c](%d of %d)[/color]" % [mark, o["text"], p[0], p[1]])
+	lines.append("")
+	lines.append("[i]The government's confidence: %s.[/i]" % trust_words(s.service.trust))
 	return "\n".join(lines)
 
 

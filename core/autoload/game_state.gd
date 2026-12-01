@@ -18,6 +18,9 @@ var simulation: Simulation = null
 var opportunities: OpportunitySystem = null
 var agenda: AgendaSystem = null
 var actors: ActorSystem = null
+## Developer view: shows the hidden truth (true values, plans, plants).
+## Toggled with F12 in debug builds only; never shown to players otherwise.
+var debug_reveal: bool = false
 var speed: int = 1
 var paused: bool = true
 var _hour_accumulator: float = 0.0
@@ -100,6 +103,12 @@ func _process(delta: float) -> void:
 	_hour_accumulator -= hours
 	simulation.advance(hours)
 	EventBus.time_advanced.emit(session.tick)
+
+
+func toggle_debug_reveal() -> void:
+	if OS.is_debug_build():
+		debug_reveal = not debug_reveal
+		EventBus.debug_reveal_changed.emit(debug_reveal)
 
 
 func set_paused(value: bool) -> void:

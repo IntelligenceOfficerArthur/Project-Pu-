@@ -162,3 +162,11 @@ func test_sign_leads_are_valid() -> void:
 	for t in registry.get_all("traces"):
 		var sus := str(t.get("suspicion", ""))
 		assert_true(sus == "" or not registry.get_entry("suspicions", sus).is_empty(), "trace '%s' has unknown suspicion" % t["id"])
+
+
+func test_every_attribute_has_phrases() -> void:
+	for a in registry.get_all("character_attributes"):
+		var p := registry.get_entry("attribute_phrases", a["id"])
+		assert_false(p.is_empty(), "attribute '%s' has no phrases" % a["id"])
+		if not p.is_empty():
+			assert_eq(p.get("bands", []).size(), Likelihood.BANDS.size(), "'%s' needs one phrase per band" % a["id"])

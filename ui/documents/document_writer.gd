@@ -1,0 +1,448 @@
+class_name DocumentWriter
+extends RefCounted
+## Turns game data into documents for DocumentView: what the player reads.
+##
+## The rule: the player reads what an intelligence service would write.
+## Hidden numbers (attributes, stability, evidence weights, readiness) drive the
+## simulation but never appear; they become words. Unknowns are listed as gaps
+## in the file. The truth is only shown in debug mode (F12, GameState.debug_reveal).
+
+const DEBUG_COLOR := "#1d4f91"
+
+
+# --- Personal files ----------------------------------------------------------
+
+static func person(c: Character) -> Dictionary:
+	var world: World = GameState.session.world
+	var stamp := ""
+	if c.status == "arrested":
+		stamp = "ARRESTED"
+	elif c.status == "exiled":
+		stamp = "IN EXILE"
+	elif _max_suspicion(c) >= 0.63:
+		stamp = "UNDER SUSPICION"
+	return {
+		"classification": "SECRET",
+		"file": "PERSONAL FILE No. %s" % _number(c.id),
+		"date": GameState.session.date.format_long(),
+		"title": "Personal file",
+		"subject": c.display_name(),
+		"body": person_body(c),
+		"signature": "Records Section, Counter-Intelligence Directorate",
+		"stamp": stamp,
+	}
+
+
+static func person_body(c: Character) -> String:
+	var world: World = GameState.session.world
+	var country := world.get_country(c.country_id)
+	var lines: Array[String] = []
+	lines.append("[b]Name:[/b] %s" % c.full_name())
+	lines.append("[b]Position:[/b] %s" % _position(c))
+	lines.append("[b]Country:[/b] %s" % country.name)
+	lines.append("[b]Born:[/b] %d" % c.birth_year)
+	var factions: Array[String] = []
+	for f in c.faction_ids:
+		factions.append(str(Data.get_entry("factions", f).get("name", f)))
+	if not factions.is_empty():
+		lines.append("[b]Circles:[/b] %s" % _join(factions))
+	if c.status != "active":
+		lines.append("[b]Status:[/b] %s" % c.status)
+
+	lines.append("")
+	lines.append("[b]ASSESSMENT[/b]")
+	lines.append(assessment(c))
+
+	var habits := known_traits(c)
+	if habits != "":
+		lines.append("")
+		lines.append("[b]CHARACTER AND HABITS[/b]")
+		lines.append(habits)
+
+	var suspicions := suspicion_prose(c)
+	if suspicions != "":
+		lines.append("")
+		lines.append("[b]SUSPICIONS[/b]")
+		lines.append(suspicions)
+
+	var gaps := unknowns(c)
+	if gaps != "":
+		lines.append("")
+		lines.append("[b]GAPS IN THE FILE[/b]")
+		lines.append(gaps)
+
+	var refs := file_references(c)
+	if refs != "":
+		lines.append("")
+		lines.append("[b]FILE REFERENCES[/b]")
+		lines.append(refs)
+
+	if GameState.debug_reveal:
+		lines.append("")
+		lines.append(_debug_person(c))
+	return "\n".join(lines)
+
+
+static func _position(c: Character) -> String:
+	var role := str(Data.get_entry("roles", c.role).get("name", c.role))
+	if c.id == GameState.session.world.player_character_id:
+		return "Director of the intelligence service (yourself)"
+	for g: Group in GameState.session.world.groups.values():
+		if g.commander_id == c.id:
+			return "%s, commanding the %s" % [role, g.name]
+	return role
+
+
+## "He is almost certainly loyal to the government and in good health. He is
+## probably open to money. He may be careless with secrets."
+static func assessment(c: Character) -> String:
+	var knowledge: Knowledge = GameState.session.knowledge
+	var by_word := {"almost certainly": [], "probably": [], "possibly": []}
+	for entry in Data.get_all("attribute_phrases"):
+		var attribute := Data.get_entry("character_attributes", entry["id"])
+		var e := knowledge.get_estimate(c.id, attribute)
+		var probs := Likelihood.band_probabilities(e["mean"], e["sd"], float(attribute["min"]), float(attribute["max"]))
+		var best := 0
+		for i in probs.size():
+			if probs[i] > probs[best]:
+				best = i
+		var word := Likelihood.confidence_word(probs[best])
+		if word != "" and best != 2:   # "moderate" says little; leave it out
+			by_word[word].append(str(entry["bands"][best]))
+	var he := _pronoun(c)
+	var sentences: Array[String] = []
+	if not by_word["almost certainly"].is_empty():
+		sentences.append("%s is almost certainly %s." % [he, _join(by_word["almost certainly"])])
+	if not by_word["probably"].is_empty():
+		sentences.append("%s is probably %s." % [he, _join(by_word["probably"])])
+	if not by_word["possibly"].is_empty():
+		sentences.append("%s may be %s." % [he, _join(by_word["possibly"])])
+	if sentences.is_empty():
+		return "The service has no reliable assessment yet."
+	return " ".join(sentences)
+
+
+static func unknowns(c: Character) -> String:
+	if c.id == GameState.session.world.player_character_id:
+		return ""
+	var knowledge: Knowledge = GameState.session.knowledge
+	var topics: Array[String] = []
+	for entry in Data.get_all("attribute_phrases"):
+		var attribute := Data.get_entry("character_attributes", entry["id"])
+		if knowledge.describe(c.id, attribute) == Likelihood.UNKNOWN:
+			topics.append(str(entry["topic"]))
+	if topics.is_empty():
+		return ""
+	return "Not yet established: %s %s." % [_possessive(c), _join(topics)]
+
+
+static func known_traits(c: Character) -> String:
+	var knowledge: Knowledge = GameState.session.knowledge
+	var known: Array[String] = []
+	for t in c.trait_ids:
+		var entry := Data.get_entry("traits", t)
+		if knowledge.knows_trait(c.id, entry):
+			known.append(str(entry.get("name", t)).to_lower())
+	var text := ""
+	if not known.is_empty():
+		text = "Known to the service: %s." % _join(known)
+	if c.id != GameState.session.world.player_character_id:
+		text += ("\n" if text != "" else "") + "[i]Other habits and secrets may not yet be known.[/i]"
+	return text
+
+
+static func suspicion_prose(c: Character) -> String:
+	var knowledge: Knowledge = GameState.session.knowledge
+	var he := _pronoun(c)
+	var sentences: Array[String] = []
+	for kind_entry in Data.get_all("suspicions"):
+		var kind := str(kind_entry["id"])
+		var level := knowledge.suspicion(c.id, kind)
+		if level <= 0.0:
+			continue
+		var what := str(kind_entry["name"]).to_lower()
+		if kind == "foreign_agent":
+			var detail := knowledge.suspicion_detail(c.id, kind)
+			var country: Country = GameState.session.world.get_country(detail) if detail != "" else null
+			what = "working for the %s intelligence service" % country.adjective if country != null else "working for a foreign intelligence service"
+		var word := Knowledge.suspicion_words(level)
+		match word:
+			"almost certainly", "probably":
+				sentences.append("%s is %s %s." % [he, word, what])
+			"possibly":
+				sentences.append("%s may be %s." % [he, what])
+			_:
+				sentences.append("There are faint signs that %s is %s." % [he.to_lower(), what])
+	return " ".join(sentences)
+
+
+static func file_references(c: Character) -> String:
+	var lines: Array[String] = []
+	for r in GameState.session.knowledge.reports_on(c.id):
+		if r.get("kind", "intel") in ["intel", "mishap"]:
+			lines.append("%s   %s   (IR-%s)" % [GameState.session.date_at(r["tick"]).format_iso(), r["title"], _pad(int(r["id"]))])
+	return "\n".join(lines)
+
+
+static func _debug_person(c: Character) -> String:
+	var lines: Array[String] = ["[color=%s][b]DEBUG: HIDDEN TRUTH (F12)[/b]" % DEBUG_COLOR]
+	var traits: Array[String] = []
+	for t in c.trait_ids:
+		traits.append(str(Data.get_entry("traits", t).get("name", t)))
+	lines.append("True traits: %s" % ", ".join(traits))
+	var g: float = GameState.actors.grievance_of(c)
+	lines.append("Grievance %d · coup readiness %d (plots at %d) · espionage readiness %d (sells out at %d)" % [
+			roundi(g), roundi(Motives.coup_readiness(c, g)), roundi(Motives.COUP_READINESS),
+			roundi(Motives.espionage_readiness(c)), roundi(Motives.ESPIONAGE_READINESS)])
+	if c.secret_employer != "":
+		lines.append("SECRETLY WORKS FOR: %s" % GameState.session.world.get_country(c.secret_employer).name)
+	var plan: Dictionary = GameState.session.actors.plan_involving(c.id)
+	if not plan.is_empty():
+		lines.append("Involved in: %s (%s)" % [Data.get_entry("actor_plans", plan["type"]).get("name", ""), plan["status"]])
+	var attrs: Array[String] = []
+	for a in Data.get_all("character_attributes"):
+		attrs.append("%s %d" % [a["name"], c.get_attribute(str(a["id"]))])
+	lines.append(", ".join(attrs))
+	lines.append("[/color]")
+	return "\n".join(lines)
+
+
+# --- Units and countries -----------------------------------------------------
+
+static func group(g: Group) -> Dictionary:
+	var world: World = GameState.session.world
+	var commander := world.get_character(g.commander_id)
+	var lines: Array[String] = [
+		"[i]%s[/i]" % Data.get_entry("groups", g.type_id).get("description", ""),
+		"",
+		"[b]Commanding:[/b] %s" % commander.display_name(),
+		"[b]Also serving:[/b] %s" % _join(Array(g.member_names)),
+		"",
+		"[b]PERSONAL FILE OF THE COMMANDER[/b]",
+		"",
+		person_body(commander),
+	]
+	return {
+		"classification": "SECRET",
+		"file": "UNIT FILE No. %s" % _number(g.id),
+		"date": GameState.session.date.format_long(),
+		"title": g.name,
+		"subject": "Unit file",
+		"body": "\n".join(lines),
+		"signature": "Records Section",
+		"stamp": "UNDER SUSPICION" if _max_suspicion(commander) >= 0.63 else "",
+	}
+
+
+static func country(c: Country) -> Dictionary:
+	var world: World = GameState.session.world
+	var leader := world.get_character(c.leader_id)
+	var lines: Array[String] = [
+		"[b]Capital:[/b] %s" % c.capital,
+		"[b]Government:[/b] %s" % Data.get_entry("regime_types", c.regime_type).get("name", c.regime_type),
+		"[b]Head of state:[/b] %s" % (leader.display_name() if leader != null else "unknown"),
+		"[b]Alignment:[/b] %s" % Data.get_entry("blocs", c.bloc).get("name", c.bloc),
+		"[b]Population:[/b] about %d million" % maxi(1, roundi(c.population_millions)),
+		"",
+		"[b]SITUATION[/b]",
+		"The country is %s." % situation_words(c.stability),
+		"Its security service is %s." % security_words(c.counterintel_strength),
+	]
+	if c.id == world.home_country_id:
+		lines.append("This is our own country.")
+	elif c.is_superpower:
+		lines.append("One of the two great powers.")
+	return {
+		"classification": "CONFIDENTIAL",
+		"file": "COUNTRY BRIEF",
+		"date": GameState.session.date.format_long(),
+		"title": c.name,
+		"subject": "Country brief",
+		"body": "\n".join(lines),
+		"signature": "Analysis Directorate",
+	}
+
+
+static func situation_words(stability: int) -> String:
+	if stability < 25:
+		return "unstable, with open unrest"
+	if stability < 45:
+		return "restless"
+	if stability < 65:
+		return "calm on the surface"
+	return "stable"
+
+
+static func security_words(strength: int) -> String:
+	if strength < 35:
+		return "weak"
+	if strength < 60:
+		return "capable"
+	if strength < 80:
+		return "formidable"
+	return "among the most formidable in the world"
+
+
+# --- Reports and proposals ---------------------------------------------------
+
+static func report(r: Dictionary) -> Dictionary:
+	var session: GameSession = GameState.session
+	var subject := session.world.get_character(r["character_id"])
+	var doc := {
+		"classification": "SECRET",
+		"file": "IR-%s" % _pad(int(r["id"])),
+		"date": session.date_at(r["tick"]).format_long(),
+		"title": "Intelligence report",
+		"to": "The Director",
+		"from": "Operations Directorate",
+		"subject": subject.display_name() if subject != null else str(r["title"]),
+		"body": str(r["body"]).replace("\n", "\n\n"),
+		"signature": "Duty officer, Operations Directorate",
+	}
+	match r.get("kind", "intel"):
+		"mishap":
+			doc["title"] = "Incident report"
+			doc["stamp"] = "COMPROMISED"
+		"news":
+			doc["classification"] = "UNCLASSIFIED"
+			doc["title"] = str(r["title"])
+			doc["file"] = "PRESS DIGEST"
+			doc["from"] = "Press section"
+			doc["signature"] = "Press section"
+		"review":
+			doc["classification"] = "TOP SECRET"
+			doc["title"] = "Government review"
+			doc["from"] = _government_office()
+			doc["subject"] = "The work of the intelligence service"
+			doc["signature"] = _government_office()
+			doc["stamp"] = "REVIEWED"
+		_:
+			if r.get("confirmed", false):
+				doc["stamp"] = "CONFIRMED"
+	if GameState.debug_reveal and r.get("planted", false):
+		doc["body"] += "\n\n[color=%s][b]DEBUG:[/b] this report was planted. It is disinformation.[/color]" % DEBUG_COLOR
+	return doc
+
+
+static func opportunity(o: Dictionary) -> Dictionary:
+	var session: GameSession = GameState.session
+	if o.is_empty():
+		return {"classification": "SECRET", "title": "Withdrawn", "body": "[i]This proposal is no longer available.[/i]"}
+	var template := Data.get_entry("opportunities", o["template"])
+	var target := session.world.get_character(o["target_id"])
+	var lines: Array[String] = [str(o["text"]), ""]
+	var sign: String = GameState.opportunities._sign_kind(template)
+	var assessment := "Risk: %s." % GameState.opportunities.risk_words(o)
+	if sign != "":
+		assessment = "This may be a sign of someone %s. %s" % [str(Data.get_entry("suspicions", sign).get("name", sign)).to_lower(), assessment]
+	lines.append("[b]Assessment:[/b] %s" % assessment)
+	lines.append("[b]Requirements:[/b] %s." % ServiceText.cost_line(o.get("cost", {})).trim_prefix("Costs "))
+	var stamp := "AWAITING DECISION"
+	if o["status"] == OpportunityBoard.OPEN:
+		lines.append("[b]Duration:[/b] %d days." % int(template.get("duration_days", 0)))
+		lines.append("[b]Decision needed by:[/b] %s." % session.date_at(int(o["expires"])).format_long())
+		var missing: String = GameState.opportunities.shortfall(o)
+		if missing != "":
+			lines.append("")
+			lines.append("[color=#9b1c1c]%s[/color]" % missing)
+	else:
+		lines.append("[b]Under way.[/b] Report expected %s." % session.date_at(int(o["completes"])).format_long())
+		stamp = "IN HAND"
+	if GameState.debug_reveal and o.get("planted", false):
+		lines.append("")
+		lines.append("[color=%s][b]DEBUG:[/b] planted by %s.[/color]" % [DEBUG_COLOR, session.world.get_country(o["planted_by"]).name])
+	return {
+		"classification": "SECRET",
+		"file": "PROPOSAL No. %s" % _pad(int(o["id"])),
+		"date": session.date_at(int(o["created"])).format_long(),
+		"title": "Proposal for action",
+		"to": "The Director",
+		"from": "Operations Directorate",
+		"subject": "%s: %s" % [template.get("name", ""), target.display_name() if target != null else ""],
+		"body": "\n".join(lines),
+		"signature": "Head of Operations",
+		"stamp": stamp,
+	}
+
+
+# --- The government's directive ----------------------------------------------
+
+static func agenda() -> Dictionary:
+	var session: GameSession = GameState.session
+	if session.service.end_reason != "":
+		return {
+			"classification": "TOP SECRET", "title": "Notice of dismissal", "to": "The Director",
+			"from": _government_office(), "date": session.date.format_long(),
+			"body": session.service.end_reason, "signature": _government_office(), "stamp": "DISMISSED",
+		}
+	var a := session.service.agenda
+	var lines: Array[String] = [
+		"The government requires the intelligence service to give priority to the following until the next review.",
+	]
+	for priority_id in a.get("priorities", []):
+		var priority := Data.get_entry("agenda_priorities", priority_id)
+		lines.append("")
+		lines.append("[b]%s[/b]" % str(priority.get("name", priority_id)).to_upper())
+		lines.append("[i]%s[/i]" % priority.get("description", ""))
+		for o in a["objectives"]:
+			if o["priority"] != priority_id:
+				continue
+			var p: Array[int] = GameState.agenda.progress(o)
+			var mark := "[x]" if p[0] >= p[1] else "[ ]"
+			lines.append("%s %s  (%d of %d)" % [mark, o["text"], p[0], p[1]])
+	lines.append("")
+	lines.append("The government's confidence in the service is %s." % ServiceText.trust_words(session.service.trust))
+	return {
+		"classification": "TOP SECRET",
+		"file": "DIRECTIVE",
+		"date": session.date_at(int(a.get("started", 0))).format_long(),
+		"title": "Directive to the intelligence service",
+		"to": "The Director",
+		"from": _government_office(),
+		"subject": "Priorities until %s" % session.date_at(int(a.get("review", 0))).format_long(),
+		"body": "\n".join(lines),
+		"signature": _government_office(),
+	}
+
+
+# --- Helpers -----------------------------------------------------------------
+
+static func _government_office() -> String:
+	var world: World = GameState.session.world
+	var leader := world.get_character(world.home_country().leader_id)
+	return "Office of %s" % leader.display_name() if leader != null else "The government"
+
+
+static func _max_suspicion(c: Character) -> float:
+	var best := 0.0
+	for kind in Data.get_all("suspicions"):
+		best = maxf(best, GameState.session.knowledge.suspicion(c.id, str(kind["id"])))
+	return best
+
+
+static func _pronoun(c: Character) -> String:
+	return "She" if c.gender == "female" else "He"
+
+
+static func _possessive(c: Character) -> String:
+	return "her" if c.gender == "female" else "his"
+
+
+## "a, b and c"
+static func _join(items: Array) -> String:
+	if items.is_empty():
+		return ""
+	if items.size() == 1:
+		return str(items[0])
+	var head: Array[String] = []
+	for i in items.size() - 1:
+		head.append(str(items[i]))
+	return "%s and %s" % [", ".join(head), items[-1]]
+
+
+static func _number(id: String) -> String:
+	return _pad(int(id.get_slice("_", 1)))
+
+
+static func _pad(n: int) -> String:
+	return "%04d" % n

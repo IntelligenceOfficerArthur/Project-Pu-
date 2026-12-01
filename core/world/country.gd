@@ -23,6 +23,8 @@ var stability: int = 50          ## 0..100
 var wealth: int = 50             ## 0..100
 var counterintel_strength: int = 50   ## 0..100: how hard it is to operate there
 var leader_id: String = ""
+## Region index on the world map (1..N), 0 = not on the map.
+var map_index: int = 0
 
 
 func to_dict() -> Dictionary:
@@ -32,7 +34,7 @@ func to_dict() -> Dictionary:
 		"detail": Detail.find_key(detail), "capital": capital,
 		"population_millions": population_millions, "stability": stability,
 		"wealth": wealth, "counterintel_strength": counterintel_strength,
-		"leader_id": leader_id,
+		"leader_id": leader_id, "map_index": map_index,
 	}
 
 
@@ -52,4 +54,5 @@ static func from_dict(d: Dictionary) -> Country:
 	c.wealth = int(d.get("wealth", 50))
 	c.counterintel_strength = int(d.get("counterintel_strength", 50))
 	c.leader_id = str(d.get("leader_id", ""))
+	c.map_index = int(d.get("map_index", 0))
 	return c

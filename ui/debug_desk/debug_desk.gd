@@ -115,6 +115,7 @@ func _build_top_bar() -> HBoxContainer:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(spacer)
+	_make_button(bar, "Map", func() -> void: get_tree().change_scene_to_file(PhaseManager.MAP_SCENE))
 	_make_button(bar, "Save", _on_save_pressed)
 	_make_button(bar, "Main Menu", PhaseManager.return_to_main_menu)
 	return bar

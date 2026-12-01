@@ -4,8 +4,10 @@ extends RefCounted
 ## countries, their leaders, the player, and the groups (data/groups.json): each
 ## group is one named commander plus background member names.
 ##
-## Country geography is not generated: the world map will be hand-made. Until it
-## exists, countries have no position. See GDD section 3.
+## Geography comes from the fixed world map (MapData): each country is placed
+## in one map region. The two largest regions that do not border each other
+## become the superpowers; the home country is a mid-sized region. Without a
+## map, countries are generated without geography. See GDD section 3.
 
 const DEFAULT_COUNTRY_COUNT := 12   ## including home country and superpowers
 const MAX_NAME_ATTEMPTS := 30
@@ -23,7 +25,11 @@ func _init(p_rng: GameRandom, p_data: DataRegistry) -> void:
 	characters = CharacterGenerator.new(p_rng, p_data)
 
 
-func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT) -> World:
+func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT, map: MapData = null) -> World:
+	var slots: Array[int] = []
+	if map != null:
+		slots = _plan_slots(map)
+		country_count = slots.size()
 	assert(country_count >= 3, "need at least the home country and two superpowers")
 	var world := World.new()
 	var used_names := {}
@@ -39,6 +45,13 @@ func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT) -> World:
 
 	while world.countries.size() < country_count:
 		_make_country(world, used_names)
+
+	# Countries were created in slot order: home, superpowers, the rest.
+	if not slots.is_empty():
+		var i := 0
+		for c: Country in world.countries.values():
+			c.map_index = slots[i]
+			i += 1
 
 	for country: Country in world.countries.values():
 		_make_leader(world, country, year)
@@ -81,6 +94,29 @@ func _make_group(world: World, country: Country, group_type: Dictionary, year: i
 		g.member_names.append(member_name if member_title == "" else "%s %s" % [member_title, member_name])
 	world.add_group(g)
 	return g
+
+
+## Map region order for: [home, superpower 1, superpower 2, everyone else].
+func _plan_slots(map: MapData) -> Array[int]:
+	var by_area := map.regions.duplicate()
+	by_area.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["area"] > b["area"])
+	var first: Dictionary = by_area[0]
+	var second: Dictionary = by_area[1]
+	for r in by_area.slice(1):
+		if not first["neighbours"].has(r["index"]):
+			second = r
+			break
+	var rest: Array = map.regions.filter(func(r: Dictionary) -> bool:
+		return r["index"] != first["index"] and r["index"] != second["index"])
+	# Home: a mid-sized region (between the 25th and 75th percentile of area).
+	rest.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["area"] < b["area"])
+	var middle := rest.slice(rest.size() / 4, max(rest.size() * 3 / 4, rest.size() / 4 + 1))
+	var home: Dictionary = rng.pick(middle)
+	var slots: Array[int] = [int(home["index"]), int(first["index"]), int(second["index"])]
+	for r in map.regions:
+		if not slots.has(int(r["index"])):
+			slots.append(int(r["index"]))
+	return slots
 
 
 func _make_country(world: World, used_names: Dictionary, bloc_id: String = "", regime_id: String = "") -> Country:

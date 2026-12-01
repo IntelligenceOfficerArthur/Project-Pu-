@@ -453,8 +453,12 @@ coups are now one feature among many:
 ## 14. UI and art direction
 - **Look:** Cold War archive. Paper dossiers, typewriter fonts, stamps, telex printouts,
   muted colours with a red accent (`ui/common/palette.gd`).
-- **Main screen:** the chief's desk. A world map with stations, an inbox of reports and
-  cables, a list of operations, and dossiers of people.
+- **Main screen:** the **world map** in the style of a relief atlas (built, with a placeholder
+  map): hillshaded terrain, muted country colours, dark borders, letter-spaced labels, red
+  hatching for unrest, on a slightly tilted plane. Map modes: political, blocs, stability.
+  Drag to pan, wheel to zoom, click a country. Details in `world-map-tools.md`.
+- **The chief's desk** (currently the debug desk): inbox of reports, opportunities, and
+  dossiers of people.
 - **Dossiers:** every character has a card with a photo or silhouette, known and unknown
   ("???") information, and the reliability of what you know.
 - **Crises:** a dark operations map, teletype log, ticking clock.

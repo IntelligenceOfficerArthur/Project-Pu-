@@ -31,7 +31,7 @@ func new_game(seed_value: int = -1) -> void:
 		seed_value = randi()  # the only use of the global RNG: choosing a seed
 	var new_session := GameSession.new(seed_value)
 	var generator := WorldGenerator.new(new_session.rng, Data.registry)
-	new_session.world = generator.generate(new_session.date.year)
+	new_session.world = generator.generate(new_session.date.year, 0, MapData.load_from())
 	_set_session(new_session)
 	StartingKnowledge.apply(session, Data.registry)
 	EventBus.game_started.emit(seed_value)

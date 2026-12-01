@@ -1,0 +1,361 @@
+extends Control
+## The world map screen: a relief map on a tilted plane in 3D, with country
+## colours, borders, hatching and labels drawn by world_map.gdshader.
+##
+## Controls: drag to pan, mouse wheel to zoom, click a country to select it,
+## Space = pause/resume, 1-4 = speed. Map modes: political, blocs, stability.
+
+const HEIGHTMAP := preload("res://assets/map/heightmap.png")
+const COUNTRY_IDS := preload("res://assets/map/countries.png")
+const SHADER := preload("res://ui/world_map/world_map.gdshader")
+
+## World size of the map plane (2:1, like the images).
+const PLANE_SIZE := Vector2(4.0, 2.0)
+const CAMERA_PITCH_DEGREES := 58.0
+const MIN_DISTANCE := 0.45
+const MAX_DISTANCE := 3.2
+const UNREST_STABILITY := 35
+const LABEL_FONT_SIZE := 64
+const LABEL_COLOR := Color(0.06, 0.06, 0.07, 0.78)
+
+enum Mode { POLITICAL, BLOCS, STABILITY }
+
+var _camera: Camera3D
+var _material: ShaderMaterial
+var _palette_image: Image
+var _palette_texture: ImageTexture
+var _id_image: Image
+var _labels_root: Node3D
+var _clock_label: Label
+var _pause_button: Button
+var _speed_buttons: Array[Button] = []
+var _info: RichTextLabel
+var _legend: Label
+
+var _mode: int = Mode.POLITICAL
+var _focus := Vector3(0.0, 0.0, 0.0)
+var _distance := 2.6
+var _country_by_index: Dictionary = {}   ## map index -> Country
+var _hovered_index: int = 0
+var _selected_index: int = 0
+var _dragging := false
+var _drag_moved := 0.0
+
+
+func _ready() -> void:
+	_id_image = COUNTRY_IDS.get_image()
+	for c: Country in GameState.session.world.countries.values():
+		if c.map_index > 0:
+			_country_by_index[c.map_index] = c
+
+	var container := SubViewportContainer.new()
+	container.stretch = true
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.gui_input.connect(_on_map_input)
+	add_child(container)
+	var viewport := SubViewport.new()
+	viewport.msaa_3d = Viewport.MSAA_4X
+	container.add_child(viewport)
+	_build_world(viewport)
+	_build_overlay()
+
+	EventBus.time_advanced.connect(func(_tick: int) -> void: _refresh_clock())
+	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
+	EventBus.month_started.connect(func(_date: GameDate) -> void: _refresh_palette())
+	_refresh_clock()
+	_refresh_palette()
+	_select(GameState.session.world.home_country().map_index)
+	_focus_on(_selected_index)
+
+
+# --- 3D scene ----------------------------------------------------------------
+
+func _build_world(viewport: SubViewport) -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.19, 0.215, 0.24)
+	var world_env := WorldEnvironment.new()
+	world_env.environment = env
+	viewport.add_child(world_env)
+
+	_palette_image = Image.create(256, 1, false, Image.FORMAT_RGBA8)
+	_palette_texture = ImageTexture.create_from_image(_palette_image)
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	_material.set_shader_parameter("heightmap", HEIGHTMAP)
+	_material.set_shader_parameter("country_ids", COUNTRY_IDS)
+	_material.set_shader_parameter("palette", _palette_texture)
+	_material.set_shader_parameter("map_size", Vector2(_id_image.get_width(), _id_image.get_height()))
+
+	var plane := PlaneMesh.new()
+	plane.size = PLANE_SIZE
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = plane
+	mesh.material_override = _material
+	viewport.add_child(mesh)
+
+	_camera = Camera3D.new()
+	_camera.fov = 35.0
+	viewport.add_child(_camera)
+	_update_camera()
+
+	_labels_root = Node3D.new()
+	viewport.add_child(_labels_root)
+	_build_labels()
+
+
+func _build_labels() -> void:
+	var font := FontVariation.new()
+	font.base_font = ThemeDB.fallback_font
+	font.spacing_glyph = 14
+	font.variation_embolden = 0.4
+	var map := MapData.load_from()
+	var land_area := PLANE_SIZE.x * PLANE_SIZE.y * 0.33
+	for region in map.regions:
+		var country: Country = _country_by_index.get(region["index"])
+		if country == null:
+			continue
+		var label := Label3D.new()
+		label.text = country.name.to_upper()
+		label.font = font
+		label.font_size = LABEL_FONT_SIZE
+		label.modulate = LABEL_COLOR
+		label.outline_size = 0
+		label.double_sided = false
+		label.no_depth_test = true
+		label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		# Size the label to fit the country: about 60% of its width.
+		var diameter := sqrt(float(region["area"]) * land_area)
+		var text_px := label.text.length() * (LABEL_FONT_SIZE * 0.62 + 14.0)
+		label.pixel_size = clampf(diameter * 0.6 / text_px, 0.0002, 0.0009)
+		label.position = _uv_to_world(region["label"]) + Vector3(0.0, 0.002, 0.0)
+		_labels_root.add_child(label)
+
+
+func _uv_to_world(uv: Vector2) -> Vector3:
+	return Vector3((uv.x - 0.5) * PLANE_SIZE.x, 0.0, (uv.y - 0.5) * PLANE_SIZE.y)
+
+
+func _update_camera() -> void:
+	var pitch := deg_to_rad(CAMERA_PITCH_DEGREES)
+	_camera.position = _focus + Vector3(0.0, sin(pitch), cos(pitch)) * _distance
+	_camera.look_at(_focus, Vector3.UP)
+
+
+func _focus_on(index: int) -> void:
+	var map := MapData.load_from()
+	var region := map.region(index)
+	if not region.is_empty():
+		_focus = _uv_to_world(region["label"])
+		_distance = 1.6
+		_update_camera()
+
+
+# --- Colours -----------------------------------------------------------------
+
+func _refresh_palette() -> void:
+	for index in _country_by_index:
+		var c: Country = _country_by_index[index]
+		var col := _country_color(c)
+		col.a = 1.0 if c.stability < UNREST_STABILITY else 0.0
+		_palette_image.set_pixel(index, 0, col)
+	_palette_texture.update(_palette_image)
+	_legend.text = ["Political map", "Blocs: blue = Western, red = Eastern, grey = Non-aligned",
+			"Stability: red = unstable, green = stable"][_mode] + "    ·    Red hatching = unrest"
+
+
+func _country_color(c: Country) -> Color:
+	match _mode:
+		Mode.BLOCS:
+			var bloc_colors := {"western": Color(0.33, 0.47, 0.70), "eastern": Color(0.72, 0.30, 0.28), "non_aligned": Color(0.62, 0.60, 0.50)}
+			var col: Color = bloc_colors.get(c.bloc, Color.GRAY)
+			return col.darkened(0.25) if c.is_superpower else col
+		Mode.STABILITY:
+			return Color(0.75, 0.32, 0.27).lerp(Color(0.40, 0.62, 0.42), c.stability / 100.0)
+		_:
+			# A muted colour fixed per country and seed. Uses its own generator so
+			# the map never consumes the game's random numbers.
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(c.id + str(GameState.session.seed_value))
+			return Color.from_hsv(rng.randf(), rng.randf_range(0.28, 0.45), rng.randf_range(0.72, 0.86))
+
+
+func _set_mode(mode: int) -> void:
+	_mode = mode
+	_refresh_palette()
+
+
+# --- Input -------------------------------------------------------------------
+
+func _on_map_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null:
+		match button.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				_zoom(0.88)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_zoom(1.0 / 0.88)
+			MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
+				if button.pressed:
+					_dragging = true
+					_drag_moved = 0.0
+				else:
+					_dragging = false
+					if button.button_index == MOUSE_BUTTON_LEFT and _drag_moved < 6.0:
+						_select(_index_at(button.position))
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		if _dragging:
+			_drag_moved += motion.relative.length()
+			var scale := _distance * 0.0012
+			_focus.x = clampf(_focus.x - motion.relative.x * scale, -PLANE_SIZE.x / 2, PLANE_SIZE.x / 2)
+			_focus.z = clampf(_focus.z - motion.relative.y * scale, -PLANE_SIZE.y / 2, PLANE_SIZE.y / 2)
+			_update_camera()
+		else:
+			var index := _index_at(motion.position)
+			if index != _hovered_index:
+				_hovered_index = index
+				_material.set_shader_parameter("hovered_id", index)
+				_refresh_info()
+
+
+func _zoom(factor: float) -> void:
+	_distance = clampf(_distance * factor, MIN_DISTANCE, MAX_DISTANCE)
+	_update_camera()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	match key.keycode:
+		KEY_SPACE:
+			GameState.toggle_pause()
+		KEY_1, KEY_2, KEY_3, KEY_4:
+			GameState.set_speed(key.keycode - KEY_0)
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+
+## Map region index under a screen position (0 = sea or off the map).
+func _index_at(screen_pos: Vector2) -> int:
+	var origin := _camera.project_ray_origin(screen_pos)
+	var direction := _camera.project_ray_normal(screen_pos)
+	if absf(direction.y) < 0.0001:
+		return 0
+	var hit := origin + direction * (-origin.y / direction.y)
+	var uv := Vector2(hit.x / PLANE_SIZE.x + 0.5, hit.z / PLANE_SIZE.y + 0.5)
+	if uv.x < 0.0 or uv.x >= 1.0 or uv.y < 0.0 or uv.y >= 1.0:
+		return 0
+	var px := int(uv.x * _id_image.get_width())
+	var py := int(uv.y * _id_image.get_height())
+	return int(round(_id_image.get_pixel(px, py).r * 255.0))
+
+
+func _select(index: int) -> void:
+	_selected_index = index
+	_material.set_shader_parameter("selected_id", index)
+	_refresh_info()
+
+
+# --- Overlay UI --------------------------------------------------------------
+
+func _build_overlay() -> void:
+	var bar := PanelContainer.new()
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	bar.add_theme_stylebox_override("panel", _paper_style())
+	add_child(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	bar.add_child(row)
+	_clock_label = Label.new()
+	_clock_label.custom_minimum_size = Vector2(320, 0)
+	_clock_label.add_theme_font_size_override("font_size", 20)
+	_clock_label.add_theme_color_override("font_color", Palette.INK)
+	row.add_child(_clock_label)
+	_pause_button = _make_button(row, "Pause", GameState.toggle_pause)
+	for i in range(1, GameState.MAX_SPEED + 1):
+		_speed_buttons.append(_make_button(row, ">".repeat(i), GameState.set_speed.bind(i)))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	_make_button(row, "Political", _set_mode.bind(Mode.POLITICAL))
+	_make_button(row, "Blocs", _set_mode.bind(Mode.BLOCS))
+	_make_button(row, "Stability", _set_mode.bind(Mode.STABILITY))
+	_make_button(row, "Desk", func() -> void: get_tree().change_scene_to_file(PhaseManager.DESK_SCENE))
+	_make_button(row, "Save", func() -> void: GameState.save_game())
+	_make_button(row, "Menu", PhaseManager.return_to_main_menu)
+
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _paper_style())
+	add_child(panel)
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 16
+	panel.offset_right = 400
+	panel.offset_top = -250
+	panel.offset_bottom = -16
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var box := VBoxContainer.new()
+	panel.add_child(box)
+	_info = RichTextLabel.new()
+	_info.bbcode_enabled = true
+	_info.custom_minimum_size = Vector2(360, 170)
+	_info.add_theme_color_override("default_color", Palette.INK)
+	box.add_child(_info)
+	_legend = Label.new()
+	_legend.add_theme_font_size_override("font_size", 12)
+	_legend.add_theme_color_override("font_color", Palette.INK_FADED)
+	_legend.autowrap_mode = TextServer.AUTOWRAP_WORD
+	box.add_child(_legend)
+
+
+func _paper_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(Palette.PAPER, 0.93)
+	style.set_content_margin_all(10)
+	style.border_color = Palette.INK_FADED
+	style.set_border_width_all(1)
+	return style
+
+
+func _make_button(parent: Node, text: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+
+func _refresh_clock() -> void:
+	var s: GameSession = GameState.session
+	var weekday: String = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][s.weekday()]
+	_clock_label.text = "%s %s" % [weekday, s.format_datetime()]
+	_pause_button.text = "Resume" if GameState.paused else "Pause"
+	for i in _speed_buttons.size():
+		_speed_buttons[i].disabled = (i + 1) == GameState.speed
+
+
+func _refresh_info() -> void:
+	var index := _hovered_index if _hovered_index > 0 else _selected_index
+	var c: Country = _country_by_index.get(index)
+	if c == null:
+		_info.text = "[i]Open sea.[/i]"
+		return
+	var world: World = GameState.session.world
+	var leader := world.get_character(c.leader_id)
+	var tags := ""
+	if c.id == world.home_country_id:
+		tags = "  [color=#8b1a1a]HOME[/color]"
+	elif c.is_superpower:
+		tags = "  [color=#8b1a1a]SUPERPOWER[/color]"
+	_info.text = "\n".join([
+		"[b][font_size=22]%s[/font_size][/b]%s" % [c.name, tags],
+		"Capital: %s" % c.capital,
+		"%s · %s" % [Data.get_entry("regime_types", c.regime_type).get("name", ""), Data.get_entry("blocs", c.bloc).get("name", "")],
+		"Leader: %s" % (leader.display_name() if leader != null else "—"),
+		"Population: %.1f million" % c.population_millions,
+		"Stability %d · Wealth %d" % [c.stability, c.wealth],
+	])

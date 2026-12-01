@@ -2,9 +2,11 @@ extends Node
 ## Moves the game between phases and swaps the matching scenes.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
-## Until each mode has its own screen, all of them use the debug desk.
-const PLACEHOLDER_SCENE := "res://scenes/debug_desk.tscn"
-const PHASE_SCENES := {}
+const DESK_SCENE := "res://scenes/debug_desk.tscn"
+const MAP_SCENE := "res://scenes/world_map.tscn"
+## Modes without their own screen use the debug desk.
+const PLACEHOLDER_SCENE := DESK_SCENE
+const PHASE_SCENES := {GamePhase.Id.CAMPAIGN: MAP_SCENE}
 
 
 func scene_for(phase: int) -> String:

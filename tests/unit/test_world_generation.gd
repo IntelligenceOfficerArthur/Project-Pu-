@@ -98,3 +98,34 @@ func test_leaders_and_player_have_titles() -> void:
 	assert_eq(w.player_character().title, "Director")
 	for c: Country in w.countries.values():
 		assert_ne(w.get_character(c.leader_id).title, "", c.name + "'s leader has no title")
+
+
+func test_map_data_loads() -> void:
+	var map := MapData.load_from()
+	assert_true(map != null, "map.json loads")
+	assert_true(map.region_count() >= 3, "enough regions")
+	var image: Image = load("res://assets/map/countries.png").get_image()
+	assert_eq(image.get_width(), map.width, "id map width matches")
+	var seen := {}
+	for y in range(0, image.get_height(), 8):
+		for x in range(0, image.get_width(), 8):
+			seen[int(round(image.get_pixel(x, y).r * 255.0))] = true
+	for r in map.regions:
+		assert_true(seen.has(r["index"]), "region %d appears in countries.png" % r["index"])
+
+
+func test_countries_are_placed_on_the_map() -> void:
+	var map := MapData.load_from()
+	var w := WorldGenerator.new(GameRandom.new(21), registry).generate(1978, 0, map)
+	assert_eq(w.countries.size(), map.region_count(), "one country per region")
+	var used := {}
+	for c: Country in w.countries.values():
+		assert_true(c.map_index > 0, c.name + " is on the map")
+		assert_false(used.has(c.map_index), "region used twice")
+		used[c.map_index] = true
+	var superpower_areas: Array = []
+	for c: Country in w.countries.values():
+		if c.is_superpower:
+			superpower_areas.append(map.region(c.map_index)["area"])
+	var largest: float = map.regions.map(func(r: Dictionary) -> float: return r["area"]).max()
+	assert_true(superpower_areas.has(largest), "the largest region is a superpower")

@@ -58,12 +58,17 @@ docs/            Design and research documents
 ```
 
 ## Tools
+- `python3 tools/generate_placeholder_map.py [seed]` regenerates the placeholder world map in
+  `assets/map/` (needs numpy and Pillow). Not needed once the real map exists.
 - `python3 tools/generate_content_docs.py` regenerates `docs/characters-traits-factions.md`
   from `data/`. Run it after editing traits, attributes or factions.
 
-## Controls (debug desk)
+## Controls
 - **Space**: pause / resume. **1–4**: speed (1, 4, 12 or 48 in-game hours per second).
-- Click a country to see its people; click a person to see their dossier.
+- **World map** (opens when a game starts): drag to pan, mouse wheel to zoom, click a country.
+  Map modes: Political, Blocs, Stability. **Desk** opens the debug desk.
+- **Debug desk:** countries and their people, opportunities (Accept/Decline), reports,
+  dossiers. **Map** goes back.
 
 ## Rules of the codebase
 - **Simulation is separate from presentation.** `core/` must not depend on `ui/`. The UI

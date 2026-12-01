@@ -8,13 +8,17 @@ const START_YEAR := 1978
 const START_MONTH := 1
 const START_DAY := 2        ## Monday, 2 January 1978
 const DAYS_PER_TURN := 7    ## one turn = one week
+## The run ends on this date (proposed, see GDD section 12 and open questions).
+const END_YEAR := 1991
+const END_MONTH := 12
+const END_DAY := 31
 
 var seed_value: int = 0
 var rng: GameRandom
 var date: GameDate
 var turn: int = 0
-var phase: int = GamePhase.Id.PREPARATION
-## Placeholder for the generated region, countries, characters... (milestone M1).
+var phase: int = GamePhase.Id.CAMPAIGN
+## Placeholder for the generated world, countries, characters... (milestone M1).
 var world: Dictionary = {}
 
 
@@ -27,6 +31,16 @@ func _init(p_seed: int = 0) -> void:
 func advance_turn() -> void:
 	turn += 1
 	date.add_days(DAYS_PER_TURN)
+	if has_reached_end_date():
+		phase = GamePhase.Id.GAME_OVER
+
+
+func end_date() -> GameDate:
+	return GameDate.new(END_YEAR, END_MONTH, END_DAY)
+
+
+func has_reached_end_date() -> bool:
+	return date.compare(end_date()) >= 0
 
 
 func to_dict() -> Dictionary:
@@ -49,6 +63,6 @@ static func from_dict(data: Dictionary) -> GameSession:
 	session.rng.load_dict(data.get("rng", {}))
 	session.date = GameDate.from_dict(data.get("date", {}))
 	session.turn = int(data.get("turn", 0))
-	session.phase = GamePhase.from_key(str(data.get("phase", "PREPARATION")))
+	session.phase = GamePhase.from_key(str(data.get("phase", "CAMPAIGN")))
 	session.world = data.get("world", {})
 	return session

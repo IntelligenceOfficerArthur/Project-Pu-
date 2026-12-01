@@ -48,7 +48,7 @@ func _refresh(extra: String = "") -> void:
 	var s: GameSession = GameState.session
 	var lines: Array[String] = [
 		"PHASE: %s (placeholder screen)" % GamePhase.display_name(s.phase),
-		"DATE: %s    TURN: %d" % [s.date.format_long(), s.turn],
+		"DATE: %s    TURN: %d    (game ends %s)" % [s.date.format_long(), s.turn, s.end_date().format_long()],
 		"SEED: %d" % s.seed_value,
 		"",
 		"Loaded data: %d traits, %d attributes, %d factions, %d regime types, %d blocs" % [

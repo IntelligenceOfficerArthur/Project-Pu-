@@ -49,8 +49,8 @@ def main():
     w("> Hand-written explanations live in the script itself.")
     w("")
     w("This document describes the content that defines the people of the game world. Characters")
-    w("(officers, ministers, clerics, agents...) are the core of the preparation phase: the player")
-    w("recruits, bribes, blackmails and betrays them. See `game-design-document.md` §3.4.")
+    w("(your officers, foreign assets, targets, rival spies, ministers...) are at the heart of the game:")
+    w("the player recruits, runs, bribes, blackmails and betrays them. See `game-design-document.md` §3.4 and §6.")
     w("")
     w("## 1. How it fits together")
     w("")
@@ -128,9 +128,6 @@ def main():
     w("")
     w("A character can belong to more than one faction (e.g. an Army Officer who is also Aristocracy")
     w("and Nationalist). The exact membership rules are decided with character generation (M1).")
-    w("")
-    w("Note: the institutional actors in GDD §3.3 (army, guard, unions, blocs...) are a subset of")
-    w("these factions.")
     w("")
     for cat, title in FACTION_CATEGORIES:
         items = [f for f in factions if f["category"] == cat]

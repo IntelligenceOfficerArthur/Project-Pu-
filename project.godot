@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="PUČ"
-config/description="A Cold War coup sandbox, 1978."
+config/description="A Cold War intelligence-service sandbox, 1978."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"

@@ -1,16 +1,18 @@
 # PUČ
 
-A Cold War coup sandbox, set in a fictional region in 1978. You lead a clandestine rebel
-group: build the conspiracy turn by turn, launch the coup in one real-time night, and live
-with what comes after.
+A Cold War intelligence-service sandbox. You are the chief of your country's intelligence
+service in a fictional world, from January 1978 to a fixed end date: run agents across the
+globe, judge reports that may be false, launch covert operations, hunt moles and keep your
+government's trust. Turn-based (one week per turn), with real-time crises.
 
 Built with **Godot 4.6** (GDScript).
 
 ## Documents
 - [Game design document](docs/game-design-document.md)
 - [Characters: attributes, traits and factions](docs/characters-traits-factions.md)
-- [Research: how coups work](docs/coup-research.md)
+- [Research: how coups work](docs/coup-research.md) (for the secondary coup system)
 - [Research: failed coups and their aftermath](docs/failed-coups-and-aftermath.md)
+- [Archived: the earlier coup-focused design](docs/archive/coup-game-design-v0.3.md)
 
 ## Running the game
 1. Install [Godot 4.6](https://godotengine.org/download) (standard version, not .NET).

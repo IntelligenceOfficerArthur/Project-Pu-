@@ -1,569 +1,463 @@
 # Game Design Document — Working Title: **PUČ**
 
-*Version 0.3 (draft) — basis: `coup-research.md`, `failed-coups-and-aftermath.md`*
+*Version 1.0 (draft): the game is now about running an intelligence service.*
+*The previous coup-focused design is archived in `archive/coup-game-design-v0.3.md`.*
 
 ---
 
 ## 1. Vision
 
-**PUČ** is a systemic sandbox about planning, executing and surviving a coup d'état in a
-procedurally generated fictional **Cold War-era region** of several countries. There is no story and no scripted campaign. The
-narrative comes from the systems: a nervous colonel, a leak at the wrong moment, a president
-who escapes to the airport, a junta that tears itself apart six months later.
+You are the chief of your country's intelligence service in a **fictional Cold War world**,
+starting in **January 1978**. You recruit and run agents across the globe, read reports that
+may be wrong or planted, run covert operations, hunt moles in your own service, and keep your
+own government's trust, until the game ends at a fixed date.
 
-Tone reference: **Espiocracy**, a dry, information-heavy, archival look and a simulation
-first. Secondary references: *Twilight Struggle* (tension of hidden information),
-*Crusader Kings* (characters with ambitions), *Frostpunk* (hard choices under pressure).
+The game is a **systemic sandbox**: there is no scripted story. The stories come from the
+people in the simulation, such as a station chief with a drinking problem, an asset who is
+secretly working for the other side, or a minister who wants your job.
+
+Tone: dry, archival and information-heavy, in the spirit of Espiocracy. That game is a
+genre neighbour, not a template: PUČ has its own world, systems and look (see §1.4).
 
 ### 1.1 Design pillars
-1. **Belief beats bullets.** Coups are won by convincing everyone you have already won
-   (Singh's coordination game). Information, perception and momentum are the main resources.
-2. **Every advantage has a price.** More conspirators means more leaks. More violence means
-   less legitimacy. More time means more preparation and more danger.
-3. **Failure is a state, not a game over.** Failed coups lead to prison, exile, legend,
-   rehearsal or civil war. You can always continue.
-4. **Winning makes you the target.** After a successful coup the player becomes the regime and
-   faces the same dynamics from the other side.
-5. **Plausible, not historical.** Fictional countries, but every mechanic is grounded in
-   real cases.
+1. **Information is never certain.** Every report has a source, an age and a reliability.
+   Some are wrong, some are planted. The core skill is judging what to believe.
+2. **People, not units.** Officers, assets, defectors and ministers are characters with
+   traits, vices and motives (the 72 traits in `characters-traits-factions.md`). Their flaws
+   are your leverage, and your own officers' flaws are your vulnerabilities.
+3. **Every operation has blowback.** Exposure brings expulsions, scandals, retaliation and
+   lost trust. Nothing is free.
+4. **You serve a government that can turn on you.** Your own leader is both your customer
+   and your biggest risk.
+5. **Plausible, not historical.** A fictional world, but every mechanic is grounded in real
+   intelligence practice from the Cold War.
 
 ### 1.2 Player fantasy
-"I lead a clandestine rebel group in a fragile Cold War state. I recruit allies inside the army
-and the ministries, gather leverage, wait for the right moment, and then in one night
-everything is decided."
+"I sit in a grey office in the capital. Telexes arrive from stations on four continents. One
+of my best agents might be a double. The minister wants proof by Friday. The Eastern bloc
+just expelled three of my officers. I have one decision to make before midnight."
 
-### 1.3 Confirmed decisions (v0.2)
+### 1.3 Confirmed decisions
 | Topic | Decision |
 |---|---|
-| Coup night | Real time **with pause** and speed controls |
-| Player identity | The player controls a **rebel group as its leader**. Later the player switches to the role of **intelligence agency chief** (designed later, see §10.2) |
-| World | A **fictional Cold War-era region** of several countries, not a single isolated state |
-| Era | Cold War: radio, TV, telephone, telex, couriers. No internet or social media |
-| Start date | **Monday 2 January 1978**; one turn = one week |
-| Violence | **Realistic**, as in real life: casualties, executions, torture in interrogations and massacres happen and are reported plainly, without glorification or gore for its own sake. They have real systemic consequences (legitimacy, foreign reaction, legend, unit morale) |
-| Region size | Decided later |
-| Tests | Small built-in test runner (`tests/run_tests.gd`), no plugin |
-| Tone | Sandbox in the style of Espiocracy, no scripted story |
+| Player role | **Chief of the intelligence service** of the player's own (fictional) country |
+| Scope | **Global**: stations, operations and rivals all over the world |
+| Time | Starts **Monday 2 January 1978**; turn-based, one turn = one week |
+| Real time | **Only for crises** (§11), with pause and speed controls |
+| End | The game ends at a **set date** (§12) |
+| Coups | A **secondary** system: one kind of crisis and operation among many |
+| Era | Cold War: telex, radio, telephone, couriers, dead drops, microfilm. No internet |
+| Violence | Realistic: shown plainly as consequences, without glorification |
+| Tone | Sandbox, no scripted story |
+
+### 1.4 What makes PUČ distinct
+- **A fictional world** with its own countries, blocs and history, generated per run.
+- **Character-driven espionage:** detailed people with traits and vices, using the classic
+  MICE recruitment motives (§6.3).
+- **Domestic politics are half the game:** your relationship with your own government, rival
+  services and the regime type.
+- **A turn-based core** with real-time crises, rather than a continuous real-time game.
 
 ---
 
 ## 2. Core loop
 
 ```
-            ┌──────────────────────────────────────────────────────────────┐
-            ▼                                                              │
-  [PREPARATION]  ── launch ──►  [COUP NIGHT]  ──►  outcome ──┬─► [RULE]     ─┤ (counter-coup / overthrow)
-   turn-based                     real-time                  ├─► [STANDOFF]  ─┤
-   1 turn = 1 week                1 tick = 1 minute          ├─► [CIVIL WAR] ─┤ (later version)
-                                                             └─► [AFTERMATH OF FAILURE] ─┘
-                                                                  turn-based
+ ┌─────────────────────────── WEEKLY TURN ────────────────────────────┐
+ │                                                                    │
+ │  1. INTAKE       reports, cables and events arrive                 │
+ │  2. ANALYSIS     judge reliability, link reports, write            │
+ │                  assessments for the government                    │
+ │  3. DECISIONS    assign officers, run assets, launch operations,   │
+ │                  set budget, answer the government's requests      │
+ │  4. RESOLUTION   operations progress; rival services and the       │
+ │                  world act; counter-intelligence checks            │
+ │  5. CONSEQUENCES exposures, scandals, government reaction,         │
+ │                  budget and trust change                           │
+ │                                                                    │
+ └──────────────┬─────────────────────────────────────────────────────┘
+                │ a crisis interrupts the turn
+                ▼
+        [ CRISIS — real time with pause ]  →  results feed back into the turn
 ```
 
-- **Turn-based** phases: weekly turns, a few action points, events between turns.
-- **Real-time** phase: the coup night, roughly 6–24 in-game hours. Pausable, with speed
-  controls (×1/×2/×4); the player gives orders while paused or in motion.
-- A run ends when the rebel group is destroyed, its leader dies with no successor, or the
-  player chooses an ending (e.g. "handed over power"). It then shows a summary chronicle.
-- **Planned role switch:** after the rebel phase the player moves into the role of
-  **intelligence agency chief** (§10.2). The exact trigger and the gameplay are deliberately
-  left for later.
+Long-term loop: build the service (people, stations, capabilities) → collect better
+intelligence → serve the government better → get more budget and freedom → run bigger
+operations → survive the consequences → reach the end date with the strongest legacy.
 
 ---
 
 ## 3. The world
 
-### 3.0 The region and the Cold War frame
-Each run generates a **region** (working assumption: 4–6 countries) from a **seed**. The
-player's group operates in one **home country**. The neighbouring countries matter as:
-- **Exile destinations and safe havens** (or places that hand fugitives back).
-- **Sponsors or threats:** a neighbour can arm the rebels, host them, or intervene against them.
-- **Coup contagion:** a coup in one country raises officers' willingness in the neighbours,
-  and makes neighbouring regimes more paranoid.
-- **Refugee and smuggling routes**, weapons supply, cross-border raids.
+### 3.1 A fictional globe
+- A procedurally generated world (from a seed) of fictional countries on several fictional
+  continents. *(The number of countries is not decided yet.)*
+- **Two superpower blocs** (Western-style and Eastern-style) and a **non-aligned movement**,
+  as in `data/blocs.json`. The superpowers have the strongest intelligence services in the
+  game and are the main rivals or partners.
+- Every country has: regime type, bloc alignment, stability, wealth, a **counter-intelligence
+  strength** (how hard it is to operate there), the presence of foreign stations, and things
+  worth knowing (military plans, weapons programmes, political intentions, economic deals).
 
-Above the region stand **two fictional superpower blocs** (a Western-style and an
-Eastern-style analogue, plus a non-aligned movement). They are not playable, but they act:
-advisers, weapons, money, recognition, covert operations, and their own intelligence services
-that may already be in contact with the plotters. Every regime in the region leans toward one
-bloc, is contested, or is non-aligned.
+### 3.2 Levels of detail
+To keep a global simulation manageable:
 
-Era constraints that shape the mechanics:
-- **Information** moves through radio, TV, telephone exchanges, telex, newspapers and couriers.
-  Controlling the broadcaster and the telephone exchange is therefore decisive, and cutting
-  them is physically possible.
-- **News travels slowly** to the provinces and abroad; foreign shortwave radio (bloc
-  broadcasters) is a source of counter-narratives.
-- **Surveillance** is human: informants, wiretaps, letter opening, tails.
-
-### 3.1 Procedural country generation
-Each country in the region is generated with these parameters:
-
-| Parameter | Range | Effect |
+| Level | Countries | Simulated |
 |---|---|---|
-| Regime type | personalist dictatorship, military junta, one-party state, fragile democracy, monarchy | Who holds power, how the regime reacts, punishment rules |
-| Centralisation | low–high | Luttwak's "organic centre": how much controlling the capital is worth |
-| Coup-proofing | 0–5 | Presidential guard, parallel intelligence services, rotations, loyalist posts |
-| Economy | GDP, inflation, debt, unpaid wages | Discontent, ability to pay soldiers |
-| Leader | personality, popularity, health, paranoia, foreign ties | Who you are overthrowing |
-| Coup history | 0–N previous coups | Coup trap: higher base willingness of officers |
-| Bloc alignment | Western / Eastern / non-aligned / contested | Who sends advisers, weapons, sanctions, interventions |
-| Neighbour relations | friendly / rival / hostile per neighbour | Exile options, sponsorship, intervention risk |
-| Society | ethnic/regional cleavages, unions, church, students | Who mobilises in the streets |
+| **Full** | Your home country | Characters, factions, institutions, cities, domestic politics |
+| **Active** | Countries where you have a station or an operation | Key characters (officials, officers, journalists, foreign diplomats), local security service, targets |
+| **Background** | Everyone else | Abstract values that change through events and world news |
 
-Names, flags and cities are generated from fictional linguistic sets, one per country, so
-the region feels varied.
+A country moves from Background to Active when you open a station or run an operation there.
+Its characters are generated at that moment, from the run's seed.
 
-### 3.2 Geography
-- **Strategic map** of the country: 5–10 **regions** (the capital + provinces), each with
-  garrisons, population, loyalty and economic assets.
-- **Capital map** used on coup night: a stylised city map with 15–30 **key locations**.
-
-Key location types: presidential palace, ministry of defence, parliament, state TV/radio,
-telecoms hub, airport, central bank, police HQ, intelligence HQ, barracks (several), bridges
-or access roads, the leader's private residence, embassies, main square.
-
-### 3.3 Factions (institutional actors)
-> The full list of factions characters can belong to is in `characters-traits-factions.md`.
-> The table below lists the institutional actors that matter most on coup night.
-
-Each faction has **loyalty** to the regime (−100…+100), a **belief** about who is winning
-(during the coup), **cohesion** (how unified it acts), **power** (what it adds) and **interests**.
-
-| Faction | Power type | Typical interests |
-|---|---|---|
-| Army (regular) | armed units | pay, budget, prestige, no civil war |
-| Presidential guard | elite units at the palace | privileges, the leader's survival |
-| Air force | strikes, transport, symbolic flyovers | modernisation |
-| Police / gendarmerie | street control | pay, internal-security budget |
-| Intelligence service(s) | detection, information | influence, survival |
-| Elites / oligarchs | money, media | property, stability |
-| Unions & workers | strikes, crowds | wages, rights |
-| Religious authorities | legitimacy, crowds | influence, values |
-| Students / urban middle class | protests, media | freedom, jobs |
-| Superpower bloc (W/E) | advisers, money, weapons, recognition, covert ops | geopolitics, alignment |
-| Neighbouring state | sanctuary, arms, border pressure, intervention | regional rivalry, own regime security |
+### 3.3 Your home country
+Generated at the start: regime type, leader, government, institutions and factions (see
+`characters-traits-factions.md`). It determines:
+- How much freedom and budget you have, and who oversees you (parliament, party, the leader alone).
+- Your rivals at home: military intelligence, the police, the party security organs.
+- Your country's bloc alignment, and so who your allies and enemies are.
 
 ### 3.4 Characters
-> Full lists of attributes, traits (72) and factions (37): see `characters-traits-factions.md`.
-
-Every important person is a **character**:
-
-```
-Character
-  name, age, rank/role, faction
-  traits:  ambitious, cautious, greedy, idealistic, paranoid, brave, loyal, drunk, corrupt...
-  loyalty_to_regime   (-100..100)
-  relation_to_player  (-100..100)
-  courage             (0..100)  → threshold in the cascade model
-  competence          (0..100)
-  ambition            (0..100)  → counter-coup risk after victory
-  secrets[]           (compromising material, can be discovered)
-  commands[]          (units under their control)
-  status: free / arrested / exiled / dead / hidden
-```
-
-Characters are the main "units" of the preparation phase. Typical count: 30–60 per country.
-
-### 3.5 Military units
-```
-Unit
-  name, type (infantry, armour, guard, airborne, police, militia)
-  strength (0..100), readiness, morale
-  commander: Character
-  location, alignment: regime / plotters / neutral / wavering
-  cohesion (do they follow the commander or split?)
-```
+All important people are characters with attributes, traits and faction memberships
+(`characters-traits-factions.md`). Main kinds:
+- **Your officers:** station chiefs, case officers, analysts, technicians, department heads.
+- **Assets:** foreigners (and citizens) who secretly work for you.
+- **Targets:** officials, officers, scientists and diplomats you want access to.
+- **Rivals:** officers of foreign services, the chiefs of rival services at home.
+- **Your government:** the leader, ministers, overseers.
 
 ---
 
-## 4. Phase 1: Preparation (turn-based)
+## 4. The agency
 
-### 4.1 Turn structure
-1. **Intelligence report:** world news, rumours, events (strikes, scandals, leader's trip).
-2. **Player actions:** a limited number of action points (base 3, more for some roles and
-   assets). Actions are assigned to characters (your own or recruited conspirators).
-3. **Regime turn:** the AI regime runs counter-intelligence, rotations, purges, propaganda.
-4. **Resolution:** results, detection checks, events.
+### 4.1 Structure
+The service is organised into **directorates**, each led by a character:
 
-### 4.2 Player resources
+| Directorate | Role |
+|---|---|
+| **Foreign Intelligence** | Stations abroad, human sources (HUMINT) |
+| **Counter-Intelligence** | Finding foreign spies at home and moles inside the service |
+| **Analysis** | Turning raw reports into assessments for the government |
+| **Technical** | Signals interception (SIGINT), codes, forgery, surveillance equipment |
+| **Special Operations** | Covert action: sabotage, influence, paramilitary operations |
+| **Administration & Security** | Personnel, vetting, budget, internal security |
+
+### 4.2 Resources
 | Resource | Use |
 |---|---|
-| **Action points** | per-turn activity |
-| **Money** | bribes, salaries for followers, buying weapons |
-| **Influence** | favours from characters and factions |
-| **Kompromat** | compromising material on characters; blackmail |
-| **Intelligence** | knowledge of real loyalties, unit positions, the leader's schedule |
-| **Heat** | the regime's suspicion (0–100). Exceeding thresholds triggers investigations, arrests, purges |
+| **Budget** | Set by the government each year; pays salaries, stations, operations, payments to assets |
+| **Officers** | Limited and slow to train; every operation needs people |
+| **Government trust** | Your political capital. Low trust means budget cuts, interference, dismissal |
+| **Reputation** | How foreign services see you: affects liaison and how much your rivals respect you |
+| **Capabilities** | Investments that unlock or improve things (a training school, listening posts, a forgery lab, a code-breaking unit, a radio monitoring station) |
 
-### 4.3 Actions (MVP list)
-| Action | Effect | Heat |
+### 4.3 Officers
+- Recruited each year from a candidate pool (soldiers, students, police, party members),
+  then trained.
+- They gain **experience** and **specialisations** (handling assets, surveillance,
+  analysis, a regional or language specialism).
+- Their traits matter: a *Heavy Drinker* station chief leaks, a *Womanizer* falls for a
+  honey trap, a *Paranoid* head of counter-intelligence starts a destructive mole hunt.
+- Officers can be promoted, sidelined, fired, retired, killed, arrested abroad, or recruited
+  by the enemy.
+
+---
+
+## 5. Stations and networks
+
+### 5.1 Stations
+A **station** is your presence in a foreign country. Types:
+- **Legal station:** officers under diplomatic cover in your embassy. Safer (diplomatic
+  immunity: if caught, they are expelled, not jailed), but watched closely by the host
+  country.
+- **Illegal network:** officers under false identities, with no link to the embassy. Hard to
+  detect, but if caught they go to prison or worse.
+- **Liaison office:** an official partnership with a friendly service.
+
+Each station has a chief, officers, a budget, a **cover strength** and a **heat** level (how
+much attention the local security service is paying).
+
+### 5.2 The host country fights back
+Every country's counter-intelligence watches foreign stations. As heat rises: surveillance
+of your officers, assets arrested, officers declared *persona non grata* and expelled, and
+in hostile countries officers arrested, swapped or killed.
+
+---
+
+## 6. Assets (human sources)
+
+### 6.1 The recruitment cycle
+Based on the classic real-world cycle:
+1. **Spotting:** find people with access to what you want to know.
+2. **Assessing:** learn their traits, vices, motives and vulnerabilities.
+3. **Developing:** build the relationship over several turns.
+4. **Recruiting:** the pitch. It can be accepted, refused, or reported to their service.
+5. **Handling:** meetings, dead drops, payments, tasking. Every contact carries risk.
+6. **Ending:** retire them, extract them to safety, or lose them (arrested, turned, killed).
+
+### 6.2 Asset properties
+| Property | Meaning |
+|---|---|
+| **Access** | What they can report on (e.g. military plans, the minister's office, the party's secret decisions) |
+| **Motivation** | Why they work for you (§6.3) |
+| **Reliability** | How accurate their reports are, as far as *you* know |
+| **Loyalty** | How committed they are to you; drops with stress, bad handling or late payments |
+| **Exposure** | How close their own service is to catching them |
+| **True allegiance** | Hidden: they may be a **double agent** controlled by the other side |
+
+### 6.3 Motivation: MICE
+The classic intelligence framework for why people betray:
+- **Money:** greedy, in debt, a gambler. Cheap to start, demands keep growing, can be outbid.
+- **Ideology:** idealists who believe in your side or hate theirs. The most reliable, but they
+  leave if disillusioned.
+- **Coercion:** blackmail with compromising material. Fast, but they resent it and are
+  likely to betray.
+- **Ego:** vain, passed over, wants to be important. Flattery and recognition work.
+
+The 72 character traits feed this directly (Greedy, Gambler and Corrupt for Money; Idealist
+for Ideology; Womanizer, Addict and Corrupt for Coercion; Vain, Ambitious and Arrogant for Ego).
+
+### 6.4 Walk-ins and defectors
+People sometimes approach you on their own: a walk-in at the embassy, a defector at a border.
+Each one is a decision: **genuine, or a plant by the other side?** Accepting a fake defector
+poisons your intelligence. Rejecting a real one loses a treasure.
+
+---
+
+## 7. Intelligence and information
+
+### 7.1 Government requirements
+Your government gives you **requirements** (tasks): "What is the neighbouring army planning?",
+"Who is funding the opposition?", "Will the Eastern bloc sell us fighter jets?". Answering
+them well and on time builds trust. Ignoring them costs it.
+
+### 7.2 Collection
+| Source | 1978 means | Strengths and weaknesses |
 |---|---|---|
-| Sound out a character | reveal an estimate of their loyalty and traits | low |
-| Recruit a conspirator | adds the character and their units to the plot | medium; depends on character |
-| Bribe | improves relations, may raise loyalty to you | low–medium |
-| Blackmail | forced cooperation, low loyalty, may betray you | medium |
-| Gather intelligence | about a location, unit or the leader | low |
-| Plant an informant | ongoing intelligence from a faction or institution | medium |
-| Spread rumours / propaganda | lowers regime legitimacy | medium |
-| Contact a bloc's agents | possible sponsor, money and weapons; risk of exposure and of becoming their puppet | high |
-| Contact a neighbouring state | sanctuary, supplies, an exile route | medium–high |
-| Contact civilian opposition | crowds/strikes on coup night | medium |
-| Arrange transfer of a unit | move a friendly unit closer to the capital, often via a pretext | medium |
-| Lie low | lowers heat, costs time | negative |
-| Eliminate a leak | deal with a suspected informant (violent options cost legitimacy) | variable |
+| **HUMINT** | Assets, officers | Deep access to intentions; slow, risky, can be fooled |
+| **SIGINT** | Intercepting radio and telex, phone taps, code-breaking | High volume, hard to hide; needs technical investment, encrypted traffic needs breaking |
+| **Open sources** | Newspapers, radio, official statements, diplomats' gossip | Cheap and safe; shallow and sometimes propaganda |
+| **Liaison** | Shared intelligence from allied services | Cheap; they choose what to share and may manipulate you |
+| **Imagery** | Bought or shared from a superpower partner | Rare and expensive in 1978 |
 
-### 4.4 The secrecy model
-- Every conspirator has a **leak risk** per turn, based on traits (drunk, greedy, cautious),
-  their relation to the player and **how many people they know**.
-- The plot is a **cell network**: the player can organise conspirators into cells. Fewer links
-  mean less exposure when one is caught, but worse coordination on coup night.
-- The regime gathers **evidence**. When evidence about a character passes a threshold, they are
-  arrested and interrogated, which can reveal the cell.
-- The player sees heat but **not** the regime's exact evidence; the uncertainty is deliberate.
+### 7.3 Reports
+Each **report** has: a source, a date, a topic, the content, and a **grade**. Grades use a
+standard of the period, the two-part "Admiralty code":
+- **Source reliability:** A (completely reliable) … F (cannot be judged).
+- **Information credibility:** 1 (confirmed by other sources) … 6 (cannot be judged).
 
-### 4.5 Windows of opportunity (triggers)
-Events that improve the odds and that the player can wait for or provoke:
-- The leader's trip abroad (summits, medical treatment).
-- National holidays, parades (troops in the capital with a pretext).
-- Economic crises, unpaid wages, fuel shortages.
-- Rigged elections, scandals, unpopular decisions.
-- An imminent purge (forces your hand: "now or never").
+The player sees the grade the system *believes*, not the truth. A report can be:
+- **True**, **partly true**, **out of date**, **wrong** (honest mistake), or **disinformation**
+  (deliberately planted by a rival service).
 
-### 4.6 Plan building
-Before launching, the player builds the **coup plan**:
-- **Date and time** (H-hour).
-- **Targets**: which units go to which locations.
-- **Leader plan**: arrest, isolate, force resignation, let them leave.
-- **Proclamation**: who speaks, what is promised (elections, "national salvation", order,
-  anti-corruption). Affects which factions are attracted.
-- **Figurehead**: the player themselves or a more acceptable figure (risk of being pushed aside
-  later; Naguib → Nasser).
-- **Fallback plans**: escape routes, safe houses, an exile destination (a neighbouring country).
-
-### 4.7 Forced launch
-If the regime starts arresting conspirators, the player gets a **"Go now?"** prompt: launch
-immediately with an incomplete plan, or try to save as much as possible.
+### 7.4 Analysis and assessments
+- Link related reports together. Corroboration from independent sources raises confidence.
+- Write **assessments** for the government: you choose what to say and how confident to be.
+- Being right builds trust. Being confidently wrong damages it badly. Telling the leader what
+  they *want* to hear is tempting and has its own consequences.
 
 ---
 
-## 5. Phase 2: Coup night (real-time)
+## 8. Operations
 
-### 5.1 Presentation
-- A stylised **capital map** (2D, top-down, archival/briefing-room style), with units as
-  tokens and locations as nodes on a road graph.
-- **Side panels:** list of units, faction status, radio log (intercepted messages, reports),
-  **momentum meter** at the top of the screen.
-- A clock showing in-game time. Pause (space), speed ×1/×2/×4.
-- **Fog of war:** the player sees only what their units and informants see. Reports may be
-  late or **false**.
+### 8.1 Structure
+Every operation has: a **target** (country, character, organisation), **assigned officers
+and assets**, a **budget**, a **duration** in turns, a **risk** and a **deniability** level.
+It resolves with one of these outcomes:
 
-### 5.2 Orders
-| Order | Description |
+| Outcome | Effect |
 |---|---|
-| Move | unit moves along the road graph to a location |
-| Seize / secure | take control of a location (takes time, may require combat) |
-| Arrest | capture a specific character at a location |
-| Blockade | block a road/bridge/barracks, preventing movement |
-| Cut communications | at the telecoms hub or a specific building; reduces regime coordination |
-| Broadcast | from a controlled broadcaster: proclamation, appeal to a faction, ultimatum |
-| Negotiate | phone or envoy to a wavering commander (costs time) |
-| Show of force | flyover, tanks in the square; raises momentum, lowers legitimacy |
-| Fire | authorise lethal force; decisive locally, but changes the narrative |
+| Success | Goal achieved |
+| Partial success | Some of the goal, some cost |
+| Failure, undetected | Nothing gained, nothing lost (except time and money) |
+| Failure, exposed | Diplomatic incident, people arrested or expelled, a scandal |
+| Blowback | Unexpected consequences later (the target's service retaliates, the story leaks years later) |
 
-### 5.3 The momentum and cascade model (heart of the game)
-**Momentum** M ∈ [−100, +100], the general perception of who is winning (+ = plotters).
-
-It is raised or lowered by:
-| Event | ΔM (indicative) |
+### 8.2 Operation types (initial list)
+| Category | Operations |
 |---|---|
-| Broadcaster seized and proclamation broadcast | +15…+25 (depends on quality) |
-| Leader arrested | +30 |
-| Leader speaks publicly (backup radio, phone to a foreign broadcaster) | −20…−30 |
-| Key unit or commander joins | +5…+15 |
-| A unit refuses orders or defects to the regime | −5…−15 |
-| Crowds in the streets for the regime | −10 per wave |
-| Bloodshed at a crowd | −10 and legitimacy loss |
-| A bloc broadcaster or a neighbour condemns / supports | ±5…15 |
-| Time passing without progress | gradual drift toward 0, then negative |
+| **Collection** | Surveillance, phone tap, burglary (to photograph documents), recruitment pitch, dead-drop network, debriefing a defector |
+| **Counter-intelligence** | Surveillance of foreign diplomats, double-agent operations, feeding disinformation, mole hunt, arrest of a spy network |
+| **Influence** | Planting stories in foreign press, funding parties, unions or newspapers, forged documents, propaganda radio |
+| **Covert action** | Sabotage, arms deliveries to rebels, training foreign forces, supporting or preventing a coup *(secondary)* |
+| **Special** | Exfiltration of an asset, rescue or swap of a captured officer, honey trap, kidnapping, assassination |
 
-**Cascade (Granovetter threshold model):**
-- Every wavering commander has a **threshold** T (from courage, loyalty, ambition, relation
-  to the player).
-- Each commander perceives their own **perceived momentum** M′ = M distorted by their
-  **information access** (cut comms means a bigger lag or distortion) and by local events
-  (what they see from the barracks).
-- When M′ ≥ T, they join the plotters. When M′ ≤ −T, they join the regime. Otherwise they
-  stay neutral.
-- Each defection itself shifts M → **chain reaction**. This creates the typical dramatic
-  "tipping point" moment.
+Violent operations (kidnapping, assassination) are possible and treated realistically: they
+are hard, they are traced back far more often than planned, and their consequences are severe
+(foreign retaliation, scandal, loss of allies, trials).
 
-### 5.4 Regime AI on coup night
-The regime acts as an opponent with its own priorities:
-1. **Save the leader:** escape to a loyal barracks, the airport, an embassy, a region.
-2. **Speak:** reach any medium (backup or mobile radio transmitter, a phone line to a foreign
-   correspondent, a loyal provincial station).
-3. **Mobilise loyalists:** presidential guard, police, intelligence, party militia.
-4. **Mobilise the street:** calls for crowds (depending on regime type and popularity).
-5. **Negotiate / buy time:** contact the wavering, offer amnesty.
-
-The AI's behaviour depends on the leader's personality (brave → stays and fights; paranoid →
-flees immediately; popular → calls the crowd).
-
-### 5.5 Random events (examples)
-- A unit is late / took the wrong route / the commander has cold feet.
-- A conspirator turns out to be a regime informant.
-- The leader isn't where intelligence said.
-- A foreign embassy offers the leader asylum.
-- A foreign correspondent phones the story out before the exchange is cut.
-- A superpower embassy's radio room starts relaying the regime's messages.
-- Soldiers refuse to shoot at the crowd.
-- The radio technician won't cooperate (the proclamation is delayed).
-
-### 5.6 Night outcomes
-The night ends when a decisive state is reached, or at sunrise plus a few hours:
-
-| Outcome | Condition (simplified) | Next phase |
-|---|---|---|
-| **Total success** | M ≥ +60, leader neutralised, broadcaster held | RULE |
-| **Contested capital** | −30 < M < +30 after the time limit | STANDOFF |
-| **Regional split** | the capital is decided but ≥ 2 regions declare for the other side | CIVIL WAR (post-MVP) |
-| **Reversal** | success but M falls below 0 within 48 h (consolidation phase) | AFTERMATH OF FAILURE |
-| **Failure, escape** | M ≤ −60, player free | AFTERMATH OF FAILURE (underground/exile) |
-| **Failure, capture** | the player character is arrested | AFTERMATH OF FAILURE (trial) |
-| **Negotiated stand-down** | the player accepts the regime's offer | AFTERMATH OF FAILURE (amnesty with betrayal risk) |
+### 8.3 Deniability
+Operations can be run directly, through deniable cut-outs, or through mercenaries, criminals
+or allied services. More deniability means less control and more ways for things to go wrong.
 
 ---
 
-## 6. Phase 3a: Rule (turn-based, after success)
+## 9. Counter-intelligence: the enemy inside
 
-The player is now **the regime**. The same systems run from the other side.
-
-### 6.1 Systems
-- **Junta:** characters who supported the coup expect **rewards** (posts, money,
-  promotions). Each has ambition and satisfaction. Dissatisfied + ambitious = counter-coup risk.
-- **Legitimacy** (domestic) and **recognition** (foreign).
-- **Transition promise:** if the proclamation promised elections, a timer runs. Delaying costs
-  legitimacy; holding them risks losing power. Options: postpone, rig, hold honestly,
-  "constitutional reform".
-- **Treasury:** paying soldiers has the highest priority. Unpaid army → mutinies.
-- **Bloc alignment:** the old patron bloc may sanction or plot against you; the rival bloc
-  offers support with conditions. Neighbours react according to their own fears.
-- **Resistance:** protests, strikes, possible insurgency. Respond with repression, co-optation
-  or concessions.
-- **Coup-proofing toolkit:** presidential guard, rotating commanders, parallel intelligence,
-  loyalist appointments. Each lowers coup risk but also military effectiveness and satisfaction.
-
-### 6.2 AI plotters
-The game generates conspiracies against the player with the same mechanics the player used.
-The player sees only fragments (intelligence reports, rumours). If an AI coup is launched, the
-coup night runs **from the defending side**: the same real-time map with the opposite goals.
+- **Foreign services operate in your country** the same way you operate in theirs. Their
+  officers in embassies, their assets in your ministries.
+- **Moles in your service:** any of your officers may have been recruited by a rival. They
+  leak your operations, burn your assets and feed you disinformation.
+- **Mole hunts:** investigate suspicious patterns (operations that keep failing, assets that
+  keep getting arrested). A **paranoid** hunt can wreck your own service by accusing
+  innocent people, which is a real historical lesson.
+- **Defectors from your side:** an officer may flee to the enemy, taking secrets with them.
+- **Vetting:** checks on new recruits. More thorough vetting is slower and costs more.
 
 ---
 
-## 7. Phase 3b: Standoff (turn-based, short)
-- A tense period of days to weeks: the capital is divided, nobody has won.
-- Actions: negotiate, find a mediator (church, foreign power, regional bloc), win over regions,
-  mobilise crowds, ultimatums.
-- Ends in: power-sharing agreement, one side capitulating, foreign intervention, or escalation
-  into civil war.
+## 10. Home politics
 
-## 8. Phase 3c: Civil war *(post-MVP)*
-- Simplified strategic layer over regions: control, supply, foreign support, atrocities.
-- Scope deliberately kept small; this is not a war game. Possible in a later version.
+### 10.1 Your government
+- The **leader** and key ministers are characters with traits and agendas.
+- The **regime type** (`data/regime_types.json`) decides the rules:
+  - Democracy: parliamentary oversight, press scandals, courts, budget debates.
+  - Dictatorship: the leader's personal favour, no oversight, but a paranoid leader may
+    purge you.
+  - One-party state: party control, commissars, ideology tests.
+- **Government trust** rises with accurate, useful intelligence and successful operations, and
+  falls with scandals, failures and surprises ("why didn't you warn us?").
+
+### 10.2 Rival institutions
+Military intelligence, the police and party security compete with you for budget, influence
+and the leader's ear. They can take your responsibilities, spy on you, or be outmanoeuvred.
+
+### 10.3 Dangerous options
+- **Political use of the service:** spying on domestic opponents for the leader. It gains favour,
+  creates scandals, and taints your legacy.
+- **Coups at home *(secondary)*:** you may uncover a coup plot against your government. Stop
+  it, let it happen, or join it. If the government changes, you may lose your post or gain more power.
+- **Dismissal:** if trust falls too low, or a scandal is too large, the government removes
+  you. This ends the run early (§12).
 
 ---
 
-## 9. Phase 3d: Aftermath of failure (turn-based)
+## 11. Crises (real time with pause)
 
-### 9.1 Conspirator fates
-At the end of the night, every conspirator gets a fate: **captured / killed / escaped /
-hidden / defected / unexposed**. Probability depends on their role, how exposed they were,
-the escape plan and regime type.
+Some events interrupt the turn and are played in real time on a city or area map, with pause
+and speed controls (×1/×2/×4). Each crisis is short (minutes to hours of in-game time).
 
-### 9.2 Branches for the player character
-| State | Gameplay |
+| Crisis | Example |
 |---|---|
-| **In prison awaiting trial** | Trial: **defend** (+legend, harsher sentence), **repent** (lighter sentence, −followers), **silent**. Sentence: execution / long / short / pardon, depending on regime type, legend and elite sympathy |
-| **Underground** | A smaller version of the preparation phase with very high heat. Rebuild the network, possibly an armed insurgency |
-| **Exile** | Operate from abroad: foreign sponsors, contacts with remaining networks, waiting for the regime's weakness or an amnesty |
-| **Amnesty deal** | Free, but with a hidden **betrayal timer** (Prigozhin) |
-| **Martyrdom / death** | End of the run, but the chronicle can show the legacy (a later movement in the player's name) |
+| **Exfiltration** | Get a burned asset out of a hostile capital before the border closes |
+| **Defector walk-in** | A foreign officer at your embassy door; the host police are on the way |
+| **Arrest operation** | Roll up a spy network in your capital in one night before they warn each other |
+| **Hostage or hijacking** | A 1970s-style hijacking or embassy siege |
+| **Prisoner swap** | An exchange on a bridge where either side may cheat |
+| **Coup night** *(secondary)* | A coup at home or abroad; uses the momentum and cascade model from the archived coup design (`archive/coup-game-design-v0.3.md` §5) |
 
-### 9.3 Regime reaction (AI)
-- **Purge wave:** the regime purges a % of officers and officials, including non-plotters.
-  These become **new resentful potential recruits**.
-- **Coup-proofing increases:** new guards, rotations, surveillance. Future difficulty rises.
-- **Power grab:** emergency, constitutional changes, media closures; lowers regime legitimacy
-  in the long term.
-- **Foreign blame:** accuses a foreign power, which changes relations and may create a sponsor
-  for the player.
-- **Concessions:** the regime may concede some of the plotters' demands (a partial victory
-  condition).
-
-### 9.4 Legend
-A **Legend** meter (0–100). It grows with a dignified failure, a courageous speech at trial
-("por ahora"), harsh punishment perceived as unjust, and the regime's later failures. High
-legend opens an **electoral/political route** to power and makes recruitment easier.
-
-### 9.5 Learning (rehearsal effect)
-After a failure, the player learns the **true loyalties** revealed on coup night. The regime
-does too. The next attempt is better informed and also more difficult.
+Shared crisis mechanics: a map with locations and routes, your teams as tokens, a clock,
+incomplete and delayed information, enemy teams acting on their own, and outcomes that feed
+back into the turn-based game.
 
 ---
 
-## 10. Player roles
+## 12. End of the game
 
-### 10.1 Rebel group leader (current focus)
-The player is the **leader of a clandestine rebel group**. The group, not a lone character,
-is the player's main entity: it has members, cells, resources, heat and a reputation. The
-leader is a character with traits and a status (free / hidden / arrested / exiled).
-
-The group's **origin** is chosen at the start and sets the starting members, resources and contacts:
-
-| Origin | Strengths | Weaknesses |
-|---|---|---|
-| **Officers' movement** (mid-rank officers) | commands units, army contacts | low political reach, higher leak risk |
-| **Palace faction** (ministers, senior officials) | influence, elites, money | no troops of its own |
-| **Security-service faction** | information, kompromat, low base heat | few people trust spies |
-| **Political underground** *(post-MVP)* | crowds, legitimacy, unions | no direct military power |
-
-If the leader is arrested or killed, the group survives if it has a **designated successor**
-and enough cohesion; otherwise it splinters. *(Assumption, to confirm.)*
-
-### 10.2 Intelligence agency chief (later)
-After the rebel phase, the player switches to running an **intelligence agency**. This is
-planned but **deliberately not designed yet**. Notes for later:
-- Natural fits with the existing systems: heat/evidence (now from the hunter's side),
-  informant networks, counter-coup detection, bloc intelligence services, operations in
-  neighbouring countries.
-- Open: what triggers the switch (a successful coup → the player's group installs them as
-  spy chief? a separate mode?), and whether the agency is in the home country or can be any
-  country in the region.
+- The run ends at a **fixed end date** *(proposed: 31 December 1991, the end of the Cold War;
+  to be confirmed)*.
+- It ends earlier if the player is **dismissed, arrested or killed**, or if the home country's
+  government falls and the new one removes the chief.
+- At the end, the game produces a **declassified file** about your tenure: key operations,
+  major successes and failures, scandals, your country's security and position in the world,
+  the fate of your officers and assets, and a final legacy score.
 
 ---
 
-## 11. UI / art direction
-- **Look:** archival / Cold War intelligence aesthetic. Paper dossiers, typewriter fonts,
-  stamps, stylised maps, muted colours with a single accent colour (red for the plot).
-- **Dossiers:** each character and unit has a dossier card with a photo-ID (procedurally
-  composed portrait or silhouette), known and unknown information ("???"), and a reliability rating.
-- **Coup night:** a dark operations map, radio log as a teleprinter, the momentum meter as the
-  dominant element, sound: radio static, a clock, distant gunfire.
-- **Chronicle:** at the end of a run, a generated "history page" of the country.
+## 13. Coups as a secondary system
+
+The research in `coup-research.md` and `failed-coups-and-aftermath.md` stays relevant, but
+coups are now one feature among many:
+- **Abroad:** a covert-action operation to support or prevent a coup in another country,
+  using the conspiracy, momentum and cascade model in simplified form.
+- **At home:** a coup plot against your government that you may discover through
+  counter-intelligence (§10.3).
+- **World events:** coups happen elsewhere and change countries, alliances and your stations.
 
 ---
 
-## 12. Technical design (Godot 4.x, GDScript)
+## 14. UI and art direction
+- **Look:** Cold War archive. Paper dossiers, typewriter fonts, stamps, telex printouts,
+  muted colours with a red accent (`ui/common/palette.gd`).
+- **Main screen:** the chief's desk. A world map with stations, an inbox of reports and
+  cables, a list of operations, and dossiers of people.
+- **Dossiers:** every character has a card with a photo or silhouette, known and unknown
+  ("???") information, and the reliability of what you know.
+- **Crises:** a dark operations map, teletype log, ticking clock.
+- **End:** the declassified file, styled as a released archive document with redactions.
 
-### 12.1 Principles
-- **Simulation separated from presentation.** All game logic in plain classes
-  (`RefCounted`) and `Resource` data, without dependence on nodes. The UI only reads state and
-  sends commands. This allows tests, saving, and (later) headless simulation for balancing.
-- **Determinism.** One seeded `RandomNumberGenerator` per run (`GameRng`), so a seed + list of
-  commands reproduces the run. Useful for debugging and balancing.
-- **Data-driven content.** Traits, actions, events, location types, regime types as `.tres`
-  resources (or JSON) so they can be added without code changes.
-- **Signals for communication** through a global `EventBus`.
+---
 
-### 12.2 Autoloads
-| Autoload | Responsibility |
+## 15. Technical design (Godot 4.6, GDScript)
+
+Unchanged principles from milestone M0 (see `README.md`):
+- The simulation (`core/`) is separate from the UI (`ui/`).
+- All randomness goes through the seeded `GameSession.rng`.
+- Content lives in `data/*.json`.
+- The global `EventBus` connects systems and the UI.
+
+Game modes (`core/phases/game_phase.gd`):
+| Mode | Meaning |
 |---|---|
-| `EventBus` | global signals (`turn_advanced`, `phase_changed`, later `momentum_changed`, `unit_defected`, ...) |
-| `Data` | game content loaded from `data/*.json` via `DataRegistry` |
-| `GameState` | holds the current `GameSession` (seed, seeded RNG, date, turn, phase, world); save/load |
-| `PhaseManager` | transitions between phases and scenes |
+| `CAMPAIGN` | The weekly turn-based game |
+| `CRISIS` | A real-time crisis is running |
+| `GAME_OVER` | The run has ended (end date, dismissal, death) |
 
-The seeded RNG lives inside `GameSession` (`session.rng`, a `GameRandom`) so it is saved with the run.
-
-### 12.3 Project structure
+Planned structure of `core/`:
 ```
-res://
-  core/                  # simulation, no UI
-    world/               # World, Country, Region, Location, Faction
-    characters/          # Character, Trait, relations
-    military/            # Unit, combat resolution
-    plot/                # Conspiracy, Cell, Heat, Evidence, CoupPlan
-    phases/
-      preparation/       # actions, turn resolution, regime AI (turn-based)
-      coup_night/        # CoupNightSim: tick loop, momentum, cascade, regime AI (real-time)
-      rule/              # junta, treasury, transition, AI plotters
-      aftermath/         # fates, trial, exile, purges, legend
-    generation/          # procedural country generation
-    events/              # event system (conditions → effects)
-  data/                  # JSON: traits, actions, events, names, regime types, blocs
-  ui/
-    common/              # dossier card, tooltips, panels
-    preparation/         # strategic map, actions, network graph
-    coup_night/          # city map, unit tokens, radio log, momentum meter
-    rule/, aftermath/
-  scenes/
-    main_menu.tscn, new_game.tscn, preparation.tscn, coup_night.tscn, ...
-  tests/                 # built-in runner + unit tests for core/
+core/
+  world/          countries, blocs, levels of detail
+  characters/     characters, traits, factions, generation
+  agency/         directorates, officers, budget, capabilities
+  stations/       stations, heat, cover
+  assets/         recruitment cycle, MICE, handling, double agents
+  intel/          reports, grades, requirements, assessments
+  operations/     operation types, resolution, blowback
+  counterintel/   foreign services at home, moles, vetting
+  politics/       government, trust, rival institutions
+  crisis/         real-time crisis simulation (fixed tick)
+  ai/             rival services, world events
 ```
 
-### 12.4 Coup-night simulation
-- `CoupNightSim` runs on a **fixed tick** (1 tick = 1 in-game minute), independent of
-  frame rate. The UI calls `sim.advance(n_ticks)` according to speed; pause = 0 ticks.
-- The city as a graph (`AStar2D` or own graph): nodes = locations/crossroads, edges = roads
-  with travel time; blockades change edge cost.
-- Order of each tick: orders → movement → seize/combat → information propagation → momentum →
-  cascade checks → AI decisions → events.
-- Combat: simple resolution based on strength, readiness, morale and fire authorisation. No
-  tactical detail; the result mainly affects momentum.
-
-### 12.5 Save/load
-- The world is serialised as a dictionary → JSON (or `ResourceSaver` for `.tres`). Saving is
-  allowed in turn-based phases; on coup night only autosave at the start (ironman option).
-
 ---
 
-## 13. MVP scope (vertical slice)
-
-**Goal:** one complete loop **Preparation → Coup night → Rule or Aftermath of failure** in a
-single generated country, playable in 1–2 hours.
+## 16. First playable version (MVP)
+**Goal:** a few in-game years that are fun to play, showing the core loop.
 
 Included:
-- Generation of a small region: 1 fully simulated home country (5 provinces, ~30 characters,
-  ~15 units, 1 capital map with ~15 locations) and 2–3 lightly simulated neighbours (exile,
-  sponsorship, simple reactions); 2 abstract superpower blocs; 2 regime types (personalist
-  dictatorship, military junta).
-- 1 group origin: **Officers' movement**.
-- Preparation: ~10 actions, heat/evidence, recruitment, plan building, 3 triggers.
-- Coup night: movement, seize, arrest, broadcast, blockade, negotiate; momentum + cascade;
-  regime AI with an escape and a speech; 10 random events; 5 outcomes (without civil war).
-- Rule: junta satisfaction, treasury, transition timer, 1 AI counter-coup (resolved by
-  simplified auto-resolve in the MVP).
-- Aftermath of failure: fates, trial, exile/underground (simplified), legend, purge wave.
-- Placeholder graphics in the archival style, basic sound.
+- A small generated world (home country + about 8 foreign countries + 2 superpowers).
+- Your agency with 3 directorates (Foreign Intelligence, Counter-Intelligence, Analysis).
+- Legal stations, the asset recruitment cycle with MICE, double agents.
+- Reports with reliability grades, true and false, and simple assessments for the government.
+- About 10 operations, with exposure and blowback.
+- One rival superpower service acting against you, and one at home.
+- Government trust, yearly budget, dismissal.
+- One crisis type in real time (proposed: **exfiltration**).
+- End date and the declassified file.
 
-Excluded from the MVP: civil war, standoff (auto-resolved), other group origins, the
-intelligence agency chief role, full simulation of neighbouring countries, defending a coup
-night in real time, localisation, Steam integration.
+Not in the MVP: illegal networks, SIGINT and code-breaking, the full world, coups,
+assassinations, other crisis types.
 
----
-
-## 14. Milestones
+## 17. Milestones
 | # | Milestone | Contents |
 |---|---|---|
-| M0 | Project skeleton | Godot project, autoloads, folder structure, test framework, data loading |
-| M1 | World generation | country, regions, characters, units, factions; debug viewer |
-| M2 | Coup night prototype | city graph, units, orders, momentum + cascade, simple regime AI. **The most important milestone: test whether the night is fun.** |
-| M3 | Preparation | actions, heat/evidence, recruitment, plan building, launch into coup night |
-| M4 | Aftermath | outcomes → rule / failure branches, legend, purges, return to the loop |
-| M5 | Vertical slice | balancing, UI in the archival style, sound, chronicle, save/load |
+| M0 | Project skeleton | **Done.** Godot project, save/load, RNG, calendar, data loading, tests |
+| — | Content | **Done.** 72 traits, 19 attributes, 37 factions |
+| M1 | World and characters | Generate the world, countries, and characters with traits and factions; a debug viewer |
+| M2 | The agency | Directorates, officers, budget, stations |
+| M3 | Assets | Recruitment cycle, MICE, handling, exposure, double agents |
+| M4 | Intelligence | Reports, grades, truth vs. belief, requirements, assessments |
+| M5 | Operations and counter-intelligence | Operation types, resolution, blowback; rival service AI |
+| M6 | Government | Trust, budget, rival institutions, dismissal, end of game |
+| M7 | Crisis prototype | Real-time exfiltration |
+| M8 | Vertical slice | Balancing, the desk UI, sound, declassified file |
 
-Coup night (M2) comes before preparation on purpose: it is the riskiest and most original
-part of the design.
-
----
-
-## 15. Open questions
-Resolved in v0.2: pause (yes), player identity (rebel group leader → later intelligence
-chief), world (fictional Cold War region), era (Cold War).
-
-Still open:
-1. **Leader death:** does the group continue under a successor (assumed in §10.1), or does
-   the run end?
-2. **Region size:** how many countries, and how many are fully simulated vs. background? *(later)*
-3. **Run length:** does a run span decades from 1978, with bloc politics changing over time?
-4. **Intelligence chief role:** trigger and scope. *(later)*
+## 18. Open questions
+1. **End date:** 31 December 1991 as proposed, or another date?
+2. **Turn length:** one week gives about 700 turns to 1991. That may be too many; two weeks or a
+   month per turn could be better.
+3. **World map:** a fully fictional globe (assumed), or a fictional version of the real map?
+4. **Home country:** generated per run, chosen from several generated options, or one fixed
+   handcrafted country?
+5. **Number of countries** in the world.

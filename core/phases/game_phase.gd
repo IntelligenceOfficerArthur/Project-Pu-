@@ -1,25 +1,19 @@
 class_name GamePhase
 extends RefCounted
-## The phases of the game loop (see docs/game-design-document.md, section 2).
+## The game modes (see docs/game-design-document.md, sections 2 and 15).
 
 enum Id {
 	NONE,
-	PREPARATION,   ## turn-based: building the conspiracy
-	COUP_NIGHT,    ## real-time with pause
-	RULE,          ## turn-based: the group holds power
-	STANDOFF,      ## turn-based: contested outcome
-	CIVIL_WAR,     ## post-MVP
-	AFTERMATH,     ## turn-based: after a failed coup
+	CAMPAIGN,    ## the weekly turn-based game
+	CRISIS,      ## a real-time crisis (with pause) interrupts the campaign
+	GAME_OVER,   ## end date reached, or the chief was dismissed, arrested or killed
 }
 
 const DISPLAY_NAMES := {
 	Id.NONE: "None",
-	Id.PREPARATION: "Preparation",
-	Id.COUP_NIGHT: "Coup Night",
-	Id.RULE: "Rule",
-	Id.STANDOFF: "Standoff",
-	Id.CIVIL_WAR: "Civil War",
-	Id.AFTERMATH: "Aftermath",
+	Id.CAMPAIGN: "Campaign",
+	Id.CRISIS: "Crisis",
+	Id.GAME_OVER: "Game Over",
 }
 
 

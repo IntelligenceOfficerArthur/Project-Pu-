@@ -4,8 +4,8 @@
 > Hand-written explanations live in the script itself.
 
 This document describes the content that defines the people of the game world. Characters
-(officers, ministers, clerics, agents...) are the core of the preparation phase: the player
-recruits, bribes, blackmails and betrays them. See `game-design-document.md` §3.4.
+(your officers, foreign assets, targets, rival spies, ministers...) are at the heart of the game:
+the player recruits, runs, bribes, blackmails and betrays them. See `game-design-document.md` §3.4 and §6.
 
 ## 1. How it fits together
 
@@ -199,9 +199,6 @@ attributes, members, loyalties or mechanics yet. Those will be designed later.
 
 A character can belong to more than one faction (e.g. an Army Officer who is also Aristocracy
 and Nationalist). The exact membership rules are decided with character generation (M1).
-
-Note: the institutional actors in GDD §3.3 (army, guard, unions, blocs...) are a subset of
-these factions.
 
 ### Military (6)
 | Faction | Id | Description |

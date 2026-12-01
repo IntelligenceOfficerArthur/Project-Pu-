@@ -13,7 +13,7 @@ func scene_for(phase: int) -> String:
 
 func start_new_game(seed_value: int = -1) -> void:
 	GameState.new_game(seed_value)
-	enter_phase(GamePhase.Id.PREPARATION)
+	enter_phase(GamePhase.Id.CAMPAIGN)
 
 
 func continue_game() -> Error:

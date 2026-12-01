@@ -1,6 +1,10 @@
 class_name NameGenerator
 extends RefCounted
-## Builds names from the syllables and endings of a culture (data/cultures.json).
+## Builds names from a culture (data/cultures.json):
+## - first names are picked from lists of real-sounding names;
+## - surnames are a root plus an ending ("Sokol" + "ov"), with a female form
+##   where the culture has one ("Sokolova");
+## - countries and cities are a place root plus an ending ("Krasn" + "ovia").
 
 var rng: GameRandom
 
@@ -10,38 +14,29 @@ func _init(p_rng: GameRandom) -> void:
 
 
 func given_name(culture: Dictionary, gender: String) -> String:
-	var endings: Array = culture["female_endings"] if gender == "female" else culture["male_endings"]
-	return _capitalise(_root(culture, 1, 2) + str(rng.pick(endings)))
+	return str(rng.pick(culture["given_female"] if gender == "female" else culture["given_male"]))
 
 
-## A random person's name, e.g. for background members: "Valar Dorberal".
+func family_name(culture: Dictionary, gender: String = "male") -> String:
+	var ending := str(rng.pick(culture["family_endings"]))
+	if gender == "female":
+		ending = str(culture.get("female_family_endings", {}).get(ending, ending))
+	return str(rng.pick(culture["family_roots"])) + ending
+
+
+## A random person's name, e.g. for background members: "Viktor Sokolov".
 func person_name(culture: Dictionary, gender: String) -> String:
-	return "%s %s" % [given_name(culture, gender), family_name(culture)]
-
-
-func family_name(culture: Dictionary) -> String:
-	return _capitalise(_root(culture, 1, 2) + str(rng.pick(culture["family_endings"])))
+	return "%s %s" % [given_name(culture, gender), family_name(culture, gender)]
 
 
 func city_name(culture: Dictionary) -> String:
-	return _capitalise(_root(culture, 2, 2) + str(rng.pick(culture["place_endings"])))
+	return str(rng.pick(culture["place_roots"])) + str(rng.pick(culture["city_endings"]))
 
 
-## Returns {"name": "Valdoria", "adjective": "Valdoran"}.
+## Returns {"name": "Krasnovia", "adjective": "Krasnian"}.
 func country_name(culture: Dictionary) -> Dictionary:
-	var root := _root(culture, 1, 2)
+	var root := str(rng.pick(culture["place_roots"]))
 	return {
-		"name": _capitalise(root + str(rng.pick(culture["place_endings"]))),
-		"adjective": _capitalise(root + str(culture["adjective_suffix"])),
+		"name": root + str(rng.pick(culture["country_endings"])),
+		"adjective": root + str(culture["adjective_suffix"]),
 	}
-
-
-func _root(culture: Dictionary, min_syllables: int, max_syllables: int) -> String:
-	var result := ""
-	for i in rng.rand_int(min_syllables, max_syllables):
-		result += str(rng.pick(culture["syllables"]))
-	return result
-
-
-static func _capitalise(text: String) -> String:
-	return text.substr(0, 1).to_upper() + text.substr(1)

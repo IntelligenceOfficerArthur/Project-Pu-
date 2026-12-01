@@ -10,16 +10,17 @@ const COUNTRY_IDS := preload("res://assets/map/countries.png")
 const SHADER := preload("res://ui/world_map/world_map.gdshader")
 
 ## World size of the map plane (2:1, like the images).
-const PLANE_SIZE := Vector2(4.0, 2.0)
+const PLANE_SIZE := Vector2(8.0, 4.0)
 const CAMERA_PITCH_DEGREES := 58.0
-const MIN_DISTANCE := 0.45
-const MAX_DISTANCE := 3.2
+const MIN_DISTANCE := 0.35
+const MAX_DISTANCE := 7.5
 const UNREST_STABILITY := 35
 const LABEL_FONT_SIZE := 64
 const LABEL_COLOR := Color(0.06, 0.06, 0.07, 0.78)
 
 enum Mode { POLITICAL, BLOCS, STABILITY }
 
+var _map: MapData
 var _camera: Camera3D
 var _material: ShaderMaterial
 var _palette_image: Image
@@ -34,7 +35,7 @@ var _legend: Label
 
 var _mode: int = Mode.POLITICAL
 var _focus := Vector3(0.0, 0.0, 0.0)
-var _distance := 2.6
+var _distance := 6.0
 var _country_by_index: Dictionary = {}   ## map index -> Country
 var _hovered_index: int = 0
 var _selected_index: int = 0
@@ -43,6 +44,7 @@ var _drag_moved := 0.0
 
 
 func _ready() -> void:
+	_map = MapData.load_from()
 	_id_image = COUNTRY_IDS.get_image()
 	for c: Country in GameState.session.world.countries.values():
 		if c.map_index > 0:
@@ -109,9 +111,8 @@ func _build_labels() -> void:
 	font.base_font = ThemeDB.fallback_font
 	font.spacing_glyph = 14
 	font.variation_embolden = 0.4
-	var map := MapData.load_from()
-	var land_area := PLANE_SIZE.x * PLANE_SIZE.y * 0.33
-	for region in map.regions:
+	var land_area := PLANE_SIZE.x * PLANE_SIZE.y * _map.land_fraction
+	for region in _map.regions:
 		var country: Country = _country_by_index.get(region["index"])
 		if country == null:
 			continue
@@ -124,10 +125,17 @@ func _build_labels() -> void:
 		label.double_sided = false
 		label.no_depth_test = true
 		label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-		# Size the label to fit the country: about 60% of its width.
-		var diameter := sqrt(float(region["area"]) * land_area)
+		# Size the label to the country: by its area, but no wider than the
+		# room around the label point allows (label_radius from the map data).
+		var by_area := sqrt(float(region["area"]) * land_area) * 0.6
+		var by_room := float(region.get("label_radius", 1.0)) * PLANE_SIZE.x * 2.6
+		var width := minf(by_area, by_room) if by_room > 0.0 else by_area
 		var text_px := label.text.length() * (LABEL_FONT_SIZE * 0.62 + 14.0)
-		label.pixel_size = clampf(diameter * 0.6 / text_px, 0.0002, 0.0009)
+		label.pixel_size = clampf(width / text_px, 0.00015, 0.0016)
+		# Small countries' names fade out when the camera is far away.
+		label.visibility_range_end = maxf(width * 16.0, 1.0)
+		label.visibility_range_end_margin = width * 4.0
+		label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		label.position = _uv_to_world(region["label"]) + Vector3(0.0, 0.002, 0.0)
 		_labels_root.add_child(label)
 
@@ -143,11 +151,10 @@ func _update_camera() -> void:
 
 
 func _focus_on(index: int) -> void:
-	var map := MapData.load_from()
-	var region := map.region(index)
+	var region := _map.region(index)
 	if not region.is_empty():
 		_focus = _uv_to_world(region["label"])
-		_distance = 1.6
+		_distance = 2.2
 		_update_camera()
 
 

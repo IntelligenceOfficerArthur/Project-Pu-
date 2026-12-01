@@ -317,3 +317,21 @@ likely to come up about someone), `duration_days`, `expires_days`.
 | **A Jealous Rival**<br>A rival of {target} offers to tell us everything they know. The account may be coloured by spite. | any | Competence, Honesty, Loyalty to Regime, Bribe Susceptibility | Corrupt, Treacherous, Greedy (40%) | 3 d / 7 d |
 | **The Press Archive**<br>Our analysts can comb the newspaper archives for everything printed about {target}. | any | Public Reputation, Popularity with Troops, Charisma, Piety | — (0%) | 4 d / 10 d |
 | **A Worried Housekeeper**<br>The housekeeper of {target} has a son in prison. In exchange for help with his case, she would tell us about the household. | home | Honesty, Vengefulness, Wealth, Health | Womanizer, Addict, Heavy Drinker, Sadistic (70%) | 10 d / 5 d |
+
+## 7. Cultures (7)
+
+Cultures give countries and people their names (`data/cultures.json`). First names come from
+lists; surnames are a root plus an ending (with a female form where the culture has one, e.g.
+Sokolov / Sokolova); country and city names are a place root plus an ending. With the world map,
+each continent gets a main and a second culture. A country's **bloc follows its culture**
+(`bloc_weights`), and each superpower has a culture of its own bloc's group.
+
+| Culture | Group | Bloc leaning | Example first names | Surname parts | Country endings |
+|---|---|---|---|---|---|
+| **Anglo** `anglo` | western | western 80%, non-aligned 18%, eastern 2% | James, William, Robert, Margaret, Elizabeth | Ash, Black, Brad… + -ford, -ley, -ton, -wood | -mark, -land, -ia, -shire, -more, -wick |
+| **Franco-Latin** `franco` | western | western 70%, non-aligned 28%, eastern 2% | Jean, Pierre, Henri, Marie, Claire | Bel, Dur, Mar… + -eau, -ier, -ard, -ois | -ence, -ania, -ona, -ia, -enne, -ara |
+| **Germanic-Nordic** `germanic` | western | western 65%, eastern 20%, non-aligned 15% | Karl, Friedrich, Heinrich, Greta, Ingrid | Brandt, Eck, Falk… + -berg, -mann, -hoff, -ström | -mark, -land, -heim, -burg, -ia, -gard |
+| **Slavic** `slavic` | eastern | eastern 80%, non-aligned 15%, western 5% | Viktor, Ivan, Mikhail, Olga, Irina | Volk, Petr, Kozl… + -ov, -ev, -in, -enko | -ovia, -aria, -ia, -ensk, -avia, -ny |
+| **Magyar-Balkan** `balkan` | eastern | eastern 65%, non-aligned 30%, western 5% | Zoltan, Miklos, Lajos, Erzsebet, Katalin | Horv, Kov, Nagy… + -ath, -acs, -ic, -ovic | -avina, -ania, -ary, -ia, -ovina, -onia |
+| **Sarric** `sarric` | southern | non-aligned 55%, western 25%, eastern 20% | Khalid, Omar, Tariq, Layla, Samira | Had, Man, Kha… + -dad, -sour, -lil, -ami | -abad, -an, -ia, -istan, -ar, -esh |
+| **Kwendan** `kwendan` | southern | non-aligned 60%, western 20%, eastern 20% | Kofi, Kwame, Jomo, Amara, Ama | Mba, Oke, Ndu… + -ye, -wo, -nga, -ra | -uland, -ia, -ania, -we, -bia, -oro |

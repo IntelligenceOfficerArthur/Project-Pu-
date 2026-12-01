@@ -9,8 +9,13 @@ const DEFAULT_PATH := "res://assets/map/map.json"
 var width: int = 0
 var height: int = 0
 var placeholder: bool = true
-## Each region: {index: int, label: Vector2 (0..1), area: float (share of land),
-##               neighbours: Array[int], coastal: bool}
+## Share of the map that is land (0..1).
+var land_fraction: float = 0.33
+## Each continent: {id: int, label: Vector2, area: float}
+var continents: Array[Dictionary] = []
+## Each region: {index: int, continent: int, label: Vector2 (0..1),
+##               label_radius: float (how much room the label has, share of map width),
+##               area: float (share of land), neighbours: Array[int], coastal: bool}
 var regions: Array[Dictionary] = []
 
 
@@ -23,12 +28,21 @@ static func load_from(path: String = DEFAULT_PATH) -> MapData:
 	m.width = int(parsed.get("width", 0))
 	m.height = int(parsed.get("height", 0))
 	m.placeholder = bool(parsed.get("placeholder", false))
+	m.land_fraction = float(parsed.get("land_fraction", 0.33))
+	for c in parsed.get("continents", []):
+		m.continents.append({
+			"id": int(c["id"]),
+			"label": Vector2(float(c["label"][0]), float(c["label"][1])),
+			"area": float(c.get("area", 0.0)),
+		})
 	for r in parsed.get("regions", []):
 		var neighbours: Array[int] = []
 		for n in r.get("neighbours", []):
 			neighbours.append(int(n))
 		m.regions.append({
 			"index": int(r["index"]),
+			"continent": int(r.get("continent", 0)),
+			"label_radius": float(r.get("label_radius", 0.0)),
 			"label": Vector2(float(r["label"][0]), float(r["label"][1])),
 			"area": float(r.get("area", 0.0)),
 			"neighbours": neighbours,

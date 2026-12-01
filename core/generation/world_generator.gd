@@ -8,6 +8,12 @@ extends RefCounted
 ## in one map region. The two largest regions that do not border each other
 ## become the superpowers; the home country is a mid-sized region. Without a
 ## map, countries are generated without geography. See GDD section 3.
+##
+## Cultures (data/cultures.json) give names their flavour. With a map, each
+## continent gets a main and a second culture, so neighbours sound alike.
+## A country's bloc follows its culture's bloc_weights (Western-sounding
+## countries mostly join the Western bloc). The superpowers always have a
+## culture of their own bloc's group.
 
 const DEFAULT_COUNTRY_COUNT := 12   ## including home country and superpowers
 const MAX_NAME_ATTEMPTS := 30
@@ -27,14 +33,16 @@ func _init(p_rng: GameRandom, p_data: DataRegistry) -> void:
 
 func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT, map: MapData = null) -> World:
 	var slots: Array[int] = []
+	var slot_cultures: Array[String] = []
 	if map != null:
 		slots = _plan_slots(map)
+		slot_cultures = _plan_cultures(map, slots)
 		country_count = slots.size()
 	assert(country_count >= 3, "need at least the home country and two superpowers")
 	var world := World.new()
 	var used_names := {}
 
-	var home := _make_country(world, used_names)
+	var home := _make_country(world, used_names, "", "", _slot_culture(slot_cultures, 0))
 	home.detail = Country.Detail.FULL
 	world.home_country_id = home.id
 
@@ -44,7 +52,7 @@ func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT, map: MapDat
 			superpowers.append(_make_superpower(world, used_names, bloc))
 
 	while world.countries.size() < country_count:
-		_make_country(world, used_names)
+		_make_country(world, used_names, "", "", _slot_culture(slot_cultures, world.countries.size()))
 
 	# Countries were created in slot order: home, superpowers, the rest.
 	if not slots.is_empty():
@@ -119,8 +127,32 @@ func _plan_slots(map: MapData) -> Array[int]:
 	return slots
 
 
-func _make_country(world: World, used_names: Dictionary, bloc_id: String = "", regime_id: String = "") -> Country:
-	var culture: Dictionary = rng.pick(data.get_all("cultures"))
+## For each slot: the culture of its continent (main culture 75%, second 25%).
+func _plan_cultures(map: MapData, slots: Array[int]) -> Array[String]:
+	var culture_ids: Array = data.get_all("cultures").map(func(c: Dictionary) -> String: return c["id"])
+	rng.shuffle(culture_ids)
+	var main_culture := {}
+	var second_culture := {}
+	var k := 0
+	for r in map.regions:
+		var continent: int = r["continent"]
+		if not main_culture.has(continent):
+			main_culture[continent] = culture_ids[k % culture_ids.size()]
+			second_culture[continent] = rng.pick(culture_ids)
+			k += 1
+	var result: Array[String] = []
+	for index in slots:
+		var continent: int = map.region(index)["continent"]
+		result.append(main_culture[continent] if rng.chance(0.75) else second_culture[continent])
+	return result
+
+
+func _slot_culture(slot_cultures: Array[String], i: int) -> String:
+	return slot_cultures[i] if i < slot_cultures.size() else ""
+
+
+func _make_country(world: World, used_names: Dictionary, bloc_id: String = "", regime_id: String = "", culture_id: String = "") -> Country:
+	var culture: Dictionary = data.get_entry("cultures", culture_id) if culture_id != "" else rng.pick(data.get_all("cultures"))
 	var c := Country.new()
 	c.id = world.new_id("country")
 	c.culture_id = str(culture["id"])
@@ -132,7 +164,7 @@ func _make_country(world: World, used_names: Dictionary, bloc_id: String = "", r
 			break
 	used_names[c.name] = true
 	c.capital = names.city_name(culture)
-	c.bloc = bloc_id if bloc_id != "" else _pick_bloc()
+	c.bloc = bloc_id if bloc_id != "" else _pick_bloc(culture)
 	c.regime_type = regime_id if regime_id != "" else _pick_regime(c.bloc)
 	c.population_millions = snappedf(rng.rand_float_range(2.0, 60.0), 0.1)
 	c.stability = rng.rand_int(20, 80)
@@ -143,7 +175,9 @@ func _make_country(world: World, used_names: Dictionary, bloc_id: String = "", r
 
 
 func _make_superpower(world: World, used_names: Dictionary, bloc: Dictionary) -> Country:
-	var c := _make_country(world, used_names, str(bloc["id"]), str(bloc["superpower_regime"]))
+	var own_cultures := data.get_all("cultures").filter(func(cu: Dictionary) -> bool: return cu.get("group") == bloc["id"])
+	var culture_id := str(rng.pick(own_cultures)["id"]) if not own_cultures.is_empty() else ""
+	var c := _make_country(world, used_names, str(bloc["id"]), str(bloc["superpower_regime"]), culture_id)
 	c.is_superpower = true
 	c.population_millions = snappedf(rng.rand_float_range(150.0, 280.0), 0.1)
 	c.stability = rng.rand_int(60, 85)
@@ -161,7 +195,11 @@ func _make_leader(world: World, country: Country, year: int) -> void:
 	country.leader_id = leader.id
 
 
-func _pick_bloc() -> String:
+## The culture's bloc_weights decide; without them, the blocs' member_weight.
+func _pick_bloc(culture: Dictionary) -> String:
+	var culture_weights: Dictionary = culture.get("bloc_weights", {})
+	if not culture_weights.is_empty():
+		return str(rng.weighted_pick(culture_weights.keys(), culture_weights.values()))
 	var ids: Array = []
 	var weights: Array = []
 	for bloc in data.get_all("blocs"):

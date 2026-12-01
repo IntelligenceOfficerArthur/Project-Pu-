@@ -129,3 +129,55 @@ func test_countries_are_placed_on_the_map() -> void:
 			superpower_areas.append(map.region(c.map_index)["area"])
 	var largest: float = map.regions.map(func(r: Dictionary) -> float: return r["area"]).max()
 	assert_true(superpower_areas.has(largest), "the largest region is a superpower")
+
+
+func test_superpowers_have_a_culture_of_their_bloc() -> void:
+	var w := WorldGenerator.new(GameRandom.new(31), registry).generate(1978, 0, MapData.load_from())
+	for c: Country in w.countries.values():
+		if c.is_superpower:
+			assert_eq(registry.get_entry("cultures", c.culture_id).get("group"), c.bloc, c.name + " culture matches its bloc")
+
+
+func test_blocs_follow_culture() -> void:
+	# Over many countries, Western-group cultures should mostly be in the Western bloc
+	# and Eastern-group cultures mostly in the Eastern bloc.
+	var western_in_west := 0
+	var western_total := 0
+	var eastern_in_east := 0
+	var eastern_total := 0
+	for seed_value in [1, 2, 3]:
+		var w := WorldGenerator.new(GameRandom.new(seed_value), registry).generate(1978, 0, MapData.load_from())
+		for c: Country in w.countries.values():
+			match registry.get_entry("cultures", c.culture_id).get("group"):
+				"western":
+					western_total += 1
+					western_in_west += 1 if c.bloc == "western" else 0
+				"eastern":
+					eastern_total += 1
+					eastern_in_east += 1 if c.bloc == "eastern" else 0
+	assert_true(western_total > 0 and eastern_total > 0, "both groups appear")
+	assert_true(western_in_west > western_total / 2, "western cultures mostly western (%d/%d)" % [western_in_west, western_total])
+	assert_true(eastern_in_east > eastern_total / 2, "eastern cultures mostly eastern (%d/%d)" % [eastern_in_east, eastern_total])
+
+
+func test_people_are_named_after_their_country_culture() -> void:
+	var w := _generate(13)
+	for c: Character in w.characters.values():
+		var culture := registry.get_entry("cultures", w.get_country(c.country_id).culture_id)
+		var names: Array = culture["given_female"] if c.gender == "female" else culture["given_male"]
+		assert_true(names.has(c.given_name), "%s fits the %s culture" % [c.given_name, culture["id"]])
+
+
+func test_neighbours_on_a_continent_tend_to_share_a_culture() -> void:
+	var map := MapData.load_from()
+	var w := WorldGenerator.new(GameRandom.new(17), registry).generate(1978, 0, map)
+	var culture_at := {}
+	for c: Country in w.countries.values():
+		culture_at[c.map_index] = c.culture_id
+	var same := 0
+	var pairs := 0
+	for r in map.regions:
+		for n in r["neighbours"]:
+			pairs += 1
+			same += 1 if culture_at[r["index"]] == culture_at[n] else 0
+	assert_true(pairs > 0 and same > pairs / 3, "%d of %d neighbouring pairs share a culture" % [same, pairs])

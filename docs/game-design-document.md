@@ -103,7 +103,14 @@ operations → survive the consequences → reach the end date with the stronges
 - The **details of countries are generated each run** from a seed: names, regimes, bloc
   alignment, leaders, people, stability. Until the map exists, the engine generates countries
   without geography. *(The number of countries is not decided yet; the engine currently
-  generates 12.)*
+  generates 12 without a map.)*
+- **Current placeholder map:** 5 continents and 84 countries (`assets/map/`), until the
+  hand-made map replaces it.
+- **Cultures and blocs:** names come from 7 cultures: three Western (Anglo, Franco-Latin,
+  Germanic-Nordic), two Eastern (Slavic, Magyar-Balkan) and two others (Sarric, Kwendan). Each
+  continent gets a main and a second culture. A country's bloc follows its culture: Western-
+  sounding countries mostly join the Western bloc, Eastern-sounding ones the Eastern bloc. See
+  `characters-traits-factions.md` §7.
 - **Two superpower blocs** (Western-style and Eastern-style) and a **non-aligned movement**,
   as in `data/blocs.json`. The superpowers have the strongest intelligence services in the
   game and are the main rivals or partners.

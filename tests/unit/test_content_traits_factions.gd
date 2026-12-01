@@ -64,9 +64,12 @@ func test_bloc_regime_weights_reference_regimes() -> void:
 
 func test_cultures_have_all_name_parts() -> void:
 	for c in registry.get_all("cultures"):
-		for key in ["syllables", "male_endings", "female_endings", "family_endings", "place_endings"]:
+		for key in ["given_male", "given_female", "family_roots", "family_endings", "place_roots", "country_endings", "city_endings"]:
 			assert_true(c.has(key) and not c[key].is_empty(), "culture '%s' is missing %s" % [c["id"], key])
 		assert_true(c.has("adjective_suffix"), "culture '%s' has no adjective_suffix" % c["id"])
+		var weights: Dictionary = c.get("bloc_weights", {})
+		for bloc_id in weights:
+			assert_false(registry.get_entry("blocs", bloc_id).is_empty(), "culture '%s' weights unknown bloc '%s'" % [c["id"], bloc_id])
 
 
 func test_groups_are_valid() -> void:

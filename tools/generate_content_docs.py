@@ -179,6 +179,24 @@ def main():
         w(f"| **{cell(o['name'])}**<br>{cell(o['text'])} | {o['targets']} | {cell(obs)} | {cell(rev)} ({int(o['reveal_chance']*100)}%) | {o['duration_days']} d / {o['expires_days']} d |")
     w("")
 
+    cultures = load("cultures")
+    w(f"## 7. Cultures ({len(cultures)})")
+    w("")
+    w("Cultures give countries and people their names (`data/cultures.json`). First names come from")
+    w("lists; surnames are a root plus an ending (with a female form where the culture has one, e.g.")
+    w("Sokolov / Sokolova); country and city names are a place root plus an ending. With the world map,")
+    w("each continent gets a main and a second culture. A country's **bloc follows its culture**")
+    w("(`bloc_weights`), and each superpower has a culture of its own bloc's group.")
+    w("")
+    w("| Culture | Group | Bloc leaning | Example first names | Surname parts | Country endings |")
+    w("|---|---|---|---|---|---|")
+    for c in cultures:
+        lean = ", ".join(f"{k.replace('_', '-')} {int(v * 100)}%" for k, v in sorted(c["bloc_weights"].items(), key=lambda kv: -kv[1]))
+        given = ", ".join(c["given_male"][:3] + c["given_female"][:2])
+        surname = f"{', '.join(c['family_roots'][:3])}… + -{', -'.join(c['family_endings'][:4])}"
+        w(f"| **{cell(c['name'])}** `{c['id']}` | {c['group']} | {cell(lean)} | {cell(given)} | {cell(surname)} | -{', -'.join(c['country_endings'])} |")
+    w("")
+
     OUT.write_text("\n".join(out), encoding="utf-8")
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(attributes)} attributes, {len(traits)} traits, {len(factions)} factions")
 

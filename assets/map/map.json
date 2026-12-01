@@ -1,398 +1,1464 @@
 {
  "placeholder": true,
  "seed": 1978,
- "width": 2048,
- "height": 1024,
+ "width": 4096,
+ "height": 2048,
+ "land_fraction": 0.34,
+ "continents": [
+  {
+   "id": 0,
+   "label": [
+    0.8111,
+    0.754
+   ],
+   "area": 0.1784
+  },
+  {
+   "id": 1,
+   "label": [
+    0.3664,
+    0.7145
+   ],
+   "area": 0.3065
+  },
+  {
+   "id": 2,
+   "label": [
+    0.153,
+    0.3481
+   ],
+   "area": 0.3608
+  },
+  {
+   "id": 3,
+   "label": [
+    0.7048,
+    0.2425
+   ],
+   "area": 0.1543
+  }
+ ],
  "regions": [
   {
    "index": 1,
+   "continent": 2,
    "label": [
-    0.1035,
-    0.6377
+    0.0811,
+    0.3379
    ],
-   "area": 0.0285,
+   "label_radius": 0.0215,
+   "area": 0.01104,
    "neighbours": [
     2,
-    3,
-    4
+    3
    ],
    "coastal": true
   },
   {
    "index": 2,
+   "continent": 2,
    "label": [
-    0.1543,
-    0.3906
+    0.0947,
+    0.2441
    ],
-   "area": 0.0574,
+   "label_radius": 0.0234,
+   "area": 0.01657,
    "neighbours": [
     1,
     3,
-    5,
     6,
-    10
+    9
    ],
    "coastal": true
   },
   {
    "index": 3,
+   "continent": 2,
    "label": [
-    0.1626,
-    0.5693
+    0.1104,
+    0.3965
    ],
-   "area": 0.0557,
+   "label_radius": 0.0293,
+   "area": 0.02209,
    "neighbours": [
     1,
     2,
-    4,
-    6,
-    8
-   ],
-   "coastal": true
-  },
-  {
-   "index": 4,
-   "label": [
-    0.1958,
-    0.7207
-   ],
-   "area": 0.0157,
-   "neighbours": [
-    1,
-    3,
     7,
-    8
-   ],
-   "coastal": true
-  },
-  {
-   "index": 5,
-   "label": [
-    0.2241,
-    0.2139
-   ],
-   "area": 0.0465,
-   "neighbours": [
-    2,
+    8,
     9,
-    10,
-    12
-   ],
-   "coastal": true
-  },
-  {
-   "index": 6,
-   "label": [
-    0.2427,
-    0.5
-   ],
-   "area": 0.0452,
-   "neighbours": [
-    2,
-    3,
-    8,
-    10,
-    13
-   ],
-   "coastal": false
-  },
-  {
-   "index": 7,
-   "label": [
-    0.2461,
-    0.7891
-   ],
-   "area": 0.0186,
-   "neighbours": [
-    4,
-    8,
-    11
-   ],
-   "coastal": true
-  },
-  {
-   "index": 8,
-   "label": [
-    0.272,
-    0.6445
-   ],
-   "area": 0.0507,
-   "neighbours": [
-    3,
-    4,
-    6,
-    7,
-    11,
-    13,
-    14
-   ],
-   "coastal": false
-  },
-  {
-   "index": 9,
-   "label": [
-    0.2695,
-    0.1104
-   ],
-   "area": 0.0101,
-   "neighbours": [
-    5
-   ],
-   "coastal": true
-  },
-  {
-   "index": 10,
-   "label": [
-    0.2832,
-    0.3809
-   ],
-   "area": 0.0533,
-   "neighbours": [
-    2,
-    5,
-    6,
-    12,
-    13
-   ],
-   "coastal": true
-  },
-  {
-   "index": 11,
-   "label": [
-    0.3159,
-    0.7754
-   ],
-   "area": 0.0281,
-   "neighbours": [
-    7,
-    8,
-    14
-   ],
-   "coastal": true
-  },
-  {
-   "index": 12,
-   "label": [
-    0.2983,
-    0.2646
-   ],
-   "area": 0.0147,
-   "neighbours": [
-    5,
     10
    ],
    "coastal": true
   },
   {
-   "index": 13,
+   "index": 4,
+   "continent": 2,
    "label": [
-    0.3594,
-    0.542
+    0.1514,
+    0.6777
    ],
-   "area": 0.0504,
+   "label_radius": 0.0195,
+   "area": 0.00759,
    "neighbours": [
-    6,
-    8,
-    10,
-    14,
-    15
-   ],
-   "coastal": true
-  },
-  {
-   "index": 14,
-   "label": [
-    0.3848,
-    0.6689
-   ],
-   "area": 0.0415,
-   "neighbours": [
-    8,
-    11,
+    5,
     13
    ],
    "coastal": true
   },
   {
-   "index": 15,
+   "index": 5,
+   "continent": 1,
    "label": [
-    0.5527,
-    0.542
+    0.1357,
+    0.7598
    ],
-   "area": 0.0502,
+   "label_radius": 0.0117,
+   "area": 0.00368,
    "neighbours": [
-    13,
-    16,
-    17,
-    18,
-    19
+    4,
+    11,
+    15
    ],
    "coastal": true
   },
   {
-   "index": 16,
+   "index": 6,
+   "continent": 2,
    "label": [
-    0.5928,
-    0.4961
+    0.1318,
+    0.2402
    ],
-   "area": 0.0319,
+   "label_radius": 0.0176,
+   "area": 0.01147,
    "neighbours": [
-    15,
+    2,
+    9,
+    16,
+    18
+   ],
+   "coastal": true
+  },
+  {
+   "index": 7,
+   "continent": 2,
+   "label": [
+    0.1572,
+    0.5215
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00439,
+   "neighbours": [
+    3,
+    8,
+    12
+   ],
+   "coastal": true
+  },
+  {
+   "index": 8,
+   "continent": 2,
+   "label": [
+    0.165,
+    0.4355
+   ],
+   "label_radius": 0.0293,
+   "area": 0.01898,
+   "neighbours": [
+    3,
+    7,
+    10,
+    12,
+    19,
+    22
+   ],
+   "coastal": false
+  },
+  {
+   "index": 9,
+   "continent": 2,
+   "label": [
+    0.167,
+    0.2715
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01469,
+   "neighbours": [
+    2,
+    3,
+    6,
+    10,
+    14,
+    18
+   ],
+   "coastal": false
+  },
+  {
+   "index": 10,
+   "continent": 2,
+   "label": [
+    0.1748,
+    0.3535
+   ],
+   "label_radius": 0.0176,
+   "area": 0.01296,
+   "neighbours": [
+    3,
+    8,
+    9,
+    14,
+    19
+   ],
+   "coastal": false
+  },
+  {
+   "index": 11,
+   "continent": 1,
+   "label": [
+    0.1787,
+    0.8926
+   ],
+   "label_radius": 0.0117,
+   "area": 0.00754,
+   "neighbours": [
+    5,
+    15
+   ],
+   "coastal": true
+  },
+  {
+   "index": 12,
+   "continent": 2,
+   "label": [
+    0.1982,
+    0.4941
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01174,
+   "neighbours": [
+    7,
+    8,
+    13,
+    21,
+    22
+   ],
+   "coastal": true
+  },
+  {
+   "index": 13,
+   "continent": 2,
+   "label": [
+    0.1982,
+    0.6152
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00267,
+   "neighbours": [
+    4,
+    12,
     17,
+    23
+   ],
+   "coastal": true
+  },
+  {
+   "index": 14,
+   "continent": 2,
+   "label": [
+    0.21,
+    0.2832
+   ],
+   "label_radius": 0.0215,
+   "area": 0.00974,
+   "neighbours": [
+    9,
+    10,
+    18,
     19,
     20
    ],
    "coastal": false
   },
   {
-   "index": 17,
+   "index": 15,
+   "continent": 1,
    "label": [
-    0.6108,
-    0.3604
+    0.2119,
+    0.8027
    ],
-   "area": 0.054,
+   "label_radius": 0.0254,
+   "area": 0.02234,
    "neighbours": [
+    5,
+    11,
+    17,
+    26,
+    29
+   ],
+   "coastal": true
+  },
+  {
+   "index": 16,
+   "continent": 2,
+   "label": [
+    0.2275,
+    0.1152
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01879,
+   "neighbours": [
+    6,
+    18,
+    25
+   ],
+   "coastal": true
+  },
+  {
+   "index": 17,
+   "continent": 1,
+   "label": [
+    0.2354,
+    0.6973
+   ],
+   "label_radius": 0.0176,
+   "area": 0.01297,
+   "neighbours": [
+    13,
     15,
-    16,
-    20,
-    22
+    23,
+    29
    ],
    "coastal": true
   },
   {
    "index": 18,
+   "continent": 2,
    "label": [
-    0.6538,
-    0.7803
+    0.2354,
+    0.209
    ],
-   "area": 0.0196,
+   "label_radius": 0.0254,
+   "area": 0.02165,
    "neighbours": [
-    15,
-    19,
-    21
+    6,
+    9,
+    14,
+    16,
+    20,
+    25,
+    28
    ],
-   "coastal": true
+   "coastal": false
   },
   {
    "index": 19,
+   "continent": 2,
    "label": [
-    0.6597,
-    0.6387
+    0.2295,
+    0.3535
    ],
-   "area": 0.0545,
+   "label_radius": 0.0254,
+   "area": 0.01489,
    "neighbours": [
-    15,
-    16,
-    18,
+    8,
+    10,
+    14,
     20,
-    21,
-    23
+    22,
+    28
    ],
    "coastal": false
   },
   {
    "index": 20,
+   "continent": 2,
    "label": [
-    0.6753,
-    0.4863
+    0.2529,
+    0.2832
    ],
-   "area": 0.0349,
+   "label_radius": 0.0156,
+   "area": 0.00817,
    "neighbours": [
-    16,
-    17,
+    14,
+    18,
     19,
-    22,
-    23
+    28
    ],
    "coastal": false
   },
   {
    "index": 21,
+   "continent": 2,
    "label": [
-    0.708,
-    0.7559
+    0.2568,
+    0.5488
    ],
-   "area": 0.0181,
+   "label_radius": 0.0176,
+   "area": 0.00856,
    "neighbours": [
-    18,
-    19,
-    23,
+    12,
+    22,
     24
    ],
    "coastal": true
   },
   {
    "index": 22,
+   "continent": 2,
    "label": [
-    0.7441,
-    0.457
+    0.249,
+    0.4316
    ],
-   "area": 0.0418,
+   "label_radius": 0.0254,
+   "area": 0.01669,
    "neighbours": [
-    17,
-    20,
-    23,
-    26
-   ],
-   "coastal": true
-  },
-  {
-   "index": 23,
-   "label": [
-    0.7695,
-    0.6484
-   ],
-   "area": 0.0647,
-   "neighbours": [
+    8,
+    12,
     19,
-    20,
     21,
-    22,
     24,
-    25,
-    26
+    27,
+    28
    ],
    "coastal": false
   },
   {
-   "index": 24,
+   "index": 23,
+   "continent": 1,
    "label": [
-    0.7534,
-    0.8379
+    0.2764,
+    0.6621
    ],
-   "area": 0.0254,
+   "label_radius": 0.0312,
+   "area": 0.02241,
+   "neighbours": [
+    13,
+    17,
+    29,
+    30
+   ],
+   "coastal": true
+  },
+  {
+   "index": 24,
+   "continent": 2,
+   "label": [
+    0.2822,
+    0.502
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01271,
    "neighbours": [
     21,
-    23,
-    25
+    22,
+    27,
+    37
    ],
    "coastal": true
   },
   {
    "index": 25,
+   "continent": 2,
    "label": [
-    0.8418,
-    0.8008
+    0.2783,
+    0.127
    ],
-   "area": 0.0611,
+   "label_radius": 0.0234,
+   "area": 0.01538,
    "neighbours": [
-    23,
-    24,
-    26
+    16,
+    18,
+    28
    ],
    "coastal": true
   },
   {
    "index": 26,
+   "continent": 1,
    "label": [
-    0.8442,
-    0.5898
+    0.2861,
+    0.9199
    ],
-   "area": 0.0277,
+   "label_radius": 0.0098,
+   "area": 0.00829,
+   "neighbours": [
+    15,
+    29,
+    31,
+    33
+   ],
+   "coastal": true
+  },
+  {
+   "index": 27,
+   "continent": 2,
+   "label": [
+    0.3018,
+    0.4277
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01908,
    "neighbours": [
     22,
+    24,
+    28,
+    34,
+    37
+   ],
+   "coastal": true
+  },
+  {
+   "index": 28,
+   "continent": 2,
+   "label": [
+    0.2861,
+    0.3184
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01741,
+   "neighbours": [
+    18,
+    19,
+    20,
+    22,
+    25,
+    27
+   ],
+   "coastal": true
+  },
+  {
+   "index": 29,
+   "continent": 1,
+   "label": [
+    0.2939,
+    0.7637
+   ],
+   "label_radius": 0.0273,
+   "area": 0.01538,
+   "neighbours": [
+    15,
+    17,
     23,
-    25
+    26,
+    30,
+    31
+   ],
+   "coastal": false
+  },
+  {
+   "index": 30,
+   "continent": 1,
+   "label": [
+    0.3291,
+    0.6777
+   ],
+   "label_radius": 0.0176,
+   "area": 0.00862,
+   "neighbours": [
+    23,
+    29,
+    31,
+    35
+   ],
+   "coastal": true
+  },
+  {
+   "index": 31,
+   "continent": 1,
+   "label": [
+    0.335,
+    0.7871
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01446,
+   "neighbours": [
+    26,
+    29,
+    30,
+    33,
+    35
+   ],
+   "coastal": false
+  },
+  {
+   "index": 32,
+   "continent": 2,
+   "label": [
+    0.376,
+    0.0918
+   ],
+   "label_radius": 0.0176,
+   "area": 0.01177,
+   "neighbours": [
+    42
+   ],
+   "coastal": true
+  },
+  {
+   "index": 33,
+   "continent": 1,
+   "label": [
+    0.3682,
+    0.8145
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01572,
+   "neighbours": [
+    26,
+    31,
+    35,
+    39,
+    43
+   ],
+   "coastal": true
+  },
+  {
+   "index": 34,
+   "continent": 2,
+   "label": [
+    0.3721,
+    0.4473
+   ],
+   "label_radius": 0.0137,
+   "area": 0.00629,
+   "neighbours": [
+    27,
+    37,
+    51
+   ],
+   "coastal": true
+  },
+  {
+   "index": 35,
+   "continent": 1,
+   "label": [
+    0.376,
+    0.7051
+   ],
+   "label_radius": 0.0312,
+   "area": 0.01959,
+   "neighbours": [
+    30,
+    31,
+    33,
+    40,
+    43
+   ],
+   "coastal": true
+  },
+  {
+   "index": 36,
+   "continent": 1,
+   "label": [
+    0.3916,
+    0.5293
+   ],
+   "label_radius": 0.0137,
+   "area": 0.00607,
+   "neighbours": [
+    37,
+    38,
+    41
+   ],
+   "coastal": true
+  },
+  {
+   "index": 37,
+   "continent": 2,
+   "label": [
+    0.3623,
+    0.5098
+   ],
+   "label_radius": 0.0195,
+   "area": 0.01014,
+   "neighbours": [
+    24,
+    27,
+    34,
+    36,
+    41,
+    51
+   ],
+   "coastal": true
+  },
+  {
+   "index": 38,
+   "continent": 1,
+   "label": [
+    0.3818,
+    0.5879
+   ],
+   "label_radius": 0.0117,
+   "area": 0.00552,
+   "neighbours": [
+    36,
+    41
+   ],
+   "coastal": true
+  },
+  {
+   "index": 39,
+   "continent": 1,
+   "label": [
+    0.417,
+    0.8965
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01126,
+   "neighbours": [
+    33,
+    43,
+    48
+   ],
+   "coastal": true
+  },
+  {
+   "index": 40,
+   "continent": 1,
+   "label": [
+    0.4209,
+    0.7207
+   ],
+   "label_radius": 0.0156,
+   "area": 0.00707,
+   "neighbours": [
+    35,
+    43,
+    47
+   ],
+   "coastal": true
+  },
+  {
+   "index": 41,
+   "continent": 1,
+   "label": [
+    0.4287,
+    0.5254
+   ],
+   "label_radius": 0.0156,
+   "area": 0.0096,
+   "neighbours": [
+    36,
+    37,
+    38,
+    45,
+    51
+   ],
+   "coastal": true
+  },
+  {
+   "index": 42,
+   "continent": 2,
+   "label": [
+    0.4404,
+    0.0918
+   ],
+   "label_radius": 0.0156,
+   "area": 0.00587,
+   "neighbours": [
+    32,
+    44,
+    46,
+    49
+   ],
+   "coastal": true
+  },
+  {
+   "index": 43,
+   "continent": 1,
+   "label": [
+    0.4346,
+    0.8223
+   ],
+   "label_radius": 0.0312,
+   "area": 0.01969,
+   "neighbours": [
+    33,
+    35,
+    39,
+    40,
+    47,
+    48
+   ],
+   "coastal": false
+  },
+  {
+   "index": 44,
+   "continent": 3,
+   "label": [
+    0.4619,
+    0.1895
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01835,
+   "neighbours": [
+    42,
+    46
+   ],
+   "coastal": true
+  },
+  {
+   "index": 45,
+   "continent": 1,
+   "label": [
+    0.4697,
+    0.5449
+   ],
+   "label_radius": 0.0176,
+   "area": 0.0084,
+   "neighbours": [
+    41,
+    51,
+    53
+   ],
+   "coastal": true
+  },
+  {
+   "index": 46,
+   "continent": 3,
+   "label": [
+    0.5264,
+    0.0879
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00527,
+   "neighbours": [
+    42,
+    44,
+    49
+   ],
+   "coastal": true
+  },
+  {
+   "index": 47,
+   "continent": 1,
+   "label": [
+    0.4775,
+    0.7559
+   ],
+   "label_radius": 0.0234,
+   "area": 0.0141,
+   "neighbours": [
+    40,
+    43,
+    48,
+    52
+   ],
+   "coastal": true
+  },
+  {
+   "index": 48,
+   "continent": 1,
+   "label": [
+    0.4834,
+    0.8574
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01755,
+   "neighbours": [
+    39,
+    43,
+    47,
+    50,
+    52
+   ],
+   "coastal": true
+  },
+  {
+   "index": 49,
+   "continent": 2,
+   "label": [
+    0.4951,
+    0.0957
+   ],
+   "label_radius": 0.0195,
+   "area": 0.01161,
+   "neighbours": [
+    42,
+    46
+   ],
+   "coastal": true
+  },
+  {
+   "index": 50,
+   "continent": 1,
+   "label": [
+    0.5303,
+    0.9004
+   ],
+   "label_radius": 0.0234,
+   "area": 0.01657,
+   "neighbours": [
+    48,
+    52,
+    57
+   ],
+   "coastal": true
+  },
+  {
+   "index": 51,
+   "continent": 2,
+   "label": [
+    0.5107,
+    0.3809
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00588,
+   "neighbours": [
+    34,
+    37,
+    41,
+    45,
+    53
+   ],
+   "coastal": true
+  },
+  {
+   "index": 52,
+   "continent": 1,
+   "label": [
+    0.5264,
+    0.7832
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01332,
+   "neighbours": [
+    47,
+    48,
+    50,
+    57
+   ],
+   "coastal": true
+  },
+  {
+   "index": 53,
+   "continent": 2,
+   "label": [
+    0.5361,
+    0.4551
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00431,
+   "neighbours": [
+    45,
+    51,
+    55,
+    58
+   ],
+   "coastal": true
+  },
+  {
+   "index": 54,
+   "continent": 1,
+   "label": [
+    0.54,
+    0.5254
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00389,
+   "neighbours": [
+    55,
+    56
+   ],
+   "coastal": true
+  },
+  {
+   "index": 55,
+   "continent": 2,
+   "label": [
+    0.5732,
+    0.4668
+   ],
+   "label_radius": 0.0137,
+   "area": 0.00769,
+   "neighbours": [
+    53,
+    54,
+    56,
+    58
+   ],
+   "coastal": true
+  },
+  {
+   "index": 56,
+   "continent": 1,
+   "label": [
+    0.5771,
+    0.5059
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00285,
+   "neighbours": [
+    54,
+    55,
+    58
+   ],
+   "coastal": true
+  },
+  {
+   "index": 57,
+   "continent": 1,
+   "label": [
+    0.5752,
+    0.9082
+   ],
+   "label_radius": 0.0195,
+   "area": 0.00954,
+   "neighbours": [
+    50,
+    52,
+    60
+   ],
+   "coastal": true
+  },
+  {
+   "index": 58,
+   "continent": 3,
+   "label": [
+    0.5889,
+    0.4434
+   ],
+   "label_radius": 0.0117,
+   "area": 0.00538,
+   "neighbours": [
+    53,
+    55,
+    56,
+    59
+   ],
+   "coastal": true
+  },
+  {
+   "index": 59,
+   "continent": 3,
+   "label": [
+    0.624,
+    0.2559
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00539,
+   "neighbours": [
+    58,
+    61,
+    62,
+    64
+   ],
+   "coastal": true
+  },
+  {
+   "index": 60,
+   "continent": 1,
+   "label": [
+    0.6123,
+    0.8926
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01012,
+   "neighbours": [
+    57,
+    66
+   ],
+   "coastal": true
+  },
+  {
+   "index": 61,
+   "continent": 3,
+   "label": [
+    0.6299,
+    0.166
+   ],
+   "label_radius": 0.0137,
+   "area": 0.008,
+   "neighbours": [
+    59,
+    63,
+    64
+   ],
+   "coastal": true
+  },
+  {
+   "index": 62,
+   "continent": 3,
+   "label": [
+    0.6611,
+    0.3691
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01345,
+   "neighbours": [
+    59,
+    64,
+    65
+   ],
+   "coastal": true
+  },
+  {
+   "index": 63,
+   "continent": 3,
+   "label": [
+    0.6748,
+    0.1738
+   ],
+   "label_radius": 0.0293,
+   "area": 0.01928,
+   "neighbours": [
+    61,
+    64,
+    65,
+    69
+   ],
+   "coastal": true
+  },
+  {
+   "index": 64,
+   "continent": 3,
+   "label": [
+    0.6592,
+    0.2715
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01451,
+   "neighbours": [
+    59,
+    61,
+    62,
+    63,
+    65
+   ],
+   "coastal": true
+  },
+  {
+   "index": 65,
+   "continent": 3,
+   "label": [
+    0.6963,
+    0.3145
+   ],
+   "label_radius": 0.0234,
+   "area": 0.01243,
+   "neighbours": [
+    62,
+    63,
+    64,
+    68,
+    69
+   ],
+   "coastal": true
+  },
+  {
+   "index": 66,
+   "continent": 0,
+   "label": [
+    0.708,
+    0.7246
+   ],
+   "label_radius": 0.0254,
+   "area": 0.01777,
+   "neighbours": [
+    60,
+    67,
+    70
+   ],
+   "coastal": true
+  },
+  {
+   "index": 67,
+   "continent": 0,
+   "label": [
+    0.7334,
+    0.7871
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01008,
+   "neighbours": [
+    66,
+    70,
+    71,
+    72
+   ],
+   "coastal": true
+  },
+  {
+   "index": 68,
+   "continent": 3,
+   "label": [
+    0.7314,
+    0.3379
+   ],
+   "label_radius": 0.0176,
+   "area": 0.01427,
+   "neighbours": [
+    65,
+    69,
+    70,
+    83
+   ],
+   "coastal": true
+  },
+  {
+   "index": 69,
+   "continent": 3,
+   "label": [
+    0.7295,
+    0.2207
+   ],
+   "label_radius": 0.0273,
+   "area": 0.01994,
+   "neighbours": [
+    63,
+    65,
+    68,
+    83
+   ],
+   "coastal": true
+  },
+  {
+   "index": 70,
+   "continent": 0,
+   "label": [
+    0.7393,
+    0.7012
+   ],
+   "label_radius": 0.0176,
+   "area": 0.01817,
+   "neighbours": [
+    66,
+    67,
+    68,
+    72,
+    73,
+    74
+   ],
+   "coastal": true
+  },
+  {
+   "index": 71,
+   "continent": 0,
+   "label": [
+    0.7646,
+    0.8262
+   ],
+   "label_radius": 0.0137,
+   "area": 0.00507,
+   "neighbours": [
+    67,
+    72,
+    75
+   ],
+   "coastal": true
+  },
+  {
+   "index": 72,
+   "continent": 0,
+   "label": [
+    0.7764,
+    0.7441
+   ],
+   "label_radius": 0.0273,
+   "area": 0.0152,
+   "neighbours": [
+    67,
+    70,
+    71,
+    74,
+    75
+   ],
+   "coastal": false
+  },
+  {
+   "index": 73,
+   "continent": 0,
+   "label": [
+    0.7881,
+    0.6152
+   ],
+   "label_radius": 0.0176,
+   "area": 0.00981,
+   "neighbours": [
+    70,
+    74,
+    76
+   ],
+   "coastal": true
+  },
+  {
+   "index": 74,
+   "continent": 0,
+   "label": [
+    0.7998,
+    0.6855
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01129,
+   "neighbours": [
+    70,
+    72,
+    73,
+    75,
+    76,
+    77
+   ],
+   "coastal": false
+  },
+  {
+   "index": 75,
+   "continent": 0,
+   "label": [
+    0.8154,
+    0.8105
+   ],
+   "label_radius": 0.0176,
+   "area": 0.01007,
+   "neighbours": [
+    71,
+    72,
+    74,
+    77,
+    79
+   ],
+   "coastal": true
+  },
+  {
+   "index": 76,
+   "continent": 0,
+   "label": [
+    0.8252,
+    0.6504
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00458,
+   "neighbours": [
+    73,
+    74,
+    77,
+    80
+   ],
+   "coastal": true
+  },
+  {
+   "index": 77,
+   "continent": 0,
+   "label": [
+    0.8447,
+    0.7285
+   ],
+   "label_radius": 0.0234,
+   "area": 0.014,
+   "neighbours": [
+    74,
+    75,
+    76,
+    79,
+    80
+   ],
+   "coastal": false
+  },
+  {
+   "index": 78,
+   "continent": 3,
+   "label": [
+    0.8252,
+    0.1035
+   ],
+   "label_radius": 0.0234,
+   "area": 0.01523,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 79,
+   "continent": 0,
+   "label": [
+    0.874,
+    0.7871
+   ],
+   "label_radius": 0.0234,
+   "area": 0.01497,
+   "neighbours": [
+    75,
+    77,
+    80,
+    81,
+    82
+   ],
+   "coastal": true
+  },
+  {
+   "index": 80,
+   "continent": 0,
+   "label": [
+    0.8994,
+    0.6973
+   ],
+   "label_radius": 0.0156,
+   "area": 0.01173,
+   "neighbours": [
+    76,
+    77,
+    79,
+    81,
+    84
+   ],
+   "coastal": true
+  },
+  {
+   "index": 81,
+   "continent": 0,
+   "label": [
+    0.9229,
+    0.7676
+   ],
+   "label_radius": 0.0293,
+   "area": 0.01859,
+   "neighbours": [
+    79,
+    80,
+    82,
+    84
+   ],
+   "coastal": true
+  },
+  {
+   "index": 82,
+   "continent": 0,
+   "label": [
+    0.9268,
+    0.8887
+   ],
+   "label_radius": 0.0195,
+   "area": 0.01128,
+   "neighbours": [
+    79,
+    81
+   ],
+   "coastal": true
+  },
+  {
+   "index": 83,
+   "continent": 3,
+   "label": [
+    0.8369,
+    0.373
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00279,
+   "neighbours": [
+    68,
+    69
+   ],
+   "coastal": true
+  },
+  {
+   "index": 84,
+   "continent": 0,
+   "label": [
+    0.9404,
+    0.7012
+   ],
+   "label_radius": 0.0137,
+   "area": 0.00577,
+   "neighbours": [
+    80,
+    81
    ],
    "coastal": true
   }

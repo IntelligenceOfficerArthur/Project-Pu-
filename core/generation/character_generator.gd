@@ -32,7 +32,7 @@ func generate(world: World, country: Country, role_id: String, current_year: int
 	c.role = role_id
 	c.gender = "female" if rng.chance(float(role.get("female_chance", 0.0))) else "male"
 	c.given_name = names.given_name(culture, c.gender)
-	c.family_name = names.family_name(culture)
+	c.family_name = names.family_name(culture, c.gender)
 	c.birth_year = current_year - rng.rand_int(int(role.get("min_age", 30)), int(role.get("max_age", 60)))
 	_assign_factions(c, role, forced_factions)
 	_assign_traits(c)

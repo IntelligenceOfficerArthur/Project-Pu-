@@ -13,7 +13,8 @@ uniform vec2 map_size = vec2(2048.0, 1024.0);
 
 uniform float relief_strength = 16.0;
 uniform float color_strength = 0.7;
-uniform float border_width = 1.0;
+// Border width in screen pixels (stays crisp at every zoom level).
+uniform float border_width = 1.1;
 uniform vec3 sea_color : source_color = vec3(0.235, 0.267, 0.298);
 uniform vec3 land_base : source_color = vec3(0.70, 0.69, 0.66);
 uniform vec3 border_color : source_color = vec3(0.07, 0.07, 0.08);
@@ -49,8 +50,13 @@ void fragment() {
 		col = mix(land_base, p.rgb, color_strength);
 		col *= 0.32 + 0.95 * light;
 		if (p.a > 0.5) {
+			// Anti-aliased stripes; when zoomed far out they blend into an even tint
+			// instead of flickering.
 			float aspect = map_size.x / map_size.y;
-			float stripe = step(0.55, fract((uv.x * aspect + uv.y) * hatch_frequency));
+			float c = (uv.x * aspect + uv.y) * hatch_frequency;
+			float w = fwidth(c);
+			float stripe = smoothstep(0.1 - w, 0.1 + w, abs(fract(c) - 0.5) * 2.0 - 0.45);
+			stripe = mix(stripe, 0.75, clamp(w * 1.5 - 0.3, 0.0, 1.0));
 			col = mix(col, hatch_color, stripe * 0.6);
 		}
 		if (id == selected_id) {
@@ -61,7 +67,7 @@ void fragment() {
 	}
 
 	// Borders and coastlines: a neighbouring pixel belongs to another region.
-	vec2 o = texel * border_width;
+	vec2 o = max(texel, fwidth(uv) * border_width);
 	int n0 = id_at(uv + vec2(o.x, 0.0));
 	int n1 = id_at(uv - vec2(o.x, 0.0));
 	int n2 = id_at(uv + vec2(0.0, o.y));

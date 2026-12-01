@@ -132,7 +132,7 @@
         "name": "Wealth",
         "min": 0,
         "max": 100,
-        "description": "Personal money. Wealthy characters are harder to bribe and can fund the plot.",
+        "description": "Personal money (not the country's economy). Wealthy characters are harder to bribe; poor or indebted ones are easier.",
         "observability": 0.7
     },
     {

@@ -299,7 +299,7 @@ func _describe_country(c: Country) -> String:
 		"Bloc: %s" % Data.get_entry("blocs", c.bloc).get("name", c.bloc),
 		"Culture: %s" % Data.get_entry("cultures", c.culture_id).get("name", c.culture_id),
 		"Population: %.1f million" % c.population_millions,
-		"Stability %d · Wealth %d · Counter-intelligence %d" % [c.stability, c.wealth, c.counterintel_strength],
+		"Stability %d · Counter-intelligence %d" % [c.stability, c.counterintel_strength],
 		"Leader: %s" % (leader.display_name() if leader != null else "—"),
 	]
 	return "\n".join(lines)

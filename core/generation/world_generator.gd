@@ -168,7 +168,6 @@ func _make_country(world: World, used_names: Dictionary, bloc_id: String = "", r
 	c.regime_type = regime_id if regime_id != "" else _pick_regime(c.bloc)
 	c.population_millions = snappedf(rng.rand_float_range(2.0, 60.0), 0.1)
 	c.stability = rng.rand_int(20, 80)
-	c.wealth = rng.rand_int(10, 70)
 	c.counterintel_strength = rng.rand_int(20, 70)
 	world.add_country(c)
 	return c
@@ -181,7 +180,6 @@ func _make_superpower(world: World, used_names: Dictionary, bloc: Dictionary) ->
 	c.is_superpower = true
 	c.population_millions = snappedf(rng.rand_float_range(150.0, 280.0), 0.1)
 	c.stability = rng.rand_int(60, 85)
-	c.wealth = rng.rand_int(80, 95)
 	c.counterintel_strength = rng.rand_int(85, 98)
 	return c
 

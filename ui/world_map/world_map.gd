@@ -364,5 +364,5 @@ func _refresh_info() -> void:
 		"%s · %s" % [Data.get_entry("regime_types", c.regime_type).get("name", ""), Data.get_entry("blocs", c.bloc).get("name", "")],
 		"Leader: %s" % (leader.display_name() if leader != null else "—"),
 		"Population: %.1f million" % c.population_millions,
-		"Stability %d · Wealth %d" % [c.stability, c.wealth],
+		"Stability %d" % c.stability,
 	])

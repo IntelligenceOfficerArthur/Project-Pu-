@@ -114,9 +114,11 @@ operations → survive the consequences → reach the end date with the stronges
 - **Two superpower blocs** (Western-style and Eastern-style) and a **non-aligned movement**,
   as in `data/blocs.json`. The superpowers have the strongest intelligence services in the
   game and are the main rivals or partners.
-- Every country has: regime type, bloc alignment, stability, wealth, a **counter-intelligence
+- Every country has: regime type, bloc alignment, stability, a **counter-intelligence
   strength** (how hard it is to operate there), the presence of foreign stations, and things
-  worth knowing (military plans, weapons programmes, political intentions, economic deals).
+  worth knowing (military plans, weapons programmes, political intentions).
+- **No macroeconomics.** Countries have no GDP, trade or economy simulation; that is not what
+  the game is about. (A *person's* wealth still matters: it decides how well bribes work.)
 
 ### 3.2 Levels of detail
 To keep a global simulation manageable:

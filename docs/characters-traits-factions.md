@@ -79,7 +79,7 @@ Attributes are **hidden from the player**, who only sees estimates in words (GDD
 | **Public Reputation** | `public_reputation` | -100…100 | 0.9 | How the public and the press see the character. Matters for figureheads and trials. |
 | **Piety** | `piety` | 0…100 | 0.8 | Religious devotion. Links the character to the clergy and religious crowds. |
 | **Health** | `health` | 0…100 | 0.6 | Physical condition. Low health risks death, incapacity or absence at key moments. |
-| **Wealth** | `wealth` | 0…100 | 0.7 | Personal money. Wealthy characters are harder to bribe and can fund the plot. |
+| **Wealth** | `wealth` | 0…100 | 0.7 | Personal money (not the country's economy). Wealthy characters are harder to bribe; poor or indebted ones are easier. |
 | **Vengefulness** | `vengefulness` | 0…100 | 0.4 | Tendency to remember slights and retaliate, including after the coup. |
 | **Honesty** | `honesty` | 0…100 | 0.3 | Truthfulness. Low values make reports from this character unreliable and promises worthless. |
 

@@ -1,0 +1,74 @@
+[
+    {
+        "id": "ambitious",
+        "name": "Ambitious",
+        "description": "Wants more than a colonel's pension. Useful before the coup, dangerous after it.",
+        "modifiers": {"ambition": 25, "courage": 5}
+    },
+    {
+        "id": "cautious",
+        "name": "Cautious",
+        "description": "Waits to see which way the wind blows. Rarely leaks, rarely moves first.",
+        "modifiers": {"leak_risk": -10, "courage": -15}
+    },
+    {
+        "id": "greedy",
+        "name": "Greedy",
+        "description": "Loyalty is for sale. So is the conspiracy.",
+        "modifiers": {"bribe_susceptibility": 30, "leak_risk": 10}
+    },
+    {
+        "id": "idealist",
+        "name": "Idealist",
+        "description": "Believes in the cause. Hard to buy, hard to control.",
+        "modifiers": {"bribe_susceptibility": -25, "courage": 10}
+    },
+    {
+        "id": "paranoid",
+        "name": "Paranoid",
+        "description": "Trusts no one. Hard to recruit, quick to report suspicions.",
+        "modifiers": {"leak_risk": -5, "recruit_difficulty": 20}
+    },
+    {
+        "id": "brave",
+        "name": "Brave",
+        "description": "Will act before the outcome is clear.",
+        "modifiers": {"courage": 25}
+    },
+    {
+        "id": "loyalist",
+        "name": "Loyalist",
+        "description": "Owes everything to the regime and knows it.",
+        "modifiers": {"loyalty_to_regime": 30}
+    },
+    {
+        "id": "drinker",
+        "name": "Heavy Drinker",
+        "description": "Talks too much after the third glass.",
+        "modifiers": {"leak_risk": 25, "competence": -10}
+    },
+    {
+        "id": "corrupt",
+        "name": "Corrupt",
+        "description": "Has a file in the security service. So does everyone he deals with.",
+        "modifiers": {"bribe_susceptibility": 20, "blackmail_vulnerability": 30}
+    },
+    {
+        "id": "ruthless",
+        "name": "Ruthless",
+        "description": "Will give the order to fire.",
+        "modifiers": {"courage": 10, "willing_to_use_force": 40}
+    },
+    {
+        "id": "pious",
+        "name": "Pious",
+        "description": "Listens to the clergy. So do the soldiers under them.",
+        "modifiers": {"religious_influence": 20}
+    },
+    {
+        "id": "careerist",
+        "name": "Careerist",
+        "description": "Joins whoever is winning. The perfect fence-sitter.",
+        "modifiers": {"courage": -10, "momentum_sensitivity": 25}
+    }
+]

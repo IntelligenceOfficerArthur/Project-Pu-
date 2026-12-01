@@ -1,6 +1,6 @@
 # Game Design Document — Working Title: **PUČ**
 
-*Version 0.2 (draft) — basis: `coup-research.md`, `failed-coups-and-aftermath.md`*
+*Version 0.3 (draft) — basis: `coup-research.md`, `failed-coups-and-aftermath.md`*
 
 ---
 
@@ -39,6 +39,10 @@ everything is decided."
 | Player identity | The player controls a **rebel group as its leader**. Later the player switches to the role of **intelligence agency chief** (designed later, see §10.2) |
 | World | A **fictional Cold War-era region** of several countries, not a single isolated state |
 | Era | Cold War: radio, TV, telephone, telex, couriers. No internet or social media |
+| Start date | **Monday 2 January 1978**; one turn = one week |
+| Violence | **Realistic**, as in real life: casualties, executions, torture in interrogations and massacres happen and are reported plainly, without glorification or gore for its own sake. They have real systemic consequences (legitimacy, foreign reaction, legend, unit morale) |
+| Region size | Decided later |
+| Tests | Small built-in test runner (`tests/run_tests.gd`), no plugin |
 | Tone | Sandbox in the style of Espiocracy, no scripted story |
 
 ---
@@ -459,10 +463,12 @@ planned but **deliberately not designed yet**. Notes for later:
 ### 12.2 Autoloads
 | Autoload | Responsibility |
 |---|---|
-| `GameState` | the current world (`World`), phase, turn, save/load |
-| `EventBus` | global signals (`turn_ended`, `momentum_changed`, `unit_defected`, ...) |
-| `GameRng` | seeded RNG |
+| `EventBus` | global signals (`turn_advanced`, `phase_changed`, later `momentum_changed`, `unit_defected`, ...) |
+| `Data` | game content loaded from `data/*.json` via `DataRegistry` |
+| `GameState` | holds the current `GameSession` (seed, seeded RNG, date, turn, phase, world); save/load |
 | `PhaseManager` | transitions between phases and scenes |
+
+The seeded RNG lives inside `GameSession` (`session.rng`, a `GameRandom`) so it is saved with the run.
 
 ### 12.3 Project structure
 ```
@@ -479,7 +485,7 @@ res://
       aftermath/         # fates, trial, exile, purges, legend
     generation/          # procedural country generation
     events/              # event system (conditions → effects)
-  data/                  # .tres/.json: traits, actions, events, names, regime types
+  data/                  # JSON: traits, actions, events, names, regime types, blocs
   ui/
     common/              # dossier card, tooltips, panels
     preparation/         # strategic map, actions, network graph
@@ -487,7 +493,7 @@ res://
     rule/, aftermath/
   scenes/
     main_menu.tscn, new_game.tscn, preparation.tscn, coup_night.tscn, ...
-  tests/                 # GUT or gdUnit4 tests for core/
+  tests/                 # built-in runner + unit tests for core/
 ```
 
 ### 12.4 Coup-night simulation
@@ -551,12 +557,8 @@ Resolved in v0.2: pause (yes), player identity (rebel group leader → later int
 chief), world (fictional Cold War region), era (Cold War).
 
 Still open:
-1. **How explicit is violence?** The draft assumes abstraction in reports, in line with
-   Espiocracy's tone.
-2. **Leader death:** does the group continue under a successor (assumed in §10.1), or does
+1. **Leader death:** does the group continue under a successor (assumed in §10.1), or does
    the run end?
-3. **Region size:** how many countries, and how many are fully simulated vs. background?
-4. **Timeframe:** a fixed start year (e.g. 1960s decolonisation, 1970s) and does the run span
-   decades with technology and bloc politics changing?
-5. **Intelligence chief role:** trigger and scope (later).
-6. **Testing framework:** GUT vs. gdUnit4.
+2. **Region size:** how many countries, and how many are fully simulated vs. background? *(later)*
+3. **Run length:** does a run span decades from 1978, with bloc politics changing over time?
+4. **Intelligence chief role:** trigger and scope. *(later)*

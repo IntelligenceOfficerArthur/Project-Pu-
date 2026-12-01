@@ -1,0 +1,20 @@
+[
+    {
+        "id": "western",
+        "name": "Western Bloc",
+        "description": "Market economies under a maritime superpower. Prefers anti-communist strongmen to unstable democracies.",
+        "tools": ["military_aid", "loans", "covert_operations", "recognition", "sanctions"]
+    },
+    {
+        "id": "eastern",
+        "name": "Eastern Bloc",
+        "description": "Socialist states under a continental superpower. Offers advisers, weapons and a party model.",
+        "tools": ["military_advisers", "arms", "covert_operations", "recognition", "sanctions"]
+    },
+    {
+        "id": "non_aligned",
+        "name": "Non-Aligned States",
+        "description": "Countries that refuse both camps and trade with both.",
+        "tools": ["mediation", "recognition"]
+    }
+]

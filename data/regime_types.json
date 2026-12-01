@@ -1,0 +1,47 @@
+[
+    {
+        "id": "personalist_dictatorship",
+        "name": "Personalist Dictatorship",
+        "description": "One man, his family and his guard. Everything depends on the leader.",
+        "base_coup_proofing": 3,
+        "punishment_severity": 0.9,
+        "purge_tendency": 0.8,
+        "crowd_mobilisation": 0.3
+    },
+    {
+        "id": "military_junta",
+        "name": "Military Junta",
+        "description": "A council of officers. Coups here are internal reshuffles with guns.",
+        "base_coup_proofing": 2,
+        "punishment_severity": 0.7,
+        "purge_tendency": 0.6,
+        "crowd_mobilisation": 0.1
+    },
+    {
+        "id": "one_party_state",
+        "name": "One-Party State",
+        "description": "The party controls the army through commissars and the security service.",
+        "base_coup_proofing": 4,
+        "punishment_severity": 0.9,
+        "purge_tendency": 0.7,
+        "crowd_mobilisation": 0.5
+    },
+    {
+        "id": "fragile_democracy",
+        "name": "Fragile Democracy",
+        "description": "Elected, divided and broke. Courts and parliament may resist.",
+        "base_coup_proofing": 1,
+        "punishment_severity": 0.4,
+        "purge_tendency": 0.3,
+        "crowd_mobilisation": 0.6
+    },
+    {
+        "id": "monarchy",
+        "name": "Monarchy",
+        "description": "The crown commands loyalty the government does not.",
+        "base_coup_proofing": 2,
+        "punishment_severity": 0.7,
+        "purge_tendency": 0.5,
+        "crowd_mobilisation": 0.4
+    }
+]

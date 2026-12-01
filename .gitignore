@@ -1,0 +1,12 @@
+# Godot 4 cache and imported data
+.godot/
+/android/
+
+# Exports
+/build/
+*.pck
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db

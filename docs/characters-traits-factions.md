@@ -24,7 +24,7 @@ Status: content is defined; it is **not yet used** by any system. Character gene
 ### Data files
 | File | Contents |
 |---|---|
-| `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `description` |
+| `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `observability` (0–1: how easy it is to find out), `description` |
 | `data/traits.json` | Traits: `id`, `name`, `category`, `description`, `modifiers`, `opposites`, `gameplay` |
 | `data/factions.json` | Factions: `id`, `name`, `category`, `description` |
 | `data/groups.json` | Groups: `id`, `name`, `scope`, `description`, `commander_role`, `commander_titles`, `member_titles`, `member_count` |
@@ -57,27 +57,29 @@ traits react to (e.g. a Bigot's friction with a Minority Origin character).
 
 ## 2. Attributes (19)
 
-| Attribute | Id | Range | Meaning |
-|---|---|---|---|
-| **Loyalty to Regime** | `loyalty_to_regime` | -100…100 | How committed the character is to the current regime. High values resist recruitment and report plots. |
-| **Courage** | `courage` | 0…100 | Willingness to act under risk. Drives the coup-night threshold: brave characters move before the outcome is clear. |
-| **Ambition** | `ambition` | 0…100 | Desire for power and promotion. Helps recruitment, but raises counter-coup risk after victory. |
-| **Competence** | `competence` | 0…100 | General professional skill. Affects success of assigned actions and unit performance. |
-| **Charisma** | `charisma` | 0…100 | Ability to persuade and inspire. Affects recruitment, broadcasts, negotiation and crowds. |
-| **Discipline** | `discipline` | 0…100 | Self-control and reliability. Affects punctuality on coup night and following the plan. |
-| **Leak Risk** | `leak_risk` | 0…100 | Chance per turn that the character exposes plot information, knowingly or not. |
-| **Bribe Susceptibility** | `bribe_susceptibility` | 0…100 | How effective money is on this character. |
-| **Blackmail Vulnerability** | `blackmail_vulnerability` | 0…100 | How much compromising material exists or can be found, and how well pressure works. |
-| **Recruitment Difficulty** | `recruit_difficulty` | 0…100 | Extra resistance to being approached and recruited. |
-| **Willingness to Use Force** | `willingness_to_use_force` | 0…100 | Readiness to order or carry out lethal force, arrests and repression. |
-| **Momentum Sensitivity** | `momentum_sensitivity` | 0…100 | How strongly the character's choices follow who appears to be winning. |
-| **Popularity with Troops** | `popularity_with_troops` | -100…100 | Whether soldiers follow this commander willingly. Low values risk units splitting or refusing orders. |
-| **Public Reputation** | `public_reputation` | -100…100 | How the public and the press see the character. Matters for figureheads and trials. |
-| **Piety** | `piety` | 0…100 | Religious devotion. Links the character to the clergy and religious crowds. |
-| **Health** | `health` | 0…100 | Physical condition. Low health risks death, incapacity or absence at key moments. |
-| **Wealth** | `wealth` | 0…100 | Personal money. Wealthy characters are harder to bribe and can fund the plot. |
-| **Vengefulness** | `vengefulness` | 0…100 | Tendency to remember slights and retaliate, including after the coup. |
-| **Honesty** | `honesty` | 0…100 | Truthfulness. Low values make reports from this character unreliable and promises worthless. |
+Attributes are **hidden from the player**, who only sees estimates in words (GDD §3.5).
+
+| Attribute | Id | Range | Observability | Meaning |
+|---|---|---|---|---|
+| **Loyalty to Regime** | `loyalty_to_regime` | -100…100 | 0.2 | How committed the character is to the current regime. High values resist recruitment and report plots. |
+| **Courage** | `courage` | 0…100 | 0.4 | Willingness to act under risk. Drives the coup-night threshold: brave characters move before the outcome is clear. |
+| **Ambition** | `ambition` | 0…100 | 0.4 | Desire for power and promotion. Helps recruitment, but raises counter-coup risk after victory. |
+| **Competence** | `competence` | 0…100 | 0.6 | General professional skill. Affects success of assigned actions and unit performance. |
+| **Charisma** | `charisma` | 0…100 | 0.8 | Ability to persuade and inspire. Affects recruitment, broadcasts, negotiation and crowds. |
+| **Discipline** | `discipline` | 0…100 | 0.6 | Self-control and reliability. Affects punctuality on coup night and following the plan. |
+| **Leak Risk** | `leak_risk` | 0…100 | 0.2 | Chance per turn that the character exposes plot information, knowingly or not. |
+| **Bribe Susceptibility** | `bribe_susceptibility` | 0…100 | 0.3 | How effective money is on this character. |
+| **Blackmail Vulnerability** | `blackmail_vulnerability` | 0…100 | 0.2 | How much compromising material exists or can be found, and how well pressure works. |
+| **Recruitment Difficulty** | `recruit_difficulty` | 0…100 | 0.3 | Extra resistance to being approached and recruited. |
+| **Willingness to Use Force** | `willingness_to_use_force` | 0…100 | 0.4 | Readiness to order or carry out lethal force, arrests and repression. |
+| **Momentum Sensitivity** | `momentum_sensitivity` | 0…100 | 0.3 | How strongly the character's choices follow who appears to be winning. |
+| **Popularity with Troops** | `popularity_with_troops` | -100…100 | 0.7 | Whether soldiers follow this commander willingly. Low values risk units splitting or refusing orders. |
+| **Public Reputation** | `public_reputation` | -100…100 | 0.9 | How the public and the press see the character. Matters for figureheads and trials. |
+| **Piety** | `piety` | 0…100 | 0.8 | Religious devotion. Links the character to the clergy and religious crowds. |
+| **Health** | `health` | 0…100 | 0.6 | Physical condition. Low health risks death, incapacity or absence at key moments. |
+| **Wealth** | `wealth` | 0…100 | 0.7 | Personal money. Wealthy characters are harder to bribe and can fund the plot. |
+| **Vengefulness** | `vengefulness` | 0…100 | 0.4 | Tendency to remember slights and retaliate, including after the coup. |
+| **Honesty** | `honesty` | 0…100 | 0.3 | Truthfulness. Low values make reports from this character unreliable and promises worthless. |
 
 ## 3. Traits (72)
 

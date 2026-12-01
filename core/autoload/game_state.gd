@@ -15,6 +15,7 @@ const MAX_HOURS_PER_FRAME := 96
 
 var session: GameSession = null
 var simulation: Simulation = null
+var investigations: InvestigationSystem = null
 var speed: int = 1
 var paused: bool = true
 var _hour_accumulator: float = 0.0
@@ -32,6 +33,7 @@ func new_game(seed_value: int = -1) -> void:
 	var generator := WorldGenerator.new(new_session.rng, Data.registry)
 	new_session.world = generator.generate(new_session.date.year)
 	_set_session(new_session)
+	investigations.seed_initial_knowledge()
 	EventBus.game_started.emit(seed_value)
 
 
@@ -42,7 +44,9 @@ func _set_session(new_session: GameSession) -> void:
 	simulation.month_started.connect(EventBus.month_started.emit)
 	simulation.year_started.connect(EventBus.year_started.emit)
 	simulation.game_ended.connect(EventBus.game_ended.emit)
-	# Systems and event handlers get registered here as they are built (M2+).
+	# Systems and event handlers are registered here.
+	investigations = InvestigationSystem.new(simulation, Data.registry)
+	investigations.investigation_completed.connect(EventBus.intel_updated.emit)
 	_hour_accumulator = 0.0
 	set_paused(true)
 

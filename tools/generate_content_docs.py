@@ -69,7 +69,7 @@ def main():
     w("### Data files")
     w("| File | Contents |")
     w("|---|---|")
-    w("| `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `description` |")
+    w("| `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `observability` (0–1: how easy it is to find out), `description` |")
     w("| `data/traits.json` | Traits: `id`, `name`, `category`, `description`, `modifiers`, `opposites`, `gameplay` |")
     w("| `data/factions.json` | Factions: `id`, `name`, `category`, `description` |")
     w("| `data/groups.json` | Groups: `id`, `name`, `scope`, `description`, `commander_role`, `commander_titles`, `member_titles`, `member_count` |")
@@ -103,10 +103,12 @@ def main():
 
     w(f"## 2. Attributes ({len(attributes)})")
     w("")
-    w("| Attribute | Id | Range | Meaning |")
-    w("|---|---|---|---|")
+    w("Attributes are **hidden from the player**, who only sees estimates in words (GDD §3.5).")
+    w("")
+    w("| Attribute | Id | Range | Observability | Meaning |")
+    w("|---|---|---|---|---|")
     for a in attributes:
-        w(f"| **{cell(a['name'])}** | `{a['id']}` | {a['min']}…{a['max']} | {cell(a['description'])} |")
+        w(f"| **{cell(a['name'])}** | `{a['id']}` | {a['min']}…{a['max']} | {a.get('observability', '—')} | {cell(a['description'])} |")
     w("")
 
     w(f"## 3. Traits ({len(traits)})")

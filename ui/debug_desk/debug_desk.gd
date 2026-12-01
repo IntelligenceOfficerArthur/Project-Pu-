@@ -10,6 +10,11 @@ var _country_list: ItemList
 var _character_list: ItemList
 var _details: RichTextLabel
 var _status_label: Label
+var _investigate_button: Button
+var _reveal_check: CheckBox
+var _intel_label: Label
+## The character whose dossier is shown (a group's commander for groups).
+var _selected_character_id: String = ""
 var _country_ids: Array[String] = []
 ## Each entry: {"kind": "character" or "group", "id": ...}
 var _entries: Array[Dictionary] = []
@@ -43,12 +48,29 @@ func _ready() -> void:
 	_character_list = _make_list(columns, 1.0)
 	_character_list.item_selected.connect(_on_character_selected)
 
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.4
+	columns.add_child(right)
+
+	var intel_bar := HBoxContainer.new()
+	intel_bar.add_theme_constant_override("separation", 8)
+	right.add_child(intel_bar)
+	_investigate_button = _make_button(intel_bar, "Investigate (7 days)", _on_investigate_pressed)
+	_reveal_check = CheckBox.new()
+	_reveal_check.text = "Reveal true values (debug)"
+	_reveal_check.add_theme_color_override("font_color", Palette.INK_FADED)
+	_reveal_check.toggled.connect(func(_on: bool) -> void: _refresh_details())
+	intel_bar.add_child(_reveal_check)
+	_intel_label = Label.new()
+	_intel_label.add_theme_color_override("font_color", Palette.ACCENT)
+	right.add_child(_intel_label)
+
 	_details = RichTextLabel.new()
 	_details.bbcode_enabled = true
-	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_details.size_flags_stretch_ratio = 1.4
+	_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_details.add_theme_color_override("default_color", Palette.INK)
-	columns.add_child(_details)
+	right.add_child(_details)
 
 	_status_label = Label.new()
 	_status_label.add_theme_color_override("font_color", Palette.INK_FADED)
@@ -56,10 +78,12 @@ func _ready() -> void:
 
 	EventBus.time_advanced.connect(func(_tick: int) -> void: _refresh_clock())
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
+	EventBus.intel_updated.connect(_on_intel_updated)
 	EventBus.game_ended.connect(func() -> void: _status_label.text = "The game has ended.")
 
 	_fill_countries()
 	_refresh_clock()
+	_refresh_intel_bar()
 	var home_index := _country_ids.find(GameState.session.world.home_country_id)
 	if home_index >= 0:
 		_country_list.select(home_index)
@@ -163,6 +187,8 @@ func _on_country_selected(index: int) -> void:
 		var commander := world.get_character(g.commander_id)
 		_add_entry("%s — %s  (+%d)" % [g.name, commander.display_name(), g.member_names.size()], "group", g.id)
 	_details.text = _describe_country(country)
+	_selected_character_id = ""
+	_refresh_intel_bar()
 
 
 func _add_entry(label: String, kind: String, id: String) -> void:
@@ -174,9 +200,49 @@ func _on_character_selected(index: int) -> void:
 	var world: World = GameState.session.world
 	var entry := _entries[index]
 	if entry["kind"] == "group":
+		_selected_character_id = world.get_group(entry["id"]).commander_id
+	else:
+		_selected_character_id = entry["id"]
+	_refresh_details()
+
+
+func _refresh_details() -> void:
+	var selected := _character_list.get_selected_items()
+	if selected.is_empty():
+		return
+	var world: World = GameState.session.world
+	var entry := _entries[selected[0]]
+	if entry["kind"] == "group":
 		_details.text = _describe_group(world.get_group(entry["id"]))
 	else:
 		_details.text = _describe_character(world.get_character(entry["id"]))
+	_refresh_intel_bar()
+
+
+func _refresh_intel_bar() -> void:
+	var s: GameSession = GameState.session
+	_investigate_button.disabled = _selected_character_id == "" \
+			or _selected_character_id == s.world.player_character_id \
+			or s.knowledge.is_pending(_selected_character_id)
+	if _selected_character_id != "" and s.knowledge.is_pending(_selected_character_id):
+		var due := s.date_at(int(s.knowledge.pending[_selected_character_id]))
+		_intel_label.text = "Investigation under way. Report due %s." % due.format_long()
+	else:
+		_intel_label.text = ""
+
+
+func _on_investigate_pressed() -> void:
+	if GameState.investigations.start(_selected_character_id):
+		_refresh_intel_bar()
+
+
+func _on_intel_updated(character_id: String) -> void:
+	var c := GameState.session.world.get_character(character_id)
+	_status_label.text = "Report received on %s." % c.display_name()
+	if character_id == _selected_character_id:
+		_refresh_details()
+	else:
+		_refresh_intel_bar()
 
 
 func _describe_group(g: Group) -> String:
@@ -230,9 +296,16 @@ func _describe_character(c: Character) -> String:
 		var entry := Data.get_entry("traits", t)
 		lines.append("  %s — [i]%s[/i]" % [entry.get("name", t), entry.get("description", "")])
 	lines.append("")
-	lines.append("[b]Attributes[/b]")
+	lines.append("[b]Assessment[/b]")
+	var knowledge: Knowledge = GameState.session.knowledge
 	for a in Data.get_all("character_attributes"):
-		lines.append("  %s: %d" % [a["name"], c.get_attribute(str(a["id"]))])
+		var assessment := knowledge.describe(c.id, a)
+		var text := "  %s: %s" % [a["name"], assessment]
+		if assessment == Likelihood.UNKNOWN:
+			text = "[color=#5a554c]%s[/color]" % text
+		if _reveal_check.button_pressed:
+			text += "  [color=#8b1a1a][true: %d][/color]" % c.get_attribute(str(a["id"]))
+		lines.append(text)
 	return "\n".join(lines)
 
 

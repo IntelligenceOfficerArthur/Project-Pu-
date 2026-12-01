@@ -4,132 +4,151 @@
         "name": "Loyalty to Regime",
         "min": -100,
         "max": 100,
-        "description": "How committed the character is to the current regime. High values resist recruitment and report plots."
+        "description": "How committed the character is to the current regime. High values resist recruitment and report plots.",
+        "observability": 0.2
     },
     {
         "id": "courage",
         "name": "Courage",
         "min": 0,
         "max": 100,
-        "description": "Willingness to act under risk. Drives the coup-night threshold: brave characters move before the outcome is clear."
+        "description": "Willingness to act under risk. Drives the coup-night threshold: brave characters move before the outcome is clear.",
+        "observability": 0.4
     },
     {
         "id": "ambition",
         "name": "Ambition",
         "min": 0,
         "max": 100,
-        "description": "Desire for power and promotion. Helps recruitment, but raises counter-coup risk after victory."
+        "description": "Desire for power and promotion. Helps recruitment, but raises counter-coup risk after victory.",
+        "observability": 0.4
     },
     {
         "id": "competence",
         "name": "Competence",
         "min": 0,
         "max": 100,
-        "description": "General professional skill. Affects success of assigned actions and unit performance."
+        "description": "General professional skill. Affects success of assigned actions and unit performance.",
+        "observability": 0.6
     },
     {
         "id": "charisma",
         "name": "Charisma",
         "min": 0,
         "max": 100,
-        "description": "Ability to persuade and inspire. Affects recruitment, broadcasts, negotiation and crowds."
+        "description": "Ability to persuade and inspire. Affects recruitment, broadcasts, negotiation and crowds.",
+        "observability": 0.8
     },
     {
         "id": "discipline",
         "name": "Discipline",
         "min": 0,
         "max": 100,
-        "description": "Self-control and reliability. Affects punctuality on coup night and following the plan."
+        "description": "Self-control and reliability. Affects punctuality on coup night and following the plan.",
+        "observability": 0.6
     },
     {
         "id": "leak_risk",
         "name": "Leak Risk",
         "min": 0,
         "max": 100,
-        "description": "Chance per turn that the character exposes plot information, knowingly or not."
+        "description": "Chance per turn that the character exposes plot information, knowingly or not.",
+        "observability": 0.2
     },
     {
         "id": "bribe_susceptibility",
         "name": "Bribe Susceptibility",
         "min": 0,
         "max": 100,
-        "description": "How effective money is on this character."
+        "description": "How effective money is on this character.",
+        "observability": 0.3
     },
     {
         "id": "blackmail_vulnerability",
         "name": "Blackmail Vulnerability",
         "min": 0,
         "max": 100,
-        "description": "How much compromising material exists or can be found, and how well pressure works."
+        "description": "How much compromising material exists or can be found, and how well pressure works.",
+        "observability": 0.2
     },
     {
         "id": "recruit_difficulty",
         "name": "Recruitment Difficulty",
         "min": 0,
         "max": 100,
-        "description": "Extra resistance to being approached and recruited."
+        "description": "Extra resistance to being approached and recruited.",
+        "observability": 0.3
     },
     {
         "id": "willingness_to_use_force",
         "name": "Willingness to Use Force",
         "min": 0,
         "max": 100,
-        "description": "Readiness to order or carry out lethal force, arrests and repression."
+        "description": "Readiness to order or carry out lethal force, arrests and repression.",
+        "observability": 0.4
     },
     {
         "id": "momentum_sensitivity",
         "name": "Momentum Sensitivity",
         "min": 0,
         "max": 100,
-        "description": "How strongly the character's choices follow who appears to be winning."
+        "description": "How strongly the character's choices follow who appears to be winning.",
+        "observability": 0.3
     },
     {
         "id": "popularity_with_troops",
         "name": "Popularity with Troops",
         "min": -100,
         "max": 100,
-        "description": "Whether soldiers follow this commander willingly. Low values risk units splitting or refusing orders."
+        "description": "Whether soldiers follow this commander willingly. Low values risk units splitting or refusing orders.",
+        "observability": 0.7
     },
     {
         "id": "public_reputation",
         "name": "Public Reputation",
         "min": -100,
         "max": 100,
-        "description": "How the public and the press see the character. Matters for figureheads and trials."
+        "description": "How the public and the press see the character. Matters for figureheads and trials.",
+        "observability": 0.9
     },
     {
         "id": "piety",
         "name": "Piety",
         "min": 0,
         "max": 100,
-        "description": "Religious devotion. Links the character to the clergy and religious crowds."
+        "description": "Religious devotion. Links the character to the clergy and religious crowds.",
+        "observability": 0.8
     },
     {
         "id": "health",
         "name": "Health",
         "min": 0,
         "max": 100,
-        "description": "Physical condition. Low health risks death, incapacity or absence at key moments."
+        "description": "Physical condition. Low health risks death, incapacity or absence at key moments.",
+        "observability": 0.6
     },
     {
         "id": "wealth",
         "name": "Wealth",
         "min": 0,
         "max": 100,
-        "description": "Personal money. Wealthy characters are harder to bribe and can fund the plot."
+        "description": "Personal money. Wealthy characters are harder to bribe and can fund the plot.",
+        "observability": 0.7
     },
     {
         "id": "vengefulness",
         "name": "Vengefulness",
         "min": 0,
         "max": 100,
-        "description": "Tendency to remember slights and retaliate, including after the coup."
+        "description": "Tendency to remember slights and retaliate, including after the coup.",
+        "observability": 0.4
     },
     {
         "id": "honesty",
         "name": "Honesty",
         "min": 0,
         "max": 100,
-        "description": "Truthfulness. Low values make reports from this character unreliable and promises worthless."
+        "description": "Truthfulness. Low values make reports from this character unreliable and promises worthless.",
+        "observability": 0.3
     }
 ]

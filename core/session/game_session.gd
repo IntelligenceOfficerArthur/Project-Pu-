@@ -3,7 +3,7 @@ extends RefCounted
 ## All the state of one run. Pure data, no nodes, so it can be tested, saved and
 ## simulated headless. Behaviour lives in Simulation and the systems.
 
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 const START_YEAR := 1978
 const START_MONTH := 1
 const START_DAY := 2          ## Monday, 2 January 1978, 00:00
@@ -20,6 +20,8 @@ var phase: int = GamePhase.Id.CAMPAIGN
 var end_date: GameDate = null
 var world: World
 var scheduler: Scheduler
+## What the player's service believes about hidden attributes.
+var knowledge: Knowledge
 
 
 func _init(p_seed: int = 0) -> void:
@@ -28,6 +30,7 @@ func _init(p_seed: int = 0) -> void:
 	date = GameDate.new(START_YEAR, START_MONTH, START_DAY)
 	world = World.new()
 	scheduler = Scheduler.new()
+	knowledge = Knowledge.new()
 
 
 func hour() -> int:
@@ -37,6 +40,13 @@ func hour() -> int:
 ## 0 = Monday ... 6 = Sunday (the game starts on a Monday).
 func weekday() -> int:
 	return (tick / HOURS_PER_DAY) % 7
+
+
+## The calendar date at a given tick.
+func date_at(at_tick: int) -> GameDate:
+	var d := GameDate.new(START_YEAR, START_MONTH, START_DAY)
+	d.add_days(at_tick / HOURS_PER_DAY)
+	return d
 
 
 func has_reached_end_date() -> bool:
@@ -59,6 +69,7 @@ func to_dict() -> Dictionary:
 		"end_date": end_date.to_dict() if end_date != null else null,
 		"world": world.to_dict(),
 		"scheduler": scheduler.to_dict(),
+		"knowledge": knowledge.to_dict(),
 	}
 
 
@@ -75,4 +86,5 @@ static func from_dict(data: Dictionary) -> GameSession:
 		session.end_date = GameDate.from_dict(data["end_date"])
 	session.world = World.from_dict(data.get("world", {}))
 	session.scheduler.load_dict(data.get("scheduler", {}))
+	session.knowledge.load_dict(data.get("knowledge", {}))
 	return session

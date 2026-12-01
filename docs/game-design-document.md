@@ -147,6 +147,34 @@ All important people are characters with attributes, traits and faction membersh
 - **Rivals:** officers of foreign services, the chiefs of rival services at home.
 - **Your government:** the leader, ministers, overseers.
 
+
+### 3.5 Hidden attributes and estimates
+Characters' attributes are **hidden**. The player never sees numbers, only their service's
+**estimate**, written in words:
+
+> Loyalty to Regime: *probably low, perhaps very low*
+> Courage: *unknown*
+> Public Reputation: *almost certainly high*
+
+- **How it works:** each attribute's range is split into five bands (very low, low, moderate,
+  high, very high). The service holds an estimate (a best guess and an uncertainty). From it the
+  game computes how likely the true value is to lie in each band, and describes the most likely
+  band with the **words of estimative probability** that Sherman Kent proposed for CIA analysts
+  in 1964: *almost certainly* (87%+), *probably* (63%+), *possibly* (40%+); below that,
+  *unknown*. A second band is added ("perhaps moderate") when it is also plausible.
+- **Investigations** (7 days in the current version) bring a report with noisy observations of a
+  few attributes. Each new observation narrows the estimate. Attributes that are easy to see
+  (public reputation, piety, charisma) come back more accurately than hidden ones (loyalty, leak
+  risk, honesty). Each attribute's `observability` is set in `data/character_attributes.json`.
+- **Starting knowledge:** the Director knows themselves exactly. The service has a vague file on
+  important people at home. Abroad it only has the public picture (easily observed attributes).
+- **Errors are possible:** an unlucky or bad report pulls the estimate the wrong way. Later,
+  double agents and disinformation will feed deliberately false observations.
+- **Debug:** the debug desk has a "Reveal true values" checkbox for development.
+- **Code:** `core/intel/knowledge.gd` (estimates), `core/intel/likelihood.gd` (words),
+  `core/intel/investigation_system.gd` (investigations and starting knowledge).
+- *Open:* traits are still visible. Should they also be discovered through investigation?
+
 ---
 
 ## 4. The agency

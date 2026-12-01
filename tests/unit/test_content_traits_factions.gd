@@ -82,3 +82,9 @@ func test_regimes_have_leader_titles() -> void:
 	for r in registry.get_all("regime_types"):
 		var titles: Dictionary = r.get("leader_title", {})
 		assert_true(titles.has("male") and titles.has("female"), "regime '%s' needs male and female leader titles" % r["id"])
+
+
+func test_attributes_have_observability() -> void:
+	for a in registry.get_all("character_attributes"):
+		var o := float(a.get("observability", -1.0))
+		assert_true(o >= 0.0 and o <= 1.0, "attribute '%s' needs observability between 0 and 1" % a["id"])

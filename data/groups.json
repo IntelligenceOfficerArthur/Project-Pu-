@@ -1,0 +1,202 @@
+[
+    {
+        "id": "intelligence_officers",
+        "name": "Intelligence Officers",
+        "scope": "home",
+        "description": "Your service's officers. The commander runs day-to-day operations.",
+        "commander_role": "intelligence_officer",
+        "commander_titles": [
+            "Colonel"
+        ],
+        "member_titles": [
+            "Major",
+            "Captain",
+            "Lieutenant"
+        ],
+        "member_count": [
+            10,
+            16
+        ]
+    },
+    {
+        "id": "army_command",
+        "name": "Army High Command",
+        "scope": "home",
+        "description": "The senior command of the regular army.",
+        "commander_role": "general",
+        "commander_titles": [
+            "General"
+        ],
+        "member_titles": [
+            "Major General",
+            "Brigadier",
+            "Colonel"
+        ],
+        "member_count": [
+            6,
+            10
+        ]
+    },
+    {
+        "id": "military_intelligence",
+        "name": "Military Intelligence",
+        "scope": "home",
+        "description": "The army's own intelligence branch, your rival at home.",
+        "commander_role": "military_intelligence_chief",
+        "commander_titles": [
+            "Brigadier"
+        ],
+        "member_titles": [
+            "Colonel",
+            "Major",
+            "Captain"
+        ],
+        "member_count": [
+            5,
+            9
+        ]
+    },
+    {
+        "id": "national_police",
+        "name": "National Police",
+        "scope": "home",
+        "description": "Urban police and the criminal investigation department.",
+        "commander_role": "police_chief",
+        "commander_titles": [
+            "Commissioner"
+        ],
+        "member_titles": [
+            "Superintendent",
+            "Inspector"
+        ],
+        "member_count": [
+            5,
+            9
+        ]
+    },
+    {
+        "id": "cabinet",
+        "name": "Council of Ministers",
+        "scope": "home",
+        "description": "The government under the head of state.",
+        "commander_role": "minister",
+        "commander_titles": [
+            "Prime Minister"
+        ],
+        "member_titles": [
+            "Minister"
+        ],
+        "member_count": [
+            6,
+            10
+        ]
+    },
+    {
+        "id": "industrialists",
+        "name": "Industrialists' Association",
+        "scope": "home",
+        "description": "Owners of the country's factories, mines and banks.",
+        "commander_role": "industrialist",
+        "commander_titles": [
+            "President"
+        ],
+        "member_titles": [
+            "Director"
+        ],
+        "member_count": [
+            4,
+            8
+        ]
+    },
+    {
+        "id": "religious_council",
+        "name": "Religious Council",
+        "scope": "home",
+        "description": "The country's senior clergy.",
+        "commander_role": "cleric",
+        "commander_titles": [
+            "Archbishop"
+        ],
+        "member_titles": [
+            "Bishop",
+            "Father"
+        ],
+        "member_count": [
+            4,
+            8
+        ]
+    },
+    {
+        "id": "trade_unions",
+        "name": "Trade Union Federation",
+        "scope": "home",
+        "description": "Organised labour in factories, ports and mines.",
+        "commander_role": "union_leader",
+        "commander_titles": [
+            "General Secretary"
+        ],
+        "member_titles": [
+            "Secretary",
+            "Organiser"
+        ],
+        "member_count": [
+            4,
+            8
+        ]
+    },
+    {
+        "id": "national_press",
+        "name": "National Press",
+        "scope": "home",
+        "description": "Editors and journalists of the main newspapers and radio.",
+        "commander_role": "journalist",
+        "commander_titles": [
+            "Editor-in-Chief"
+        ],
+        "member_titles": [
+            "Editor",
+            "Correspondent",
+            "Reporter"
+        ],
+        "member_count": [
+            4,
+            8
+        ]
+    },
+    {
+        "id": "opposition",
+        "name": "Opposition",
+        "scope": "home",
+        "description": "The leading opposition movement, legal or underground.",
+        "commander_role": "opposition_leader",
+        "commander_titles": [
+            "Party Leader"
+        ],
+        "member_titles": [
+            "Deputy",
+            "Activist"
+        ],
+        "member_count": [
+            3,
+            8
+        ]
+    },
+    {
+        "id": "foreign_service",
+        "name": "Intelligence Service",
+        "scope": "superpower",
+        "description": "A superpower's intelligence service, your strongest rival or partner.",
+        "commander_role": "foreign_intelligence_chief",
+        "commander_titles": [
+            "Director"
+        ],
+        "member_titles": [
+            "Station Chief",
+            "Case Officer"
+        ],
+        "member_count": [
+            8,
+            14
+        ]
+    }
+]

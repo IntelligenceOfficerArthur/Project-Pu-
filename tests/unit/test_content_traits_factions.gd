@@ -67,3 +67,18 @@ func test_cultures_have_all_name_parts() -> void:
 		for key in ["syllables", "male_endings", "female_endings", "family_endings", "place_endings"]:
 			assert_true(c.has(key) and not c[key].is_empty(), "culture '%s' is missing %s" % [c["id"], key])
 		assert_true(c.has("adjective_suffix"), "culture '%s' has no adjective_suffix" % c["id"])
+
+
+func test_groups_are_valid() -> void:
+	for g in registry.get_all("groups"):
+		assert_true(["home", "superpower"].has(g.get("scope")), "group '%s' has unknown scope" % g["id"])
+		assert_false(registry.get_entry("roles", str(g.get("commander_role", ""))).is_empty(), "group '%s' has unknown commander role" % g["id"])
+		assert_false(g.get("commander_titles", []).is_empty(), "group '%s' has no commander titles" % g["id"])
+		var count: Array = g.get("member_count", [])
+		assert_true(count.size() == 2 and int(count[0]) <= int(count[1]), "group '%s' has a bad member_count" % g["id"])
+
+
+func test_regimes_have_leader_titles() -> void:
+	for r in registry.get_all("regime_types"):
+		var titles: Dictionary = r.get("leader_title", {})
+		assert_true(titles.has("male") and titles.has("female"), "regime '%s' needs male and female leader titles" % r["id"])

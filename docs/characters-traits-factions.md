@@ -15,6 +15,8 @@ the player recruits, runs, bribes, blackmails and betrays them. See `game-design
 - Traits listed as **opposites** cannot appear on the same character (Brave vs. Cowardly).
 - Every character belongs to one or more **factions** (Army Officer Corps, Aristocracy,
   Clergy...): the social and institutional groups of the country.
+- Only important people are full characters. Bodies of people are **groups** (§5): one named
+  commander with a full dossier, plus background members who are names only.
 
 Status: content is defined; it is **not yet used** by any system. Character generation
 (milestone M1) will assign traits and factions. Faction mechanics are deliberately empty.
@@ -25,6 +27,7 @@ Status: content is defined; it is **not yet used** by any system. Character gene
 | `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `description` |
 | `data/traits.json` | Traits: `id`, `name`, `category`, `description`, `modifiers`, `opposites`, `gameplay` |
 | `data/factions.json` | Factions: `id`, `name`, `category`, `description` |
+| `data/groups.json` | Groups: `id`, `name`, `scope`, `description`, `commander_role`, `commander_titles`, `member_titles`, `member_count` |
 
 ### Trait fields
 | Field | Meaning |
@@ -268,3 +271,24 @@ and Nationalist). The exact membership rules are decided with character generati
 |---|---|---|
 | **Western Bloc Agents** | `western_agents` | Diplomats, advisers and intelligence officers of the Western bloc. |
 | **Eastern Bloc Agents** | `eastern_agents` | Diplomats, advisers and intelligence officers of the Eastern bloc. |
+
+## 5. Groups (11)
+
+A group is a body of people represented by **one named commander** (a full character with
+traits and a dossier) and **background members** (names with a rank, no traits or attributes).
+Defined in `data/groups.json`. `scope` says where the group is created: `home` = the player's
+country, `superpower` = each superpower.
+
+| Group | Id | Scope | Commander (role, title) | Background members |
+|---|---|---|---|---|
+| **Intelligence Officers** | `intelligence_officers` | home | Intelligence Officer, titled Colonel | 10–16: Major, Captain, Lieutenant |
+| **Army High Command** | `army_command` | home | General, titled General | 6–10: Major General, Brigadier, Colonel |
+| **Military Intelligence** | `military_intelligence` | home | Chief of Military Intelligence, titled Brigadier | 5–9: Colonel, Major, Captain |
+| **National Police** | `national_police` | home | Chief of Police, titled Commissioner | 5–9: Superintendent, Inspector |
+| **Council of Ministers** | `cabinet` | home | Minister, titled Prime Minister | 6–10: Minister |
+| **Industrialists' Association** | `industrialists` | home | Industrialist, titled President | 4–8: Director |
+| **Religious Council** | `religious_council` | home | Senior Cleric, titled Archbishop | 4–8: Bishop, Father |
+| **Trade Union Federation** | `trade_unions` | home | Union Leader, titled General Secretary | 4–8: Secretary, Organiser |
+| **National Press** | `national_press` | home | Journalist, titled Editor-in-Chief | 4–8: Editor, Correspondent, Reporter |
+| **Opposition** | `opposition` | home | Opposition Leader, titled Party Leader | 3–8: Deputy, Activist |
+| **Intelligence Service** | `foreign_service` | superpower | Chief of a Foreign Service, titled Director | 8–14: Station Chief, Case Officer |

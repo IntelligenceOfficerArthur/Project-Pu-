@@ -131,6 +131,14 @@ key people (see `characters-traits-factions.md`). It determines:
 - Your country's bloc alignment, and so who your allies and enemies are.
 
 ### 3.4 Characters
+**Commanders and background members.** Not everyone is a full character. Each body of people
+(your intelligence officers, the army command, the cabinet, the press, a superpower's service...)
+is a **group** with **one named commander**, a full character with traits and a dossier, e.g.
+*General Termaren Nees* for the Army High Command, plus **background members** who are names
+only ("Captain Valar Dorberal"), with no traits or attributes. Heads of state and the player
+are full characters. Group types are defined in `data/groups.json`. A background member can be
+promoted to a full character later when they become important (e.g. recruited as an asset).
+
 All important people are characters with attributes, traits and faction memberships
 (`characters-traits-factions.md`). Main kinds:
 - **Your officers:** station chiefs, case officers, analysts, technicians, department heads.

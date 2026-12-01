@@ -1,7 +1,8 @@
 class_name WorldGenerator
 extends RefCounted
 ## Generates the world for a new run: the home country, two superpowers, other
-## countries, their leaders, the home country's key people and the player.
+## countries, their leaders, the player, and the groups (data/groups.json): each
+## group is one named commander plus background member names.
 ##
 ## Country geography is not generated: the world map will be hand-made. Until it
 ## exists, countries have no position. See GDD section 3.
@@ -42,15 +43,44 @@ func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT) -> World:
 	for country: Country in world.countries.values():
 		_make_leader(world, country, year)
 
-	for role in data.get_all("roles"):
-		for i in int(role.get("home_count", 0)):
-			characters.generate(world, home, str(role["id"]), year)
+	var player := characters.generate(world, home, "intelligence_chief", year)
+	player.title = "Director"
+	world.player_character_id = player.id
 
-	world.player_character_id = characters.generate(world, home, "intelligence_chief", year).id
-
-	for sp in superpowers:
-		characters.generate(world, sp, "foreign_intelligence_chief", year)
+	for group_type in data.get_all("groups"):
+		match str(group_type.get("scope", "")):
+			"home":
+				_make_group(world, home, group_type, year)
+			"superpower":
+				for sp in superpowers:
+					_make_group(world, sp, group_type, year)
 	return world
+
+
+## A group = one generated commander (full character) + background member names.
+func _make_group(world: World, country: Country, group_type: Dictionary, year: int) -> Group:
+	var role_id := str(group_type["commander_role"])
+	var commander := characters.generate(world, country, role_id, year)
+	commander.title = str(rng.pick(group_type.get("commander_titles", [""])))
+
+	var g := Group.new()
+	g.id = world.new_id("group")
+	g.type_id = str(group_type["id"])
+	g.country_id = country.id
+	g.name = str(group_type["name"])
+	g.commander_id = commander.id
+
+	var culture := data.get_entry("cultures", country.culture_id)
+	var female_chance := float(data.get_entry("roles", role_id).get("female_chance", 0.0))
+	var count_range: Array = group_type.get("member_count", [0, 0])
+	var member_titles: Array = group_type.get("member_titles", [""])
+	for i in rng.rand_int(int(count_range[0]), int(count_range[1])):
+		var gender := "female" if rng.chance(female_chance) else "male"
+		var member_name := names.person_name(culture, gender)
+		var member_title := str(rng.pick(member_titles))
+		g.member_names.append(member_name if member_title == "" else "%s %s" % [member_title, member_name])
+	world.add_group(g)
+	return g
 
 
 func _make_country(world: World, used_names: Dictionary, bloc_id: String = "", regime_id: String = "") -> Country:
@@ -90,7 +120,9 @@ func _make_leader(world: World, country: Country, year: int) -> void:
 	var regime := data.get_entry("regime_types", country.regime_type)
 	var leader_factions: Array = regime.get("leader_factions", [])
 	var forced: Array = [] if leader_factions.is_empty() else [rng.pick(leader_factions)]
-	country.leader_id = characters.generate(world, country, "head_of_state", year, forced).id
+	var leader := characters.generate(world, country, "head_of_state", year, forced)
+	leader.title = str(regime.get("leader_title", {}).get(leader.gender, ""))
+	country.leader_id = leader.id
 
 
 func _pick_bloc() -> String:

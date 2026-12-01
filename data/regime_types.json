@@ -10,7 +10,11 @@
         "leader_factions": [
             "army_officers",
             "ruling_party"
-        ]
+        ],
+        "leader_title": {
+            "male": "President",
+            "female": "President"
+        }
     },
     {
         "id": "military_junta",
@@ -22,7 +26,11 @@
         "crowd_mobilisation": 0.1,
         "leader_factions": [
             "army_officers"
-        ]
+        ],
+        "leader_title": {
+            "male": "General",
+            "female": "General"
+        }
     },
     {
         "id": "one_party_state",
@@ -34,7 +42,11 @@
         "crowd_mobilisation": 0.5,
         "leader_factions": [
             "ruling_party"
-        ]
+        ],
+        "leader_title": {
+            "male": "General Secretary",
+            "female": "General Secretary"
+        }
     },
     {
         "id": "fragile_democracy",
@@ -48,7 +60,11 @@
             "liberals",
             "nationalists",
             "bureaucracy"
-        ]
+        ],
+        "leader_title": {
+            "male": "President",
+            "female": "President"
+        }
     },
     {
         "id": "monarchy",
@@ -60,7 +76,11 @@
         "crowd_mobilisation": 0.4,
         "leader_factions": [
             "royal_court"
-        ]
+        ],
+        "leader_title": {
+            "male": "King",
+            "female": "Queen"
+        }
     },
     {
         "id": "established_democracy",
@@ -73,6 +93,10 @@
         "leader_factions": [
             "liberals",
             "bureaucracy"
-        ]
+        ],
+        "leader_title": {
+            "male": "Prime Minister",
+            "female": "Prime Minister"
+        }
     }
 ]

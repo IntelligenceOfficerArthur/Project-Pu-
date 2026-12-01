@@ -14,6 +14,11 @@ func given_name(culture: Dictionary, gender: String) -> String:
 	return _capitalise(_root(culture, 1, 2) + str(rng.pick(endings)))
 
 
+## A random person's name, e.g. for background members: "Valar Dorberal".
+func person_name(culture: Dictionary, gender: String) -> String:
+	return "%s %s" % [given_name(culture, gender), family_name(culture)]
+
+
 func family_name(culture: Dictionary) -> String:
 	return _capitalise(_root(culture, 1, 2) + str(rng.pick(culture["family_endings"])))
 

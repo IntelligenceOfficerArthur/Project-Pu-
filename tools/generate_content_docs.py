@@ -60,6 +60,8 @@ def main():
     w("- Traits listed as **opposites** cannot appear on the same character (Brave vs. Cowardly).")
     w("- Every character belongs to one or more **factions** (Army Officer Corps, Aristocracy,")
     w("  Clergy...): the social and institutional groups of the country.")
+    w("- Only important people are full characters. Bodies of people are **groups** (§5): one named")
+    w("  commander with a full dossier, plus background members who are names only.")
     w("")
     w("Status: content is defined; it is **not yet used** by any system. Character generation")
     w("(milestone M1) will assign traits and factions. Faction mechanics are deliberately empty.")
@@ -70,6 +72,7 @@ def main():
     w("| `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `description` |")
     w("| `data/traits.json` | Traits: `id`, `name`, `category`, `description`, `modifiers`, `opposites`, `gameplay` |")
     w("| `data/factions.json` | Factions: `id`, `name`, `category`, `description` |")
+    w("| `data/groups.json` | Groups: `id`, `name`, `scope`, `description`, `commander_role`, `commander_titles`, `member_titles`, `member_count` |")
     w("")
     w("### Trait fields")
     w("| Field | Meaning |")
@@ -137,6 +140,23 @@ def main():
         for f in items:
             w(f"| **{cell(f['name'])}** | `{f['id']}` | {cell(f['description'])} |")
         w("")
+
+    groups = load("groups")
+    roles = {r["id"]: r["name"] for r in load("roles")}
+    w(f"## 5. Groups ({len(groups)})")
+    w("")
+    w("A group is a body of people represented by **one named commander** (a full character with")
+    w("traits and a dossier) and **background members** (names with a rank, no traits or attributes).")
+    w("Defined in `data/groups.json`. `scope` says where the group is created: `home` = the player's")
+    w("country, `superpower` = each superpower.")
+    w("")
+    w("| Group | Id | Scope | Commander (role, title) | Background members |")
+    w("|---|---|---|---|---|")
+    for g in groups:
+        commander = f"{roles.get(g['commander_role'], g['commander_role'])}, titled {' / '.join(g['commander_titles'])}"
+        members = f"{g['member_count'][0]}–{g['member_count'][1]}: {', '.join(g['member_titles'])}"
+        w(f"| **{cell(g['name'])}** | `{g['id']}` | {g['scope']} | {cell(commander)} | {cell(members)} |")
+    w("")
 
     OUT.write_text("\n".join(out), encoding="utf-8")
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(attributes)} attributes, {len(traits)} traits, {len(factions)} factions")

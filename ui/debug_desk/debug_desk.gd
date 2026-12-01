@@ -11,7 +11,8 @@ var _character_list: ItemList
 var _details: RichTextLabel
 var _status_label: Label
 var _country_ids: Array[String] = []
-var _character_ids: Array[String] = []
+## Each entry: {"kind": "character" or "group", "id": ...}
+var _entries: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -146,19 +147,53 @@ func _on_country_selected(index: int) -> void:
 	var world: World = GameState.session.world
 	var country := world.get_country(_country_ids[index])
 	_character_list.clear()
-	_character_ids.clear()
+	_entries.clear()
+	# Individuals who are not group commanders: the leader and the player.
+	var commanders := {}
+	for g in world.groups_in(country.id):
+		commanders[g.commander_id] = true
 	for c in world.characters_in(country.id):
-		var role_name := str(Data.get_entry("roles", c.role).get("name", c.role))
-		var label := "%s — %s" % [c.full_name(), role_name]
+		if commanders.has(c.id):
+			continue
+		var label := c.display_name()
 		if c.id == world.player_character_id:
 			label += "  (YOU)"
-		_character_list.add_item(label)
-		_character_ids.append(c.id)
+		_add_entry(label, "character", c.id)
+	for g in world.groups_in(country.id):
+		var commander := world.get_character(g.commander_id)
+		_add_entry("%s — %s  (+%d)" % [g.name, commander.display_name(), g.member_names.size()], "group", g.id)
 	_details.text = _describe_country(country)
 
 
+func _add_entry(label: String, kind: String, id: String) -> void:
+	_character_list.add_item(label)
+	_entries.append({"kind": kind, "id": id})
+
+
 func _on_character_selected(index: int) -> void:
-	_details.text = _describe_character(GameState.session.world.get_character(_character_ids[index]))
+	var world: World = GameState.session.world
+	var entry := _entries[index]
+	if entry["kind"] == "group":
+		_details.text = _describe_group(world.get_group(entry["id"]))
+	else:
+		_details.text = _describe_character(world.get_character(entry["id"]))
+
+
+func _describe_group(g: Group) -> String:
+	var world: World = GameState.session.world
+	var lines: Array[String] = [
+		"[b][font_size=22]%s[/font_size][/b]" % g.name,
+		"[i]%s[/i]" % Data.get_entry("groups", g.type_id).get("description", ""),
+		"%d people" % g.size(),
+		"",
+		"[b]COMMANDER[/b]",
+		_describe_character(world.get_character(g.commander_id)),
+		"",
+		"[b]Members[/b] [color=#5a554c](background, no dossier)[/color]",
+	]
+	for member in g.member_names:
+		lines.append("  " + member)
+	return "\n".join(lines)
 
 
 func _describe_country(c: Country) -> String:
@@ -172,7 +207,7 @@ func _describe_country(c: Country) -> String:
 		"Culture: %s" % Data.get_entry("cultures", c.culture_id).get("name", c.culture_id),
 		"Population: %.1f million" % c.population_millions,
 		"Stability %d · Wealth %d · Counter-intelligence %d" % [c.stability, c.wealth, c.counterintel_strength],
-		"Leader: %s" % (leader.full_name() if leader != null else "—"),
+		"Leader: %s" % (leader.display_name() if leader != null else "—"),
 		"Detail level: %s" % Country.Detail.find_key(c.detail),
 	]
 	return "\n".join(lines)
@@ -181,7 +216,7 @@ func _describe_country(c: Country) -> String:
 func _describe_character(c: Character) -> String:
 	var world: World = GameState.session.world
 	var lines: Array[String] = [
-		"[b][font_size=22]%s[/font_size][/b]" % c.full_name(),
+		"[b][font_size=22]%s[/font_size][/b]" % c.display_name(),
 		"%s, %s" % [Data.get_entry("roles", c.role).get("name", c.role), world.get_country(c.country_id).name],
 		"%s, age %d" % [c.gender.capitalize(), c.age_in(GameState.session.date.year)],
 		"",

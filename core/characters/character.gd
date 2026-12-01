@@ -4,6 +4,7 @@ extends RefCounted
 ## data/ and documented in docs/characters-traits-factions.md.
 
 var id: String = ""
+var title: String = ""             ## rank or office shown before the name: "General", "Colonel"
 var given_name: String = ""
 var family_name: String = ""
 var gender: String = "male"       ## "male" / "female"
@@ -18,6 +19,11 @@ var attributes: Dictionary = {}    ## attribute id -> int
 
 func full_name() -> String:
 	return "%s %s" % [given_name, family_name]
+
+
+## "General Marberio Valluez" (or just the name if there is no title).
+func display_name() -> String:
+	return full_name() if title == "" else "%s %s" % [title, full_name()]
 
 
 func age_in(year: int) -> int:
@@ -38,7 +44,7 @@ func get_attribute(attribute_id: String, default_value: int = 0) -> int:
 
 func to_dict() -> Dictionary:
 	return {
-		"id": id, "given_name": given_name, "family_name": family_name,
+		"id": id, "title": title, "given_name": given_name, "family_name": family_name,
 		"gender": gender, "birth_year": birth_year, "country_id": country_id,
 		"role": role, "status": status, "traits": trait_ids.duplicate(),
 		"factions": faction_ids.duplicate(), "attributes": attributes.duplicate(),
@@ -48,6 +54,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> Character:
 	var c := Character.new()
 	c.id = str(d.get("id", ""))
+	c.title = str(d.get("title", ""))
 	c.given_name = str(d.get("given_name", ""))
 	c.family_name = str(d.get("family_name", ""))
 	c.gender = str(d.get("gender", "male"))

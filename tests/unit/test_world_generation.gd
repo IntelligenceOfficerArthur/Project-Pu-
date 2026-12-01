@@ -67,3 +67,34 @@ func test_world_save_round_trip() -> void:
 	var loaded := World.from_dict(JSON.parse_string(JSON.stringify(w.to_dict())))
 	assert_eq(JSON.stringify(loaded.to_dict()), JSON.stringify(w.to_dict()))
 	assert_eq(loaded.new_id("char"), w.new_id("char"), "id counters restored")
+
+
+func test_groups_have_a_titled_commander_and_background_members() -> void:
+	var w := _generate(11)
+	var home_types := registry.get_all("groups").filter(func(g: Dictionary) -> bool: return g["scope"] == "home")
+	assert_eq(w.groups_in(w.home_country_id).size(), home_types.size(), "one of each home group")
+	for g: Group in w.groups.values():
+		var commander := w.get_character(g.commander_id)
+		assert_true(commander != null, "%s has no commander" % g.name)
+		if commander == null:
+			continue
+		assert_eq(commander.country_id, g.country_id, "commander lives in the group's country")
+		assert_ne(commander.title, "", "%s's commander has a title" % g.name)
+		var count_range: Array = registry.get_entry("groups", g.type_id)["member_count"]
+		var n := g.member_names.size()
+		assert_true(n >= int(count_range[0]) and n <= int(count_range[1]), "%s has %d members" % [g.name, n])
+
+
+func test_each_superpower_has_an_intelligence_service() -> void:
+	var w := _generate(5)
+	for c: Country in w.countries.values():
+		if c.is_superpower:
+			var types := w.groups_in(c.id).map(func(g: Group) -> String: return g.type_id)
+			assert_true(types.has("foreign_service"), c.name + " has no intelligence service")
+
+
+func test_leaders_and_player_have_titles() -> void:
+	var w := _generate(3)
+	assert_eq(w.player_character().title, "Director")
+	for c: Country in w.countries.values():
+		assert_ne(w.get_character(c.leader_id).title, "", c.name + "'s leader has no title")

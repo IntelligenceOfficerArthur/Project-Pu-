@@ -170,3 +170,13 @@ func test_every_attribute_has_phrases() -> void:
 		assert_false(p.is_empty(), "attribute '%s' has no phrases" % a["id"])
 		if not p.is_empty():
 			assert_eq(p.get("bands", []).size(), Likelihood.BANDS.size(), "'%s' needs one phrase per band" % a["id"])
+
+
+func test_actions_are_valid() -> void:
+	for a in registry.get_all("actions"):
+		assert_true(["person", "report"].has(a.get("target")), "'%s' has unknown target" % a["id"])
+		for kind in a.get("requires_suspicion", []):
+			assert_false(registry.get_entry("suspicions", kind).is_empty(), "'%s' needs unknown suspicion '%s'" % [a["id"], kind])
+		var cost: Dictionary = a.get("cost", {})
+		assert_true(cost.has("money") and cost.has("man_hours") and cost.has("red_tape"), "'%s' needs a full cost" % a["id"])
+		assert_true(int(a.get("duration_days", 0)) > 0, "'%s' needs a duration" % a["id"])

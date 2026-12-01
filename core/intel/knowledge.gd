@@ -109,6 +109,38 @@ func add_suspicion(character_id: String, kind: String, weight: float, report_id:
 	suspicions[character_id][kind].append({"weight": clampf(weight, 0.0, 0.99), "report_id": report_id, "detail": detail})
 
 
+## Removes all evidence against a person (e.g. cleared by interrogation).
+func clear_suspicions(character_id: String) -> void:
+	suspicions.erase(character_id)
+
+
+## Strikes a report from the files: its evidence is withdrawn everywhere.
+## Returns the people whose suspicions changed.
+func discredit(report_id: int) -> Array[String]:
+	var affected: Array[String] = []
+	for char_id in suspicions.keys():
+		for kind in suspicions[char_id].keys():
+			var kept: Array = suspicions[char_id][kind].filter(func(e: Dictionary) -> bool: return int(e["report_id"]) != report_id)
+			if kept.size() != suspicions[char_id][kind].size():
+				if not affected.has(char_id):
+					affected.append(char_id)
+				suspicions[char_id][kind] = kept
+	for r in reports:
+		if int(r["id"]) == report_id:
+			r["discredited"] = true
+	return affected
+
+
+## The reports that provided evidence against a person.
+func evidence_reports(character_id: String) -> Array[int]:
+	var ids: Array[int] = []
+	for kind in suspicions.get(character_id, {}):
+		for e in suspicions[character_id][kind]:
+			if not ids.has(int(e["report_id"])):
+				ids.append(int(e["report_id"]))
+	return ids
+
+
 ## 0..1: how strongly the service suspects this person of this.
 func suspicion(character_id: String, kind: String) -> float:
 	var doubt := 1.0
@@ -174,6 +206,8 @@ func load_dict(data: Dictionary) -> void:
 			"discovered": Array(r.get("discovered", [])), "observed": Array(r.get("observed", [])),
 			"trace": str(r.get("trace", "")), "planted": bool(r.get("planted", false)),
 			"sign": str(r.get("sign", "")), "confirmed": bool(r.get("confirmed", false)),
+			"discredited": bool(r.get("discredited", false)),
+			"planted_by": str(r.get("planted_by", "")), "stamp": str(r.get("stamp", "")),
 		})
 	_next_report_id = int(data.get("next_report_id", reports.size() + 1))
 	suspicions.clear()

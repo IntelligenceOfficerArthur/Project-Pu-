@@ -237,6 +237,26 @@ counts every 3 reviews, secrets and signs every 4, capped).
 no dismissals, trust between 32 and 100; 8 of 9 real traitors ended up suspected "probably" or
 more; 4 innocents were wrongly suspected, mostly through planted leads.
 
+### 2.3b Built (milestone D): acting on suspicions
+The Director can give **orders** (`data/actions.json`, `core/intel/action_system.gd`). An order
+is only possible where the service has grounds (some suspicion), but the **outcome follows the
+truth**:
+
+| Order | Possible when | Guilty | Innocent |
+|---|---|---|---|
+| **Arrest** (10 days) | any suspicion | Confession; a plot loses its leader (collapses) or a member; accomplices are named and go quiet; a spy network is broken and its service **retaliates** (more planted leads for 6 months). Confidence +6 (+4 more for a plot's leader). | Released after questioning; their suspicions are cleared and any planted evidence against them is struck off; confidence −8 (−12 in a democracy, where it reaches the papers); **they and everyone sharing a faction with them grow resentful**, which can feed future plots. |
+| **Turn** (14 days) | suspected foreign agent | May become our **double agent** (more likely if Cowardly, Greedy, a Gambler or an Opportunist; less if Brave, Stubborn or an Idealist): leaks stop, and each month they may name another agent of the same service or expose one of its planted reports. 5% a month they are found out and vanish. If they refuse, they **flee abroad**. | Nothing to turn; they resent it; confidence −2. |
+| **Warn the leader** (3 days) | suspected plot or intrigue | Plot: the government arrests them and purges the army (more resentment among officers); confidence +8. Intrigue: their complaints lose weight; +3. | The government finds nothing (confidence −6) or, if the leader is Paranoid, arrests them anyway (a false arrest). Intrigue: the leader finds it petty (−4). |
+| **Re-examine the source** (14 days) | a report with a sign or a confirmation | A planted report is **struck from the files** and its suspicions withdrawn. | The report holds up. |
+
+Arresting senior people (ministers, generals, chiefs, unit commanders) costs more red tape.
+Orders tie up man-hours while they run.
+
+**Balance (10 worlds × 3 years):** a careful player who acts only at "probably" gave 10 orders
+against the guilty and 8 against the innocent (mostly planted evidence) and was never dismissed;
+a trigger-happy player who acted on any suspicion gave 306 orders against the innocent and was
+dismissed in all 10 worlds.
+
 ### 2.4 Currencies: everything costs something
 Choices matter because resources are scarce. Three currencies:
 
@@ -747,7 +767,7 @@ crises in real time, the end date and the declassified file.
 | A | Agenda and currencies | **Done.** Government agenda with objectives, reviews, trust, dismissal; money, man-hours and red tape; costs on leads |
 | B | Actors with goals | **Done.** Grievance and the big leap into treason; plans in steps; coup plotter, foreign service, rival in government; news; debug views |
 | C | Leads as traces | **Done.** Signs noticed from actors' traces, noise and plants; suspicions; follow-ups; risk, alerts and scandals; government requests; rising expectations |
-| D | Consequences | Arrest, turn, warn; plans that complete (coup attempt, leak, dismissal); actors reacting to you |
+| D | Consequences | **Done.** Arrest, turn, warn, re-examine; double agents; retaliation, resentment from false arrests, alerted accomplices |
 | E | Playtest and balance | Play one to two years; tune costs, timing and difficulty |
 
 ## 18. Open questions

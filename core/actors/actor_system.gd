@@ -356,6 +356,9 @@ func _recruit_step(plan: Dictionary, step_id: String) -> void:
 					_news(target.id, "Approach reported",
 							"%s has reported being approached by a %s diplomat who offered money for information." % [target.display_name(), sponsor.adjective])
 		"run_agent":
+			if sim.session.service.double_agents.has(target.id):
+				_log(plan, "%s passes only what we let through." % target.display_name())
+				return
 			if rng.chance(LEAK_CHANCE):
 				_change_trust(TRUST_LEAK)
 				_news(target.id, "Secrets leaked abroad",

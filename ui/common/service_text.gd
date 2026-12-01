@@ -56,6 +56,18 @@ static func agenda_bbcode() -> String:
 	return "\n".join(lines)
 
 
+## "4k · 10 h · 1 tape": a short cost for buttons.
+static func cost_short(cost: Dictionary) -> String:
+	var parts: Array[String] = []
+	if int(cost.get("money", 0)) > 0:
+		parts.append("%dk" % int(cost["money"]))
+	if int(cost.get("man_hours", 0)) > 0:
+		parts.append("%d h" % int(cost["man_hours"]))
+	if int(cost.get("red_tape", 0)) > 0:
+		parts.append("%d tape" % int(cost["red_tape"]))
+	return " · ".join(parts) if not parts.is_empty() else "free"
+
+
 ## "Costs 4k funds · 10 man-hours a week · 1 red tape"
 static func cost_line(cost: Dictionary) -> String:
 	var parts: Array[String] = []

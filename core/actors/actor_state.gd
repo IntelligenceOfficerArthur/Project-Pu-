@@ -16,6 +16,8 @@ var traces: Array[Dictionary] = []
 var _next_plan_id: int = 1
 ## character id -> tick until which they know they are watched and lie low.
 var alerted: Dictionary = {}
+## country id -> tick until which that country's service retaliates (plants more).
+var retaliation: Dictionary = {}
 
 
 func is_alerted(character_id: String, now: int) -> bool:
@@ -46,7 +48,7 @@ func plan_involving(character_id: String) -> Dictionary:
 func to_dict() -> Dictionary:
 	return {
 		"grievance": grievance.duplicate(), "plans": plans.values().duplicate(true),
-		"traces": traces.duplicate(true), "next_plan_id": _next_plan_id, "alerted": alerted.duplicate(),
+		"traces": traces.duplicate(true), "next_plan_id": _next_plan_id, "alerted": alerted.duplicate(), "retaliation": retaliation.duplicate(),
 	}
 
 
@@ -74,3 +76,7 @@ func load_dict(data: Dictionary) -> void:
 	var a: Dictionary = data.get("alerted", {})
 	for key in a:
 		alerted[str(key)] = int(a[key])
+	retaliation.clear()
+	var rt: Dictionary = data.get("retaliation", {})
+	for key in rt:
+		retaliation[str(key)] = int(rt[key])

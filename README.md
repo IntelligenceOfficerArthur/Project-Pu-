@@ -70,6 +70,8 @@ docs/            Design and research documents
   man-hours, red tape and government trust; the panel on the right shows the government's agenda.
 - **Desk:** countries and their people, proposals (Approve/Reject), reports; every file opens
   as a typed document. **Directive** shows the government's agenda. **Map** goes back.
+- **Orders:** under a personal file, buttons to Arrest, Turn or Warn the leader appear when the
+  service has grounds; under a report with a sign, Re-examine the source.
 - **F12** (debug builds only): developer view with the hidden truth and the Plots document.
 
 ## Rules of the codebase

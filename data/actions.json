@@ -1,0 +1,42 @@
+[
+    {
+        "id": "arrest",
+        "name": "Arrest",
+        "description": "Detain and interrogate. If they are guilty, their plot or network is broken and they may name accomplices. If they are innocent, they are released after weeks of questioning, and the people around them will not forget it.",
+        "target": "person",
+        "requires_suspicion": ["conspiracy", "foreign_agent", "intrigue"],
+        "cost": {"money": 2, "man_hours": 15, "red_tape": 2},
+        "senior_extra_red_tape": 1,
+        "duration_days": 10
+    },
+    {
+        "id": "turn",
+        "name": "Turn",
+        "description": "Confront a suspected foreign agent with the evidence and offer a way out: work for us. A turned agent stops doing harm and reports on the foreign service. If the approach fails, they may flee abroad.",
+        "target": "person",
+        "requires_suspicion": ["foreign_agent"],
+        "cost": {"money": 10, "man_hours": 20, "red_tape": 1},
+        "senior_extra_red_tape": 0,
+        "duration_days": 14
+    },
+    {
+        "id": "warn",
+        "name": "Warn the leader",
+        "description": "Tell the government what the service suspects. The government will act on it, for better or worse.",
+        "target": "person",
+        "requires_suspicion": ["conspiracy", "intrigue"],
+        "cost": {"money": 0, "man_hours": 5, "red_tape": 0},
+        "senior_extra_red_tape": 0,
+        "duration_days": 3
+    },
+    {
+        "id": "reexamine",
+        "name": "Re-examine the source",
+        "description": "Go back over where a report came from. If the source was planted, the report is struck from the files and the suspicions it raised are withdrawn.",
+        "target": "report",
+        "requires_suspicion": [],
+        "cost": {"money": 3, "man_hours": 15, "red_tape": 0},
+        "senior_extra_red_tape": 0,
+        "duration_days": 14
+    }
+]

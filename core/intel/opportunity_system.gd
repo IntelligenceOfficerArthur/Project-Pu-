@@ -46,6 +46,8 @@ const NOTICE_CAREFUL_FACTOR := 0.5     ## the person is Cunning or Cautious
 const NOTICE_ALERTED_FACTOR := 0.3     ## the person knows they are watched
 ## Each hostile service's monthly chance to plant a false lead.
 const PLANT_CHANCE := 0.1
+## While retaliating (after we take one of their agents), much more often.
+const RETALIATION_PLANT_CHANCE := 0.4
 
 ## Following up a sign: how likely a real sign is confirmed (x quality).
 const CONFIRM_CHANCE := 0.7
@@ -187,7 +189,9 @@ func _plant_leads() -> void:
 	if sign_templates.is_empty():
 		return
 	for country: Country in world.countries.values():
-		if not country.is_superpower or country.bloc == home.bloc or not sim.session.rng.chance(PLANT_CHANCE):
+		var retaliating := int(sim.session.actors.retaliation.get(country.id, -1)) > sim.session.tick
+		var chance := RETALIATION_PLANT_CHANCE if retaliating else PLANT_CHANCE
+		if not country.is_superpower or country.bloc == home.bloc or not sim.session.rng.chance(chance):
 			continue
 		var candidates: Array = []
 		var weights: Array = []
@@ -294,11 +298,13 @@ func cost_for(template: Dictionary, target: Character) -> Dictionary:
 	return {"money": money, "man_hours": int(base.get("man_hours", 0)), "red_tape": red_tape}
 
 
-## Man-hours per week tied up by leads that are under way.
+## Man-hours per week tied up by leads and orders that are under way.
 func man_hours_in_use() -> int:
 	var total := 0
 	for o in sim.session.opportunities.with_status(OpportunityBoard.IN_PROGRESS):
 		total += int(o.get("cost", {}).get("man_hours", 0))
+	for order in sim.session.service.orders:
+		total += int(order.get("cost", {}).get("man_hours", 0))
 	return total
 
 
@@ -394,7 +400,7 @@ func _on_complete(event: Dictionary) -> void:
 	var sign := _sign_kind(template)
 	var report := session.knowledge.add_report(session.tick, target.id, "Report on %s" % target.display_name(), "",
 			{"trace": str(template.get("trace", [""])[0]) if not template.get("trace", []).is_empty() else "",
-			 "sign": sign, "planted": o.get("planted", false)})
+			 "sign": sign, "planted": o.get("planted", false), "planted_by": str(o.get("planted_by", ""))})
 	var body: Array[String] = ["Source: %s." % o["source"]]
 	var tags := {}
 	match str(template.get("mode", "investigate")):

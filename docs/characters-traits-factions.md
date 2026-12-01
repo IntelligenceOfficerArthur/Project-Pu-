@@ -403,3 +403,15 @@ What the service can come to suspect someone of, built from evidence (GDD §2.3a
 | **Foreign interest** `foreign_interest` | Foreign diplomats or journalists asking about a particular official. | 0.25 | foreign_agent |
 | **Unusual payments** `unusual_payments` | Money that cannot be explained by salary: cash, foreign accounts, gifts. | 0.25 | foreign_agent |
 | **Passed over** `passed_over` | A career setback: a promotion that went to someone else, a humiliation. | 0.0 | — |
+
+## 9. Orders (4)
+
+What the Director can order (GDD §2.3b). Possible only where the service has grounds; the
+outcome follows the hidden truth.
+
+| Order | On | Needs a suspicion of | Cost (funds / man-hours a week / red tape) | Takes |
+|---|---|---|---|---|
+| **Arrest**<br>Detain and interrogate. If they are guilty, their plot or network is broken and they may name accomplices. If they are innocent, they are released after weeks of questioning, and the people around them will not forget it. | person | conspiracy, foreign_agent, intrigue | 2k / 15 / 2 (+1 for senior people) | 10 days |
+| **Turn**<br>Confront a suspected foreign agent with the evidence and offer a way out: work for us. A turned agent stops doing harm and reports on the foreign service. If the approach fails, they may flee abroad. | person | foreign_agent | 10k / 20 / 1 | 14 days |
+| **Warn the leader**<br>Tell the government what the service suspects. The government will act on it, for better or worse. | person | conspiracy, intrigue | 0k / 5 / 0 | 3 days |
+| **Re-examine the source**<br>Go back over where a report came from. If the source was planted, the report is struck from the files and the suspicions it raised are withdrawn. | report | — | 3k / 15 / 0 | 14 days |

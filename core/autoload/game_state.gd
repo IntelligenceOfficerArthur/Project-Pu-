@@ -18,6 +18,7 @@ var simulation: Simulation = null
 var opportunities: OpportunitySystem = null
 var agenda: AgendaSystem = null
 var actors: ActorSystem = null
+var actions: ActionSystem = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
 ## Toggled with F12 in debug builds only; never shown to players otherwise.
 var debug_reveal: bool = false
@@ -74,6 +75,11 @@ func _set_session(new_session: GameSession) -> void:
 	simulation.add_system(actors)
 	actors.service_changed.connect(EventBus.resources_changed.emit)
 	actors.trace_left.connect(opportunities.on_trace)
+	actions = ActionSystem.new(simulation, Data.registry, actors)
+	simulation.add_system(actions)
+	actions.resources_changed.connect(EventBus.resources_changed.emit)
+	actions.orders_changed.connect(EventBus.opportunities_changed.emit)
+	actions.report_received.connect(EventBus.report_received.emit)
 	actors.news.connect(func(r: Dictionary) -> void:
 		EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

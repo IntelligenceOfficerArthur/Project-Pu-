@@ -26,6 +26,17 @@ var agenda: Dictionary = {}
 var reviews: Array[Dictionary] = []
 ## Why the run ended early ("" while the Director is in office).
 var end_reason: String = ""
+## Orders the Director has given that are under way (see ActionSystem):
+## {id, action, target_id (character or report id as string), started, completes, cost}
+var orders: Array[Dictionary] = []
+var _next_order_id: int = 1
+## Turned foreign agents now working for us: character id -> {employer, since}
+var double_agents: Dictionary = {}
+
+
+func new_order_id() -> int:
+	_next_order_id += 1
+	return _next_order_id - 1
 
 
 ## Weekly man-hours: the home Intelligence Officers group, commander included.
@@ -41,6 +52,8 @@ func to_dict() -> Dictionary:
 		"money": money, "red_tape": red_tape, "trust": trust,
 		"agenda": agenda.duplicate(true), "reviews": reviews.duplicate(true),
 		"end_reason": end_reason,
+		"orders": orders.duplicate(true), "next_order_id": _next_order_id,
+		"double_agents": double_agents.duplicate(true),
 	}
 
 
@@ -58,6 +71,18 @@ func load_dict(data: Dictionary) -> void:
 	for r in data.get("reviews", []):
 		reviews.append(_ints(r, ["tick", "met", "missed", "trust_change", "trust", "money", "red_tape"]))
 	end_reason = str(data.get("end_reason", ""))
+	orders.clear()
+	for o in data.get("orders", []):
+		var order := _ints(o, ["id", "started", "completes"])
+		var cost: Dictionary = order.get("cost", {})
+		for key in cost:
+			cost[key] = int(cost[key])
+		orders.append(order)
+	_next_order_id = int(data.get("next_order_id", 1))
+	double_agents.clear()
+	var d: Dictionary = data.get("double_agents", {})
+	for key in d:
+		double_agents[str(key)] = {"employer": str(d[key]["employer"]), "since": int(d[key]["since"])}
 
 
 ## JSON turns integers into floats; convert the given keys back.

@@ -19,13 +19,16 @@ var _decline_button: Button
 var _plots_button: Button
 var _debug_label: Label
 var _doc: DocumentView
+## Order buttons for the open document (Arrest, Turn, Warn, Re-examine).
+var _order_bar: HFlowContainer
 var _status_label: Label
 var _resources_label: Label
 
 var _country_ids: Array[String] = []
 ## Each entry: {"kind": "character" or "group", "id": ...}
 var _entries: Array[Dictionary] = []
-var _opportunity_ids: Array[int] = []
+## Proposals and orders share a list: {"kind": "opportunity" or "order", "id": int}
+var _proposal_entries: Array[Dictionary] = []
 var _report_ids: Array[int] = []
 ## What the document shows, so it can be refreshed: {"kind": ..., "id": ...}
 var _shown: Dictionary = {}
@@ -76,6 +79,9 @@ func _ready() -> void:
 	right.add_child(_debug_label)
 	_doc = DocumentView.new()
 	right.add_child(_doc)
+	_order_bar = HFlowContainer.new()
+	_order_bar.add_theme_constant_override("separation", 8)
+	right.add_child(_order_bar)
 
 	_status_label = _heading("")
 	root.add_child(_status_label)
@@ -225,13 +231,18 @@ func _fill_countries() -> void:
 func _fill_opportunities() -> void:
 	var board: OpportunityBoard = GameState.session.opportunities
 	_opportunity_list.clear()
-	_opportunity_ids.clear()
+	_proposal_entries.clear()
+	for order in GameState.session.service.orders:
+		var action := Data.get_entry("actions", order["action"])
+		var doc := DocumentWriter.order(order)
+		_opportunity_list.add_item("ORDER · %s: %s" % [action.get("name", ""), doc["subject"]])
+		_proposal_entries.append({"kind": "order", "id": int(order["id"])})
 	for o: Dictionary in board.entries.values():
 		var prefix := "IN HAND · " if o["status"] == OpportunityBoard.IN_PROGRESS else ""
 		_opportunity_list.add_item(prefix + str(o["title"]))
-		_opportunity_ids.append(int(o["id"]))
+		_proposal_entries.append({"kind": "opportunity", "id": int(o["id"])})
 	_update_opportunity_buttons()
-	if _shown.get("kind") == "opportunity":
+	if _shown.get("kind") in ["opportunity", "order"]:
 		_refresh_document()
 
 
@@ -288,7 +299,7 @@ func _on_character_selected(index: int) -> void:
 
 
 func _on_opportunity_selected(index: int) -> void:
-	_show({"kind": "opportunity", "id": _opportunity_ids[index]})
+	_show(_proposal_entries[index])
 
 
 func _on_report_selected(index: int) -> void:
@@ -316,12 +327,71 @@ func _refresh_document() -> void:
 			for r in GameState.session.knowledge.reports:
 				if int(r["id"]) == int(_shown["id"]):
 					_doc.show_document(DocumentWriter.report(r))
+		"order":
+			var found := {}
+			for o in GameState.session.service.orders:
+				if int(o["id"]) == int(_shown["id"]):
+					found = o
+			_doc.show_document(DocumentWriter.order(found) if not found.is_empty() else {"title": "Order completed", "body": "[i]See the reports.[/i]"})
 		"agenda":
 			_doc.show_document(DocumentWriter.agenda())
 		"plots":
 			_doc.show_document(_plots_document())
 		_:
 			_doc.show_document({})
+	_refresh_order_bar()
+
+
+## Buttons for the orders the Director can give about the open document.
+func _refresh_order_bar() -> void:
+	for child in _order_bar.get_children():
+		child.queue_free()
+	var world: World = GameState.session.world
+	var actions: ActionSystem = GameState.actions
+	var person: Character = null
+	match _shown.get("kind", ""):
+		"character":
+			person = world.get_character(_shown["id"])
+		"group":
+			person = world.get_character(world.get_group(_shown["id"]).commander_id)
+		"report":
+			for r in GameState.session.knowledge.reports:
+				if int(r["id"]) == int(_shown["id"]):
+					var blocker := actions.report_blocker(r)
+					if r.get("kind", "") == "intel" and (str(r.get("sign", "")) != "" or r.get("confirmed", false)):
+						_add_order_button("reexamine", blocker, actions.cost_for("reexamine"),
+								func() -> void: _give_order(actions.reexamine(r), "Re-examine the source"))
+	if person == null or person.id == world.player_character_id or person.country_id != world.home_country_id:
+		return
+	for action_id in ["arrest", "turn", "warn"]:
+		var blocker := actions.person_blocker(action_id, person)
+		if blocker == "The service has no grounds for this.":
+			continue   # only show orders the service has grounds for
+		var order_name := str(Data.get_entry("actions", action_id).get("name", action_id))
+		var id: String = action_id
+		_add_order_button(id, blocker, actions.cost_for(id, person),
+				func() -> void: _give_order(actions.order_against(id, person), order_name))
+
+
+func _add_order_button(action_id: String, blocker: String, cost: Dictionary, callback: Callable) -> void:
+	var action := Data.get_entry("actions", action_id)
+	var button := Button.new()
+	button.text = "%s  (%s)" % [action.get("name", action_id), ServiceText.cost_short(cost)]
+	var missing: String = GameState.actions.shortfall(cost)
+	button.disabled = blocker != "" or missing != ""
+	var why := blocker if blocker != "" else missing
+	button.tooltip_text = "%s\n%s%s" % [action.get("description", ""), ServiceText.cost_line(cost), ("\n" + why) if why != "" else ""]
+	button.pressed.connect(callback)
+	_order_bar.add_child(button)
+
+
+func _give_order(order: Dictionary, order_name: String) -> void:
+	if order.is_empty():
+		_status_label.text = "The order could not be given."
+		return
+	_status_label.text = "Order given: %s. Expected by %s." % [order_name, GameState.session.date_at(int(order["completes"])).format_long()]
+	_fill_opportunities()
+	_refresh_document()
 
 
 ## Developer view only: every hidden plan with its log.

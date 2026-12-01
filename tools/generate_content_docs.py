@@ -231,6 +231,21 @@ def main():
         w(f"| **{cell(t['name'])}** `{t['id']}` | {cell(t['description'])} | {t.get('visibility', 0)} | {t.get('suspicion', '') or '—'} |")
     w("")
 
+    actions = load("actions")
+    w(f"## 9. Orders ({len(actions)})")
+    w("")
+    w("What the Director can order (GDD §2.3b). Possible only where the service has grounds; the")
+    w("outcome follows the hidden truth.")
+    w("")
+    w("| Order | On | Needs a suspicion of | Cost (funds / man-hours a week / red tape) | Takes |")
+    w("|---|---|---|---|---|")
+    for x in actions:
+        c = x["cost"]
+        need = ", ".join(x.get("requires_suspicion", [])) or "—"
+        extra = f" (+{x['senior_extra_red_tape']} for senior people)" if x.get("senior_extra_red_tape") else ""
+        w(f"| **{cell(x['name'])}**<br>{cell(x['description'])} | {x['target']} | {need} | {c['money']}k / {c['man_hours']} / {c['red_tape']}{extra} | {x['duration_days']} days |")
+    w("")
+
     OUT.write_text("\n".join(out), encoding="utf-8")
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(attributes)} attributes, {len(traits)} traits, {len(factions)} factions")
 

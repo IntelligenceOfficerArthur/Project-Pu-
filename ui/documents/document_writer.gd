@@ -296,7 +296,7 @@ static func report(r: Dictionary) -> Dictionary:
 		"to": "The Director",
 		"from": "Operations Directorate",
 		"subject": subject.display_name() if subject != null else str(r["title"]),
-		"body": str(r["body"]).replace("\n", "\n\n"),
+		"body": str(r["body"]).replace("\n", "\n\n") + ("\n\n[color=#9b1c1c][b]STRUCK FROM THE FILES.[/b] This report is no longer considered reliable.[/color]" if r.get("discredited", false) else ""),
 		"signature": "Duty officer, Operations Directorate",
 	}
 	match r.get("kind", "intel"):
@@ -309,6 +309,11 @@ static func report(r: Dictionary) -> Dictionary:
 			doc["file"] = "PRESS DIGEST"
 			doc["from"] = "Press section"
 			doc["signature"] = "Press section"
+		"order":
+			doc["title"] = str(r["title"])
+			doc["from"] = "Counter-Intelligence Directorate"
+			doc["signature"] = "Head of Counter-Intelligence"
+			doc["stamp"] = str(r.get("stamp", ""))
 		"review":
 			doc["classification"] = "TOP SECRET"
 			doc["title"] = "Government review"
@@ -362,6 +367,35 @@ static func opportunity(o: Dictionary) -> Dictionary:
 		"body": "\n".join(lines),
 		"signature": "Head of Operations",
 		"stamp": stamp,
+	}
+
+
+static func order(o: Dictionary) -> Dictionary:
+	var session: GameSession = GameState.session
+	var action := Data.get_entry("actions", o["action"])
+	var subject := ""
+	if str(o["target_id"]).begins_with("report_"):
+		subject = "Report IR-%s" % _pad(int(str(o["target_id"]).trim_prefix("report_")))
+	else:
+		var c := session.world.get_character(o["target_id"])
+		subject = c.display_name() if c != null else ""
+	var lines: Array[String] = [
+		str(action.get("description", "")),
+		"",
+		"[b]Resources committed:[/b] %s." % ServiceText.cost_line(o.get("cost", {})).trim_prefix("Costs "),
+		"[b]Expected outcome by:[/b] %s." % session.date_at(int(o["completes"])).format_long(),
+	]
+	return {
+		"classification": "TOP SECRET",
+		"file": "ORDER No. %s" % _pad(int(o["id"])),
+		"date": session.date_at(int(o["started"])).format_long(),
+		"title": "Order: %s" % action.get("name", o["action"]),
+		"to": "Counter-Intelligence Directorate",
+		"from": "The Director",
+		"subject": subject,
+		"body": "\n".join(lines),
+		"signature": "The Director",
+		"stamp": "IN HAND",
 	}
 
 

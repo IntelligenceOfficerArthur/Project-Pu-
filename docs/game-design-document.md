@@ -123,6 +123,9 @@ telecoms hub, airport, central bank, police HQ, intelligence HQ, barracks (sever
 or access roads, the leader's private residence, embassies, main square.
 
 ### 3.3 Factions (institutional actors)
+> The full list of factions characters can belong to is in `characters-traits-factions.md`.
+> The table below lists the institutional actors that matter most on coup night.
+
 Each faction has **loyalty** to the regime (−100…+100), a **belief** about who is winning
 (during the coup), **cohesion** (how unified it acts), **power** (what it adds) and **interests**.
 
@@ -141,6 +144,8 @@ Each faction has **loyalty** to the regime (−100…+100), a **belief** about w
 | Neighbouring state | sanctuary, arms, border pressure, intervention | regional rivalry, own regime security |
 
 ### 3.4 Characters
+> Full lists of attributes, traits (72) and factions (37): see `characters-traits-factions.md`.
+
 Every important person is a **character**:
 
 ```

@@ -8,6 +8,7 @@ Built with **Godot 4.6** (GDScript).
 
 ## Documents
 - [Game design document](docs/game-design-document.md)
+- [Characters: attributes, traits and factions](docs/characters-traits-factions.md)
 - [Research: how coups work](docs/coup-research.md)
 - [Research: failed coups and their aftermath](docs/failed-coups-and-aftermath.md)
 
@@ -49,6 +50,10 @@ scenes/          Scene files (.tscn)
 tests/           Test runner and unit tests
 docs/            Design and research documents
 ```
+
+## Tools
+- `python3 tools/generate_content_docs.py` regenerates `docs/characters-traits-factions.md`
+  from `data/`. Run it after editing traits, attributes or factions.
 
 ## Rules of the codebase
 - **Simulation is separate from presentation.** `core/` must not depend on `ui/`. The UI

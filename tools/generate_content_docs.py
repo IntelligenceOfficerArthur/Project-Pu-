@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Regenerates docs/characters-traits-factions.md from the JSON files in data/.
+
+Run from the project folder after changing traits, attributes or factions:
+    python3 tools/generate_content_docs.py
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "characters-traits-factions.md"
+
+TRAIT_CATEGORIES = [
+    ("temperament", "Temperament", "How the character behaves under pressure."),
+    ("character", "Character", "Morals, motives and how they treat others."),
+    ("ability", "Ability", "Skills and intellect."),
+    ("vice", "Vice", "Weaknesses that create leaks, scandals and leverage."),
+    ("virtue", "Virtue", "Strengths of character that protect against leverage."),
+    ("background", "Background", "Where the character comes from and what they have done."),
+    ("health", "Health", "Physical condition."),
+]
+FACTION_CATEGORIES = [
+    ("military", "Military"), ("security", "Security"), ("state", "State"), ("elite", "Elites"),
+    ("society", "Society"), ("opposition", "Opposition"), ("underworld", "Underworld"),
+    ("foreign", "Foreign"),
+]
+
+
+def load(name):
+    return json.loads((ROOT / "data" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def cell(text):
+    return str(text).replace("|", "\\|")
+
+
+def main():
+    traits = load("traits")
+    attributes = load("character_attributes")
+    factions = load("factions")
+    names = {t["id"]: t["name"] for t in traits}
+    attr_names = {a["id"]: a["name"] for a in attributes}
+    out = []
+    w = out.append
+
+    w("# Characters: Attributes, Traits and Factions")
+    w("")
+    w("> **Generated file.** Edit the JSON in `data/` and run `python3 tools/generate_content_docs.py`.")
+    w("> Hand-written explanations live in the script itself.")
+    w("")
+    w("This document describes the content that defines the people of the game world. Characters")
+    w("(officers, ministers, clerics, agents...) are the core of the preparation phase: the player")
+    w("recruits, bribes, blackmails and betrays them. See `game-design-document.md` §3.4.")
+    w("")
+    w("## 1. How it fits together")
+    w("")
+    w("- Every character has numeric **attributes** (courage, ambition, leak risk...).")
+    w("- Every character has several **traits** (Brave, Heavy Drinker, Womanizer...). Each trait")
+    w("  **modifies** attributes and unlocks **gameplay hooks** (events, actions, reactions).")
+    w("- Traits listed as **opposites** cannot appear on the same character (Brave vs. Cowardly).")
+    w("- Every character belongs to one or more **factions** (Army Officer Corps, Aristocracy,")
+    w("  Clergy...): the social and institutional groups of the country.")
+    w("")
+    w("Status: content is defined; it is **not yet used** by any system. Character generation")
+    w("(milestone M1) will assign traits and factions. Faction mechanics are deliberately empty.")
+    w("")
+    w("### Data files")
+    w("| File | Contents |")
+    w("|---|---|")
+    w("| `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `description` |")
+    w("| `data/traits.json` | Traits: `id`, `name`, `category`, `description`, `modifiers`, `opposites`, `gameplay` |")
+    w("| `data/factions.json` | Factions: `id`, `name`, `category`, `description` |")
+    w("")
+    w("### Trait fields")
+    w("| Field | Meaning |")
+    w("|---|---|")
+    w("| `id` | Unique key used in code and saves. Never rename once used. |")
+    w("| `name` | Display name. |")
+    w("| `category` | One of the categories in §3. |")
+    w("| `description` | Flavour text shown on the dossier card. |")
+    w("| `modifiers` | Attribute → points added to the character's base value (clamped to the attribute range). |")
+    w("| `opposites` | Trait ids that cannot coexist with this one. Must be listed on both sides. |")
+    w("| `gameplay` | Design intent: what the trait should do in systems not built yet. Not read by code. |")
+    w("")
+    w("### Adding a trait")
+    w("1. Add an object to `data/traits.json` with a new unique `id`.")
+    w("2. Only use attribute keys that exist in `data/character_attributes.json`.")
+    w("3. If it has opposites, add the reverse link on the other trait too.")
+    w("4. Run the tests (`tests/unit/test_content_traits_factions.gd` checks all of the above).")
+    w("5. Regenerate this document.")
+    w("")
+    w("### Notes on sensitive traits")
+    w("The game is set in 1978 and aims to be realistic. Traits such as **Misogynist**, **Bigot**,")
+    w("**Womanizer**, **Sadistic** or **Addict** describe flaws of characters in that world. They are")
+    w("weaknesses with consequences (friction, scandal, blackmail, atrocities, foreign condemnation),")
+    w("never rewarded as neutral flavour. Identities (ethnicity, religion, sexuality, gender) are")
+    w("never traits or vices; where they matter, they are character properties that *other* people's")
+    w("traits react to (e.g. a Bigot's friction with a Minority Origin character).")
+    w("")
+
+    w(f"## 2. Attributes ({len(attributes)})")
+    w("")
+    w("| Attribute | Id | Range | Meaning |")
+    w("|---|---|---|---|")
+    for a in attributes:
+        w(f"| **{cell(a['name'])}** | `{a['id']}` | {a['min']}…{a['max']} | {cell(a['description'])} |")
+    w("")
+
+    w(f"## 3. Traits ({len(traits)})")
+    w("")
+    for i, (cat, title, desc) in enumerate(TRAIT_CATEGORIES, 1):
+        items = [t for t in traits if t["category"] == cat]
+        w(f"### 3.{i} {title} ({len(items)})")
+        w(desc)
+        w("")
+        w("| Trait | Description | Modifiers | Opposites | Gameplay intent |")
+        w("|---|---|---|---|---|")
+        for t in items:
+            mods = ", ".join(f"{attr_names[k]} {v:+d}" for k, v in t["modifiers"].items()) or "—"
+            opp = ", ".join(names[o] for o in t["opposites"]) or "—"
+            w(f"| **{cell(t['name'])}** `{t['id']}` | {cell(t['description'])} | {cell(mods)} | {cell(opp)} | {cell(t['gameplay'] or '—')} |")
+        w("")
+
+    w(f"## 4. Factions ({len(factions)})")
+    w("")
+    w("Factions are the groups a character can belong to. They are **intentionally empty**: no")
+    w("attributes, members, loyalties or mechanics yet. Those will be designed later.")
+    w("")
+    w("A character can belong to more than one faction (e.g. an Army Officer who is also Aristocracy")
+    w("and Nationalist). The exact membership rules are decided with character generation (M1).")
+    w("")
+    w("Note: the institutional actors in GDD §3.3 (army, guard, unions, blocs...) are a subset of")
+    w("these factions.")
+    w("")
+    for cat, title in FACTION_CATEGORIES:
+        items = [f for f in factions if f["category"] == cat]
+        w(f"### {title} ({len(items)})")
+        w("| Faction | Id | Description |")
+        w("|---|---|---|")
+        for f in items:
+            w(f"| **{cell(f['name'])}** | `{f['id']}` | {cell(f['description'])} |")
+        w("")
+
+    OUT.write_text("\n".join(out), encoding="utf-8")
+    print(f"Wrote {OUT.relative_to(ROOT)}: {len(attributes)} attributes, {len(traits)} traits, {len(factions)} factions")
+
+
+if __name__ == "__main__":
+    main()

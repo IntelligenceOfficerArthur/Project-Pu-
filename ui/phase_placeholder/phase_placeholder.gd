@@ -51,8 +51,10 @@ func _refresh(extra: String = "") -> void:
 		"DATE: %s    TURN: %d" % [s.date.format_long(), s.turn],
 		"SEED: %d" % s.seed_value,
 		"",
-		"Loaded data: %d traits, %d regime types, %d blocs" % [
+		"Loaded data: %d traits, %d attributes, %d factions, %d regime types, %d blocs" % [
 			Data.get_all("traits").size(),
+			Data.get_all("character_attributes").size(),
+			Data.get_all("factions").size(),
 			Data.get_all("regime_types").size(),
 			Data.get_all("blocs").size(),
 		],

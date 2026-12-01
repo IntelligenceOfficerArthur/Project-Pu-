@@ -1,0 +1,224 @@
+[
+    {
+        "id": "army_officers",
+        "name": "Army Officer Corps",
+        "category": "military",
+        "description": "Career officers of the regular army, from majors to generals."
+    },
+    {
+        "id": "young_officers",
+        "name": "Young Officers",
+        "category": "military",
+        "description": "Lieutenants and captains: underpaid, impatient, often politicised."
+    },
+    {
+        "id": "air_force",
+        "name": "Air Force",
+        "category": "military",
+        "description": "Pilots and air force command."
+    },
+    {
+        "id": "navy",
+        "name": "Navy",
+        "category": "military",
+        "description": "Naval officers and the fleet command."
+    },
+    {
+        "id": "presidential_guard",
+        "name": "Presidential Guard",
+        "category": "military",
+        "description": "The elite unit whose only task is protecting the ruler."
+    },
+    {
+        "id": "gendarmerie",
+        "name": "Gendarmerie",
+        "category": "military",
+        "description": "Militarised police for the provinces and internal order."
+    },
+    {
+        "id": "security_service",
+        "name": "Security Service",
+        "category": "security",
+        "description": "The secret police and domestic intelligence."
+    },
+    {
+        "id": "military_intelligence",
+        "name": "Military Intelligence",
+        "category": "security",
+        "description": "The army's own intelligence branch, rival of the security service."
+    },
+    {
+        "id": "police",
+        "name": "Police",
+        "category": "security",
+        "description": "Urban police and the criminal investigation department."
+    },
+    {
+        "id": "ruling_party",
+        "name": "Ruling Party",
+        "category": "state",
+        "description": "The apparatus of the party in power."
+    },
+    {
+        "id": "bureaucracy",
+        "name": "Civil Service",
+        "category": "state",
+        "description": "Ministries, officials and the people who actually run the state."
+    },
+    {
+        "id": "judiciary",
+        "name": "Judiciary",
+        "category": "state",
+        "description": "Judges, prosecutors and the courts."
+    },
+    {
+        "id": "diplomatic_corps",
+        "name": "Diplomatic Corps",
+        "category": "state",
+        "description": "Ambassadors and the foreign ministry."
+    },
+    {
+        "id": "royal_court",
+        "name": "Royal Court",
+        "category": "state",
+        "description": "The household and circle of the monarch, where one exists."
+    },
+    {
+        "id": "aristocracy",
+        "name": "Aristocracy",
+        "category": "elite",
+        "description": "Old noble families with titles, land and long memories."
+    },
+    {
+        "id": "landowners",
+        "name": "Landowners",
+        "category": "elite",
+        "description": "Owners of the great estates and plantations."
+    },
+    {
+        "id": "industrialists",
+        "name": "Industrialists",
+        "category": "elite",
+        "description": "Owners of factories, mines and banks."
+    },
+    {
+        "id": "merchants",
+        "name": "Merchants",
+        "category": "elite",
+        "description": "Traders, importers and the bazaar."
+    },
+    {
+        "id": "technocrats",
+        "name": "Technocrats",
+        "category": "elite",
+        "description": "Foreign-educated economists, engineers and planners."
+    },
+    {
+        "id": "clergy",
+        "name": "Clergy",
+        "category": "society",
+        "description": "Religious leaders and institutions."
+    },
+    {
+        "id": "intelligentsia",
+        "name": "Intelligentsia",
+        "category": "society",
+        "description": "Academics, writers, lawyers and doctors."
+    },
+    {
+        "id": "press",
+        "name": "Press",
+        "category": "society",
+        "description": "Newspaper editors, journalists and broadcasters."
+    },
+    {
+        "id": "students",
+        "name": "Students",
+        "category": "society",
+        "description": "University students and their associations."
+    },
+    {
+        "id": "labour_unions",
+        "name": "Labour Unions",
+        "category": "society",
+        "description": "Organised workers in factories, ports, railways and mines."
+    },
+    {
+        "id": "peasantry",
+        "name": "Peasant Leaders",
+        "category": "society",
+        "description": "Village heads and leaders of the rural population."
+    },
+    {
+        "id": "ethnic_minority",
+        "name": "Minority Leadership",
+        "category": "society",
+        "description": "Leaders of ethnic or religious minority communities."
+    },
+    {
+        "id": "regional_chiefs",
+        "name": "Regional Chiefs",
+        "category": "society",
+        "description": "Traditional and tribal authorities in the provinces."
+    },
+    {
+        "id": "communists",
+        "name": "Communists",
+        "category": "opposition",
+        "description": "The underground or tolerated Marxist left."
+    },
+    {
+        "id": "nationalists",
+        "name": "Nationalists",
+        "category": "opposition",
+        "description": "Movements that put the nation, as they define it, above everything."
+    },
+    {
+        "id": "liberals",
+        "name": "Liberal Opposition",
+        "category": "opposition",
+        "description": "Advocates of elections, courts and a free press."
+    },
+    {
+        "id": "religious_movement",
+        "name": "Religious Movement",
+        "category": "opposition",
+        "description": "Political movements that want religion in government."
+    },
+    {
+        "id": "separatists",
+        "name": "Separatists",
+        "category": "opposition",
+        "description": "Movements seeking independence or autonomy for a region."
+    },
+    {
+        "id": "exiles",
+        "name": "Exiles",
+        "category": "opposition",
+        "description": "Opponents of the regime living abroad."
+    },
+    {
+        "id": "organised_crime",
+        "name": "Organised Crime",
+        "category": "underworld",
+        "description": "Smugglers, racketeers and black-market networks."
+    },
+    {
+        "id": "mercenaries",
+        "name": "Mercenaries",
+        "category": "underworld",
+        "description": "Soldiers of fortune available to anyone who pays."
+    },
+    {
+        "id": "western_agents",
+        "name": "Western Bloc Agents",
+        "category": "foreign",
+        "description": "Diplomats, advisers and intelligence officers of the Western bloc."
+    },
+    {
+        "id": "eastern_agents",
+        "name": "Eastern Bloc Agents",
+        "category": "foreign",
+        "description": "Diplomats, advisers and intelligence officers of the Eastern bloc."
+    }
+]

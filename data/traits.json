@@ -1,74 +1,930 @@
 [
     {
-        "id": "ambitious",
-        "name": "Ambitious",
-        "description": "Wants more than a colonel's pension. Useful before the coup, dangerous after it.",
-        "modifiers": {"ambition": 25, "courage": 5}
+        "id": "brave",
+        "name": "Brave",
+        "category": "temperament",
+        "description": "Will act before the outcome is clear.",
+        "modifiers": {
+            "courage": 25
+        },
+        "opposites": [
+            "cowardly"
+        ],
+        "gameplay": "Low coup-night threshold; joins or resists early."
+    },
+    {
+        "id": "cowardly",
+        "name": "Cowardly",
+        "category": "temperament",
+        "description": "Will not risk their neck for anyone.",
+        "modifiers": {
+            "courage": -25,
+            "momentum_sensitivity": 15
+        },
+        "opposites": [
+            "brave"
+        ],
+        "gameplay": "Joins only when the winner is obvious; may abandon posts under fire."
     },
     {
         "id": "cautious",
         "name": "Cautious",
+        "category": "temperament",
         "description": "Waits to see which way the wind blows. Rarely leaks, rarely moves first.",
-        "modifiers": {"leak_risk": -10, "courage": -15}
+        "modifiers": {
+            "leak_risk": -10,
+            "courage": -15
+        },
+        "opposites": [
+            "reckless"
+        ],
+        "gameplay": "Safe conspirator, slow actor."
     },
     {
-        "id": "greedy",
-        "name": "Greedy",
-        "description": "Loyalty is for sale. So is the conspiracy.",
-        "modifiers": {"bribe_susceptibility": 30, "leak_risk": 10}
+        "id": "reckless",
+        "name": "Reckless",
+        "category": "temperament",
+        "description": "Acts first and thinks afterwards.",
+        "modifiers": {
+            "courage": 15,
+            "leak_risk": 15,
+            "discipline": -15
+        },
+        "opposites": [
+            "cautious"
+        ],
+        "gameplay": "Useful on coup night, dangerous during preparation."
     },
     {
-        "id": "idealist",
-        "name": "Idealist",
-        "description": "Believes in the cause. Hard to buy, hard to control.",
-        "modifiers": {"bribe_susceptibility": -25, "courage": 10}
+        "id": "hot_tempered",
+        "name": "Hot-Tempered",
+        "category": "temperament",
+        "description": "Quick to anger, quicker to shout, sometimes to shoot.",
+        "modifiers": {
+            "discipline": -15,
+            "willingness_to_use_force": 15
+        },
+        "opposites": [
+            "patient"
+        ],
+        "gameplay": "Can escalate standoffs; may cause incidents with crowds."
     },
     {
-        "id": "paranoid",
-        "name": "Paranoid",
-        "description": "Trusts no one. Hard to recruit, quick to report suspicions.",
-        "modifiers": {"leak_risk": -5, "recruit_difficulty": 20}
+        "id": "patient",
+        "name": "Patient",
+        "category": "temperament",
+        "description": "Can wait months for the right moment.",
+        "modifiers": {
+            "discipline": 10,
+            "leak_risk": -5
+        },
+        "opposites": [
+            "hot_tempered"
+        ],
+        "gameplay": "Fewer forced-launch events while in the plot."
     },
     {
-        "id": "brave",
-        "name": "Brave",
-        "description": "Will act before the outcome is clear.",
-        "modifiers": {"courage": 25}
+        "id": "calm",
+        "name": "Calm Under Pressure",
+        "category": "temperament",
+        "description": "Keeps a steady voice when the radio is full of gunfire.",
+        "modifiers": {
+            "discipline": 15,
+            "courage": 5
+        },
+        "opposites": [
+            "nervous"
+        ],
+        "gameplay": "Fewer mistakes on coup night; good broadcaster."
     },
     {
-        "id": "loyalist",
-        "name": "Loyalist",
-        "description": "Owes everything to the regime and knows it.",
-        "modifiers": {"loyalty_to_regime": 30}
+        "id": "nervous",
+        "name": "Nervous",
+        "category": "temperament",
+        "description": "Shaking hands at the press conference.",
+        "modifiers": {
+            "discipline": -15,
+            "courage": -10,
+            "charisma": -10
+        },
+        "opposites": [
+            "calm"
+        ],
+        "gameplay": "Broadcasts by this character can lower momentum."
     },
     {
-        "id": "drinker",
-        "name": "Heavy Drinker",
-        "description": "Talks too much after the third glass.",
-        "modifiers": {"leak_risk": 25, "competence": -10}
+        "id": "stubborn",
+        "name": "Stubborn",
+        "category": "temperament",
+        "description": "Once decided, never changes course.",
+        "modifiers": {
+            "momentum_sensitivity": -20
+        },
+        "opposites": [
+            "opportunist"
+        ],
+        "gameplay": "Hard to win over, but also hard to turn away once recruited."
     },
     {
-        "id": "corrupt",
-        "name": "Corrupt",
-        "description": "Has a file in the security service. So does everyone he deals with.",
-        "modifiers": {"bribe_susceptibility": 20, "blackmail_vulnerability": 30}
+        "id": "melancholic",
+        "name": "Melancholic",
+        "category": "temperament",
+        "description": "Prone to dark moods and long silences.",
+        "modifiers": {
+            "discipline": -5,
+            "charisma": -10
+        },
+        "opposites": [],
+        "gameplay": "May become inactive for some turns."
+    },
+    {
+        "id": "ambitious",
+        "name": "Ambitious",
+        "category": "character",
+        "description": "Wants more than a colonel's pension. Useful before the coup, dangerous after it.",
+        "modifiers": {
+            "ambition": 25,
+            "courage": 5
+        },
+        "opposites": [
+            "content"
+        ],
+        "gameplay": "Easier to recruit with promises of office; prime counter-coup suspect."
+    },
+    {
+        "id": "content",
+        "name": "Content",
+        "category": "character",
+        "description": "Happy with their lot. Has no reason to gamble.",
+        "modifiers": {
+            "ambition": -25,
+            "recruit_difficulty": 15
+        },
+        "opposites": [
+            "ambitious"
+        ],
+        "gameplay": "Hard to recruit, loyal once satisfied."
+    },
+    {
+        "id": "honest",
+        "name": "Honest",
+        "category": "character",
+        "description": "Means what they say.",
+        "modifiers": {
+            "honesty": 30,
+            "bribe_susceptibility": -10
+        },
+        "opposites": [
+            "deceitful"
+        ],
+        "gameplay": "Reliable reports and promises."
+    },
+    {
+        "id": "deceitful",
+        "name": "Deceitful",
+        "category": "character",
+        "description": "Lies easily and well.",
+        "modifiers": {
+            "honesty": -30
+        },
+        "opposites": [
+            "honest"
+        ],
+        "gameplay": "Reports may be false; may be a double agent."
     },
     {
         "id": "ruthless",
         "name": "Ruthless",
+        "category": "character",
         "description": "Will give the order to fire.",
-        "modifiers": {"courage": 10, "willing_to_use_force": 40}
+        "modifiers": {
+            "courage": 10,
+            "willingness_to_use_force": 40
+        },
+        "opposites": [
+            "merciful"
+        ],
+        "gameplay": "Effective at seizing points, but bloodshed lowers legitimacy."
+    },
+    {
+        "id": "merciful",
+        "name": "Merciful",
+        "category": "character",
+        "description": "Refuses to harm the defenceless.",
+        "modifiers": {
+            "willingness_to_use_force": -30,
+            "public_reputation": 10
+        },
+        "opposites": [
+            "ruthless",
+            "sadistic"
+        ],
+        "gameplay": "May refuse orders to fire on crowds."
+    },
+    {
+        "id": "sadistic",
+        "name": "Sadistic",
+        "category": "character",
+        "description": "Enjoys the suffering of others.",
+        "modifiers": {
+            "willingness_to_use_force": 40,
+            "public_reputation": -20,
+            "popularity_with_troops": -10
+        },
+        "opposites": [
+            "merciful"
+        ],
+        "gameplay": "Effective interrogator; atrocities cause foreign condemnation."
+    },
+    {
+        "id": "vengeful",
+        "name": "Vengeful",
+        "category": "character",
+        "description": "Never forgets an insult.",
+        "modifiers": {
+            "vengefulness": 35
+        },
+        "opposites": [
+            "forgiving"
+        ],
+        "gameplay": "Settles scores in purges; dangerous if passed over."
+    },
+    {
+        "id": "forgiving",
+        "name": "Forgiving",
+        "category": "character",
+        "description": "Lets old grudges go.",
+        "modifiers": {
+            "vengefulness": -30
+        },
+        "opposites": [
+            "vengeful"
+        ],
+        "gameplay": "Can be reconciled after betrayal or defeat."
+    },
+    {
+        "id": "arrogant",
+        "name": "Arrogant",
+        "category": "character",
+        "description": "Believes they are the smartest person in any room.",
+        "modifiers": {
+            "charisma": -5,
+            "recruit_difficulty": 10
+        },
+        "opposites": [
+            "humble"
+        ],
+        "gameplay": "Underestimates threats; offends allies."
+    },
+    {
+        "id": "humble",
+        "name": "Humble",
+        "category": "character",
+        "description": "Lets others take the credit.",
+        "modifiers": {
+            "popularity_with_troops": 10
+        },
+        "opposites": [
+            "arrogant"
+        ],
+        "gameplay": "Less demanding after victory."
+    },
+    {
+        "id": "idealist",
+        "name": "Idealist",
+        "category": "character",
+        "description": "Believes in the cause. Hard to buy, hard to control.",
+        "modifiers": {
+            "bribe_susceptibility": -25,
+            "courage": 10
+        },
+        "opposites": [
+            "cynical"
+        ],
+        "gameplay": "Recruited by ideas, not money; leaves if the cause is betrayed."
+    },
+    {
+        "id": "cynical",
+        "name": "Cynical",
+        "category": "character",
+        "description": "Believes in nothing but results.",
+        "modifiers": {
+            "bribe_susceptibility": 10
+        },
+        "opposites": [
+            "idealist"
+        ],
+        "gameplay": "Indifferent to proclamations; responds to interests."
+    },
+    {
+        "id": "opportunist",
+        "name": "Opportunist",
+        "category": "character",
+        "description": "Joins whoever is winning. The perfect fence-sitter.",
+        "modifiers": {
+            "courage": -10,
+            "momentum_sensitivity": 25
+        },
+        "opposites": [
+            "stubborn"
+        ],
+        "gameplay": "Classic fence-sitter in the coup-night cascade."
+    },
+    {
+        "id": "loyalist",
+        "name": "Loyalist",
+        "category": "character",
+        "description": "Owes everything to the regime and knows it.",
+        "modifiers": {
+            "loyalty_to_regime": 30
+        },
+        "opposites": [],
+        "gameplay": "Reports approaches; defends the regime on coup night."
+    },
+    {
+        "id": "treacherous",
+        "name": "Treacherous",
+        "category": "character",
+        "description": "Has betrayed before and will again.",
+        "modifiers": {
+            "honesty": -15,
+            "loyalty_to_regime": -10,
+            "leak_risk": 10
+        },
+        "opposites": [],
+        "gameplay": "May sell the plot or switch sides mid-coup."
+    },
+    {
+        "id": "disciplined",
+        "name": "Disciplined",
+        "category": "character",
+        "description": "Follows plans and orders to the minute.",
+        "modifiers": {
+            "discipline": 25
+        },
+        "opposites": [
+            "lazy"
+        ],
+        "gameplay": "Units arrive on time."
+    },
+    {
+        "id": "lazy",
+        "name": "Lazy",
+        "category": "character",
+        "description": "Does the minimum and sometimes less.",
+        "modifiers": {
+            "discipline": -20,
+            "competence": -10
+        },
+        "opposites": [
+            "disciplined"
+        ],
+        "gameplay": "Late or absent at key moments."
+    },
+    {
+        "id": "brilliant",
+        "name": "Brilliant",
+        "category": "ability",
+        "description": "A sharp mind; sees three moves ahead.",
+        "modifiers": {
+            "competence": 25
+        },
+        "opposites": [
+            "incompetent"
+        ],
+        "gameplay": "Better plans and actions."
+    },
+    {
+        "id": "incompetent",
+        "name": "Incompetent",
+        "category": "ability",
+        "description": "Promoted far beyond their ability.",
+        "modifiers": {
+            "competence": -25
+        },
+        "opposites": [
+            "brilliant"
+        ],
+        "gameplay": "Failed actions; units get lost."
+    },
+    {
+        "id": "cunning",
+        "name": "Cunning",
+        "category": "ability",
+        "description": "Reads people and situations quickly.",
+        "modifiers": {
+            "competence": 10,
+            "leak_risk": -10
+        },
+        "opposites": [
+            "naive"
+        ],
+        "gameplay": "Spots informants; good at negotiation."
+    },
+    {
+        "id": "naive",
+        "name": "Naive",
+        "category": "ability",
+        "description": "Believes what they are told.",
+        "modifiers": {
+            "leak_risk": 10,
+            "honesty": 5
+        },
+        "opposites": [
+            "cunning"
+        ],
+        "gameplay": "Easy to deceive, recruit or manipulate."
+    },
+    {
+        "id": "charismatic",
+        "name": "Charismatic",
+        "category": "ability",
+        "description": "People want to follow them.",
+        "modifiers": {
+            "charisma": 30,
+            "public_reputation": 10
+        },
+        "opposites": [
+            "withdrawn"
+        ],
+        "gameplay": "Good figurehead and broadcaster; draws crowds."
+    },
+    {
+        "id": "withdrawn",
+        "name": "Withdrawn",
+        "category": "ability",
+        "description": "Uncomfortable in public, rarely seen.",
+        "modifiers": {
+            "charisma": -20
+        },
+        "opposites": [
+            "charismatic"
+        ],
+        "gameplay": "Poor figurehead; low profile also means low heat."
+    },
+    {
+        "id": "orator",
+        "name": "Gifted Orator",
+        "category": "ability",
+        "description": "Can move a crowd or a radio audience.",
+        "modifiers": {
+            "charisma": 20
+        },
+        "opposites": [],
+        "gameplay": "Strong broadcasts on coup night and at trial."
+    },
+    {
+        "id": "strategist",
+        "name": "Strategist",
+        "category": "ability",
+        "description": "Trained to think in operations and logistics.",
+        "modifiers": {
+            "competence": 15
+        },
+        "opposites": [],
+        "gameplay": "Better coup plans; fewer delays."
+    },
+    {
+        "id": "administrator",
+        "name": "Administrator",
+        "category": "ability",
+        "description": "Knows how to run a ministry.",
+        "modifiers": {
+            "competence": 10
+        },
+        "opposites": [],
+        "gameplay": "Valuable in the Rule phase."
+    },
+    {
+        "id": "interrogator",
+        "name": "Skilled Interrogator",
+        "category": "ability",
+        "description": "Gets answers. Rarely asks how.",
+        "modifiers": {
+            "willingness_to_use_force": 15
+        },
+        "opposites": [],
+        "gameplay": "Extracts names from captured conspirators."
+    },
+    {
+        "id": "linguist",
+        "name": "Linguist",
+        "category": "ability",
+        "description": "Speaks several languages, including those of both blocs.",
+        "modifiers": {
+            "competence": 5
+        },
+        "opposites": [],
+        "gameplay": "Useful for contacts with foreign agents and embassies."
+    },
+    {
+        "id": "heavy_drinker",
+        "name": "Heavy Drinker",
+        "category": "vice",
+        "description": "Talks too much after the third glass.",
+        "modifiers": {
+            "leak_risk": 25,
+            "competence": -10,
+            "health": -10
+        },
+        "opposites": [],
+        "gameplay": "Leaks; may be drunk on coup night."
+    },
+    {
+        "id": "womanizer",
+        "name": "Womanizer",
+        "category": "vice",
+        "description": "Has mistresses in three districts and enemies among their husbands.",
+        "modifiers": {
+            "blackmail_vulnerability": 25,
+            "leak_risk": 10
+        },
+        "opposites": [
+            "devoted_spouse"
+        ],
+        "gameplay": "Honey-trap target; scandal events; feuds with jealous rivals."
+    },
+    {
+        "id": "misogynist",
+        "name": "Misogynist",
+        "category": "vice",
+        "description": "Holds women in open contempt.",
+        "modifiers": {
+            "recruit_difficulty": 5
+        },
+        "opposites": [],
+        "gameplay": "Friction with female characters; refuses to take orders from or work under women."
+    },
+    {
+        "id": "bigot",
+        "name": "Bigot",
+        "category": "vice",
+        "description": "Despises other ethnic and religious groups.",
+        "modifiers": {
+            "public_reputation": -5
+        },
+        "opposites": [],
+        "gameplay": "Friction with minority characters and factions; may provoke communal violence."
+    },
+    {
+        "id": "gambler",
+        "name": "Gambler",
+        "category": "vice",
+        "description": "Owes money to the wrong people.",
+        "modifiers": {
+            "bribe_susceptibility": 20,
+            "blackmail_vulnerability": 15,
+            "wealth": -15
+        },
+        "opposites": [],
+        "gameplay": "Debts create bribe and blackmail opportunities."
+    },
+    {
+        "id": "addict",
+        "name": "Addict",
+        "category": "vice",
+        "description": "Depends on morphine, heroin or pills.",
+        "modifiers": {
+            "blackmail_vulnerability": 25,
+            "health": -20,
+            "discipline": -15
+        },
+        "opposites": [],
+        "gameplay": "Unreliable; supplier is a leverage point."
+    },
+    {
+        "id": "greedy",
+        "name": "Greedy",
+        "category": "vice",
+        "description": "Loyalty is for sale. So is the conspiracy.",
+        "modifiers": {
+            "bribe_susceptibility": 30,
+            "leak_risk": 10
+        },
+        "opposites": [],
+        "gameplay": "Cheap to buy, easy for the regime to buy back."
+    },
+    {
+        "id": "corrupt",
+        "name": "Corrupt",
+        "category": "vice",
+        "description": "Has a file in the security service. So does everyone they deal with.",
+        "modifiers": {
+            "bribe_susceptibility": 20,
+            "blackmail_vulnerability": 30
+        },
+        "opposites": [
+            "incorruptible"
+        ],
+        "gameplay": "Kompromat target; embezzlement scandals."
+    },
+    {
+        "id": "vain",
+        "name": "Vain",
+        "category": "vice",
+        "description": "Lives for medals, uniforms and flattery.",
+        "modifiers": {
+            "charisma": 5
+        },
+        "opposites": [],
+        "gameplay": "Can be won over with titles and honours."
+    },
+    {
+        "id": "glutton",
+        "name": "Glutton",
+        "category": "vice",
+        "description": "Fond of long dinners and longer lunches.",
+        "modifiers": {
+            "health": -10,
+            "discipline": -5
+        },
+        "opposites": [],
+        "gameplay": "Health risks; easy to find at the usual restaurant."
+    },
+    {
+        "id": "paranoid",
+        "name": "Paranoid",
+        "category": "vice",
+        "description": "Trusts no one. Hard to recruit, quick to report suspicions.",
+        "modifiers": {
+            "leak_risk": -5,
+            "recruit_difficulty": 20
+        },
+        "opposites": [
+            "trusting"
+        ],
+        "gameplay": "Reports approaches; as a leader, purges early."
+    },
+    {
+        "id": "trusting",
+        "name": "Trusting",
+        "category": "vice",
+        "description": "Assumes good intentions.",
+        "modifiers": {
+            "recruit_difficulty": -10,
+            "leak_risk": 10
+        },
+        "opposites": [
+            "paranoid"
+        ],
+        "gameplay": "Easy to approach; easy to fool."
+    },
+    {
+        "id": "incorruptible",
+        "name": "Incorruptible",
+        "category": "virtue",
+        "description": "Cannot be bought. Has tried to arrest those who tried.",
+        "modifiers": {
+            "bribe_susceptibility": -40,
+            "blackmail_vulnerability": -15
+        },
+        "opposites": [
+            "corrupt"
+        ],
+        "gameplay": "Bribes fail; may report bribe attempts."
+    },
+    {
+        "id": "devoted_spouse",
+        "name": "Devoted Spouse",
+        "category": "virtue",
+        "description": "Family comes first.",
+        "modifiers": {
+            "blackmail_vulnerability": -10
+        },
+        "opposites": [
+            "womanizer"
+        ],
+        "gameplay": "Family can be threatened or protected; less scandal."
     },
     {
         "id": "pious",
         "name": "Pious",
+        "category": "virtue",
         "description": "Listens to the clergy. So do the soldiers under them.",
-        "modifiers": {"religious_influence": 20}
+        "modifiers": {
+            "piety": 35
+        },
+        "opposites": [],
+        "gameplay": "Linked to the clergy; responds to religious appeals."
     },
     {
-        "id": "careerist",
-        "name": "Careerist",
-        "description": "Joins whoever is winning. The perfect fence-sitter.",
-        "modifiers": {"courage": -10, "momentum_sensitivity": 25}
+        "id": "ascetic",
+        "name": "Ascetic",
+        "category": "virtue",
+        "description": "Lives simply and wants little.",
+        "modifiers": {
+            "bribe_susceptibility": -20,
+            "wealth": -5
+        },
+        "opposites": [],
+        "gameplay": "Money has little effect."
+    },
+    {
+        "id": "war_veteran",
+        "name": "War Veteran",
+        "category": "background",
+        "description": "Has seen real fighting.",
+        "modifiers": {
+            "courage": 10,
+            "popularity_with_troops": 15
+        },
+        "opposites": [],
+        "gameplay": "Respected by soldiers; steadier under fire."
+    },
+    {
+        "id": "war_hero",
+        "name": "War Hero",
+        "category": "background",
+        "description": "Decorated and famous for it.",
+        "modifiers": {
+            "popularity_with_troops": 25,
+            "public_reputation": 20
+        },
+        "opposites": [],
+        "gameplay": "Strong figurehead; dangerous rival."
+    },
+    {
+        "id": "desk_officer",
+        "name": "Desk Officer",
+        "category": "background",
+        "description": "Has commanded nothing but paperwork.",
+        "modifiers": {
+            "popularity_with_troops": -15,
+            "competence": 5
+        },
+        "opposites": [],
+        "gameplay": "Good planner, weak field commander."
+    },
+    {
+        "id": "trained_west",
+        "name": "Trained in the West",
+        "category": "background",
+        "description": "Graduated from a Western-bloc military academy.",
+        "modifiers": {},
+        "opposites": [
+            "trained_east"
+        ],
+        "gameplay": "Contacts with Western-bloc advisers and agents."
+    },
+    {
+        "id": "trained_east",
+        "name": "Trained in the East",
+        "category": "background",
+        "description": "Graduated from an Eastern-bloc military academy.",
+        "modifiers": {},
+        "opposites": [
+            "trained_west"
+        ],
+        "gameplay": "Contacts with Eastern-bloc advisers and agents."
+    },
+    {
+        "id": "old_money",
+        "name": "Old Money",
+        "category": "background",
+        "description": "Born into land, titles or capital.",
+        "modifiers": {
+            "wealth": 30,
+            "bribe_susceptibility": -10
+        },
+        "opposites": [
+            "self_made"
+        ],
+        "gameplay": "Can fund the plot; tied to the old elites."
+    },
+    {
+        "id": "self_made",
+        "name": "Self-Made",
+        "category": "background",
+        "description": "Rose from nothing by their own effort.",
+        "modifiers": {
+            "ambition": 10
+        },
+        "opposites": [
+            "old_money"
+        ],
+        "gameplay": "Resents inherited privilege."
+    },
+    {
+        "id": "rural_origin",
+        "name": "Rural Origin",
+        "category": "background",
+        "description": "Grew up in a village far from the capital.",
+        "modifiers": {
+            "popularity_with_troops": 5
+        },
+        "opposites": [],
+        "gameplay": "Connection to conscripts and provincial populations."
+    },
+    {
+        "id": "minority_origin",
+        "name": "Minority Origin",
+        "category": "background",
+        "description": "Belongs to an ethnic or religious minority.",
+        "modifiers": {},
+        "opposites": [],
+        "gameplay": "Bridge to minority communities; target of bigots and purges."
+    },
+    {
+        "id": "well_connected",
+        "name": "Well-Connected",
+        "category": "background",
+        "description": "Knows everyone worth knowing.",
+        "modifiers": {
+            "recruit_difficulty": -10,
+            "leak_risk": 5
+        },
+        "opposites": [
+            "loner"
+        ],
+        "gameplay": "Reveals other characters; more contacts, more exposure."
+    },
+    {
+        "id": "loner",
+        "name": "Loner",
+        "category": "background",
+        "description": "Has few friends and wants fewer.",
+        "modifiers": {
+            "leak_risk": -10,
+            "charisma": -5
+        },
+        "opposites": [
+            "well_connected"
+        ],
+        "gameplay": "Hard to trace; brings no network."
+    },
+    {
+        "id": "nepotist",
+        "name": "Nepotist",
+        "category": "background",
+        "description": "Every relative has a post.",
+        "modifiers": {
+            "public_reputation": -10
+        },
+        "opposites": [],
+        "gameplay": "Family network can be used or exposed."
+    },
+    {
+        "id": "popular_with_troops",
+        "name": "Soldier's Officer",
+        "category": "background",
+        "description": "Eats with the ranks; the soldiers would follow them anywhere.",
+        "modifiers": {
+            "popularity_with_troops": 30
+        },
+        "opposites": [
+            "despised_by_troops"
+        ],
+        "gameplay": "Units follow this commander even against orders."
+    },
+    {
+        "id": "despised_by_troops",
+        "name": "Despised by the Ranks",
+        "category": "background",
+        "description": "Soldiers obey only while someone is watching.",
+        "modifiers": {
+            "popularity_with_troops": -30
+        },
+        "opposites": [
+            "popular_with_troops"
+        ],
+        "gameplay": "Units may split or refuse orders on coup night."
+    },
+    {
+        "id": "chronically_ill",
+        "name": "Chronically Ill",
+        "category": "health",
+        "description": "Visits clinics abroad more than the office.",
+        "modifiers": {
+            "health": -30
+        },
+        "opposites": [
+            "robust"
+        ],
+        "gameplay": "May die or be absent; trips abroad create windows."
+    },
+    {
+        "id": "robust",
+        "name": "Robust",
+        "category": "health",
+        "description": "Never misses a day.",
+        "modifiers": {
+            "health": 20
+        },
+        "opposites": [
+            "chronically_ill"
+        ],
+        "gameplay": ""
+    },
+    {
+        "id": "wounded",
+        "name": "Old Wound",
+        "category": "health",
+        "description": "Carries shrapnel from an old campaign.",
+        "modifiers": {
+            "health": -10,
+            "popularity_with_troops": 5
+        },
+        "opposites": [],
+        "gameplay": ""
     }
 ]

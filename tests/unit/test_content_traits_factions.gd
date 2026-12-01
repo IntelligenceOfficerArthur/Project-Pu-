@@ -42,3 +42,28 @@ func test_faction_categories_are_known() -> void:
 func test_attribute_ranges_are_valid() -> void:
 	for a in registry.get_all("character_attributes"):
 		assert_true(int(a["min"]) < int(a["max"]), "attribute '%s' has min >= max" % a["id"])
+
+
+func test_roles_reference_existing_factions() -> void:
+	for r in registry.get_all("roles"):
+		for f in r.get("factions", []) + r.get("secondary_factions", []):
+			assert_false(registry.get_entry("factions", f).is_empty(), "role '%s' uses unknown faction '%s'" % [r["id"], f])
+
+
+func test_regime_leader_factions_exist() -> void:
+	for r in registry.get_all("regime_types"):
+		for f in r.get("leader_factions", []):
+			assert_false(registry.get_entry("factions", f).is_empty(), "regime '%s' uses unknown faction '%s'" % [r["id"], f])
+
+
+func test_bloc_regime_weights_reference_regimes() -> void:
+	for b in registry.get_all("blocs"):
+		for regime_id in b.get("regime_weights", {}):
+			assert_false(registry.get_entry("regime_types", regime_id).is_empty(), "bloc '%s' uses unknown regime '%s'" % [b["id"], regime_id])
+
+
+func test_cultures_have_all_name_parts() -> void:
+	for c in registry.get_all("cultures"):
+		for key in ["syllables", "male_endings", "female_endings", "family_endings", "place_endings"]:
+			assert_true(c.has(key) and not c[key].is_empty(), "culture '%s' is missing %s" % [c["id"], key])
+		assert_true(c.has("adjective_suffix"), "culture '%s' has no adjective_suffix" % c["id"])

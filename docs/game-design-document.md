@@ -1,6 +1,6 @@
 # Game Design Document — Working Title: **PUČ**
 
-*Version 1.0 (draft): the game is now about running an intelligence service.*
+*Version 1.1 (draft): the game is about running an intelligence service, in real time.*
 *The previous coup-focused design is archived in `archive/coup-game-design-v0.3.md`.*
 
 ---
@@ -42,9 +42,11 @@ just expelled three of my officers. I have one decision to make before midnight.
 |---|---|
 | Player role | **Chief of the intelligence service** of the player's own (fictional) country |
 | Scope | **Global**: stations, operations and rivals all over the world |
-| Time | Starts **Monday 2 January 1978**; turn-based, one turn = one week |
-| Real time | **Only for crises** (§11), with pause and speed controls |
-| End | The game ends at a **set date** (§12) |
+| Time | Starts **Monday 2 January 1978**. **Real time with pause** and 4 speeds; internally the simulation steps one in-game hour at a time |
+| Crises | Played on a zoomed-in map with finer time steps (§11) |
+| End | The game ends at a **set date** (§12); the date itself is not chosen yet |
+| World map | **Hand-made** once (§3.1); country details are generated each run |
+| Home country | **Generated** each run |
 | Coups | A **secondary** system: one kind of crisis and operation among many |
 | Era | Cold War: telex, radio, telephone, couriers, dead drops, microfilm. No internet |
 | Violence | Realistic: shown plainly as consequences, without glorification |
@@ -56,30 +58,36 @@ just expelled three of my officers. I have one decision to make before midnight.
   MICE recruitment motives (§6.3).
 - **Domestic politics are half the game:** your relationship with your own government, rival
   services and the regime type.
-- **A turn-based core** with real-time crises, rather than a continuous real-time game.
+- **The chief's desk:** domestic politics, people and uncertain information matter more than
+  map control.
 
 ---
 
 ## 2. Core loop
 
+Time runs continuously (real time with pause, speeds ×1 to ×4). The player can pause at any
+moment to read reports and give orders. Things happen on their own schedule: an operation
+takes 9 days, a cable arrives at 03:00, the minister wants an answer by Friday.
+
 ```
- ┌─────────────────────────── WEEKLY TURN ────────────────────────────┐
- │                                                                    │
- │  1. INTAKE       reports, cables and events arrive                 │
- │  2. ANALYSIS     judge reliability, link reports, write            │
- │                  assessments for the government                    │
- │  3. DECISIONS    assign officers, run assets, launch operations,   │
- │                  set budget, answer the government's requests      │
- │  4. RESOLUTION   operations progress; rival services and the       │
- │                  world act; counter-intelligence checks            │
- │  5. CONSEQUENCES exposures, scandals, government reaction,         │
- │                  budget and trust change                           │
- │                                                                    │
- └──────────────┬─────────────────────────────────────────────────────┘
-                │ a crisis interrupts the turn
-                ▼
-        [ CRISIS — real time with pause ]  →  results feed back into the turn
+  ┌──────────────────────── CONTINUOUS TIME (pausable) ─────────────────────────┐
+  │                                                                             │
+  │   reports and cables arrive ──► the player judges them ──► decisions        │
+  │          ▲                                                    │             │
+  │          │                                                    ▼             │
+  │   the world and rival services act ◄── operations run over days and weeks   │
+  │                                                                             │
+  │   daily: operations progress, heat changes, assets report                   │
+  │   monthly: budget, government review, world news                            │
+  │   yearly: budget allocation, recruitment of new officers                    │
+  └──────────────┬──────────────────────────────────────────────────────────────┘
+                 │ a crisis breaks out
+                 ▼
+       [ CRISIS: zoomed-in map, minute-level time ]  →  results feed back
 ```
+
+The game auto-pauses on important events (configurable): a crisis, an agent arrested, a
+government demand, an expulsion.
 
 Long-term loop: build the service (people, stations, capabilities) → collect better
 intelligence → serve the government better → get more budget and freedom → run bigger
@@ -90,8 +98,12 @@ operations → survive the consequences → reach the end date with the stronges
 ## 3. The world
 
 ### 3.1 A fictional globe
-- A procedurally generated world (from a seed) of fictional countries on several fictional
-  continents. *(The number of countries is not decided yet.)*
+- The **world map is hand-made once** (geography, borders, cities) and is the same every run.
+  Tools for making it: see `world-map-tools.md`.
+- The **details of countries are generated each run** from a seed: names, regimes, bloc
+  alignment, leaders, people, stability. Until the map exists, the engine generates countries
+  without geography. *(The number of countries is not decided yet; the engine currently
+  generates 12.)*
 - **Two superpower blocs** (Western-style and Eastern-style) and a **non-aligned movement**,
   as in `data/blocs.json`. The superpowers have the strongest intelligence services in the
   game and are the main rivals or partners.
@@ -112,8 +124,8 @@ A country moves from Background to Active when you open a station or run an oper
 Its characters are generated at that moment, from the run's seed.
 
 ### 3.3 Your home country
-Generated at the start: regime type, leader, government, institutions and factions (see
-`characters-traits-factions.md`). It determines:
+**Generated every run**: regime type, bloc, leader, government, institutions, factions and
+key people (see `characters-traits-factions.md`). It determines:
 - How much freedom and budget you have, and who oversees you (parliament, party, the leader alone).
 - Your rivals at home: military intelligence, the police, the party security organs.
 - Your country's bloc alignment, and so who your allies and enemies are.
@@ -191,7 +203,7 @@ in hostile countries officers arrested, swapped or killed.
 Based on the classic real-world cycle:
 1. **Spotting:** find people with access to what you want to know.
 2. **Assessing:** learn their traits, vices, motives and vulnerabilities.
-3. **Developing:** build the relationship over several turns.
+3. **Developing:** build the relationship over several weeks.
 4. **Recruiting:** the pitch. It can be accepted, refused, or reported to their service.
 5. **Handling:** meetings, dead drops, payments, tasking. Every contact carries risk.
 6. **Ending:** retire them, extract them to safety, or lose them (arrested, turned, killed).
@@ -263,7 +275,7 @@ The player sees the grade the system *believes*, not the truth. A report can be:
 
 ### 8.1 Structure
 Every operation has: a **target** (country, character, organisation), **assigned officers
-and assets**, a **budget**, a **duration** in turns, a **risk** and a **deniability** level.
+and assets**, a **budget**, a **duration** in days, a **risk** and a **deniability** level.
 It resolves with one of these outcomes:
 
 | Outcome | Effect |
@@ -335,8 +347,9 @@ and the leader's ear. They can take your responsibilities, spy on you, or be out
 
 ## 11. Crises (real time with pause)
 
-Some events interrupt the turn and are played in real time on a city or area map, with pause
-and speed controls (×1/×2/×4). Each crisis is short (minutes to hours of in-game time).
+Some events pause the main game and are played on a zoomed-in city or area map, where time
+runs in minutes instead of hours (still with pause and speeds). Each crisis is short (minutes
+to hours of in-game time).
 
 | Crisis | Example |
 |---|---|
@@ -349,14 +362,14 @@ and speed controls (×1/×2/×4). Each crisis is short (minutes to hours of in-g
 
 Shared crisis mechanics: a map with locations and routes, your teams as tokens, a clock,
 incomplete and delayed information, enemy teams acting on their own, and outcomes that feed
-back into the turn-based game.
+back into the main game.
 
 ---
 
 ## 12. End of the game
 
-- The run ends at a **fixed end date** *(proposed: 31 December 1991, the end of the Cold War;
-  to be confirmed)*.
+- The run ends at a **fixed end date** *(not chosen yet; 31 December 1991 was rejected)*. Until
+  it is chosen, the engine runs without an end (`GameSession.end_date = null`).
 - It ends earlier if the player is **dismissed, arrested or killed**, or if the home country's
   government falls and the new one removes the chief.
 - At the end, the game produces a **declassified file** about your tenure: key operations,
@@ -400,11 +413,30 @@ Unchanged principles from milestone M0 (see `README.md`):
 Game modes (`core/phases/game_phase.gd`):
 | Mode | Meaning |
 |---|---|
-| `CAMPAIGN` | The weekly turn-based game |
+| `CAMPAIGN` | The main game, running in real time with pause |
 | `CRISIS` | A real-time crisis is running |
 | `GAME_OVER` | The run has ended (end date, dismissal, death) |
 
-Planned structure of `core/`:
+### 15.1 The engine (built)
+| Part | File | Role |
+|---|---|---|
+| Session | `core/session/game_session.gd` | All saved state: seed, RNG, `tick` (hours since start), date, mode, end date, world, scheduler |
+| Simulation | `core/engine/simulation.gd` | Advances the session one hour at a time; calls systems `on_hour/on_day/on_month/on_year`; dispatches scheduled events to handlers |
+| Scheduler | `core/engine/scheduler.gd` | Saveable queue of future events (`{id, tick, type, data}`), e.g. "operation X finishes at tick 4120" |
+| Real-time clock | `core/autoload/game_state.gd` | Turns real seconds into in-game hours by speed (1, 4, 12, 48 hours per second); pause stops it |
+| World | `core/world/world.gd`, `country.gd`, `core/characters/character.gd` | Countries and characters with ids, saveable |
+| Generation | `core/generation/*.gd` | Names from cultures, characters from roles, the world from a seed |
+
+**Why step-based under real time:** the simulation only ever advances by whole hours, so the
+same seed and the same orders always give the same result, no matter the frame rate or
+speed. This makes bugs reproducible and allows automated balancing runs.
+
+**How a new system plugs in:** write a class with `on_day(sim)` (and/or the other hooks),
+register it in `GameState._set_session()` with `simulation.add_system()`. For things that
+happen at a specific time, call `sim.schedule_in(hours, "event_type", data)` and register a
+handler with `sim.register_handler("event_type", callable)`.
+
+### 15.2 Planned structure of `core/`
 ```
 core/
   world/          countries, blocs, levels of detail
@@ -444,7 +476,8 @@ assassinations, other crisis types.
 |---|---|---|
 | M0 | Project skeleton | **Done.** Godot project, save/load, RNG, calendar, data loading, tests |
 | — | Content | **Done.** 72 traits, 19 attributes, 37 factions |
-| M1 | World and characters | Generate the world, countries, and characters with traits and factions; a debug viewer |
+| E | Engine | **Done.** Real-time clock with pause/speeds, hour-step simulation, scheduler |
+| M1 | World and characters | **Done (first version).** Countries, leaders, home-country people, the player; debug viewer. Geography waits for the map |
 | M2 | The agency | Directorates, officers, budget, stations |
 | M3 | Assets | Recruitment cycle, MICE, handling, exposure, double agents |
 | M4 | Intelligence | Reports, grades, truth vs. belief, requirements, assessments |
@@ -454,10 +487,7 @@ assassinations, other crisis types.
 | M8 | Vertical slice | Balancing, the desk UI, sound, declassified file |
 
 ## 18. Open questions
-1. **End date:** 31 December 1991 as proposed, or another date?
-2. **Turn length:** one week gives about 700 turns to 1991. That may be too many; two weeks or a
-   month per turn could be better.
-3. **World map:** a fully fictional globe (assumed), or a fictional version of the real map?
-4. **Home country:** generated per run, chosen from several generated options, or one fixed
-   handcrafted country?
-5. **Number of countries** in the world.
+1. **End date:** which date? (31 December 1991 was rejected.)
+2. **World map:** to be made by hand; see `world-map-tools.md` for tools.
+3. **Number of countries** in the world.
+4. **Speeds:** are 1 / 4 / 12 / 48 in-game hours per real second the right feel? Easy to tune.

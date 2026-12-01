@@ -1,0 +1,287 @@
+[
+    {
+        "id": "valdic",
+        "name": "Valdic",
+        "description": "Hard consonants, -ov and -ek surnames.",
+        "syllables": [
+            "vla",
+            "dor",
+            "mir",
+            "bor",
+            "sla",
+            "vek",
+            "gor",
+            "ost",
+            "rad",
+            "zan",
+            "mil",
+            "dra",
+            "kov",
+            "lev",
+            "tor",
+            "bre",
+            "sto",
+            "vin",
+            "ja",
+            "ro"
+        ],
+        "male_endings": [
+            "",
+            "an",
+            "or",
+            "ek",
+            "imir",
+            "o"
+        ],
+        "female_endings": [
+            "a",
+            "ena",
+            "ina",
+            "ava",
+            "ja"
+        ],
+        "family_endings": [
+            "ov",
+            "ek",
+            "ic",
+            "enko",
+            "ar",
+            "ski"
+        ],
+        "place_endings": [
+            "ia",
+            "ovia",
+            "ar",
+            "in",
+            "ava"
+        ],
+        "adjective_suffix": "an"
+    },
+    {
+        "id": "meridan",
+        "name": "Meridan",
+        "description": "Open vowels, -ez and -ano surnames.",
+        "syllables": [
+            "mar",
+            "cel",
+            "ter",
+            "san",
+            "ro",
+            "val",
+            "lu",
+            "ca",
+            "bel",
+            "dor",
+            "ri",
+            "ven",
+            "sol",
+            "ta",
+            "mon",
+            "le",
+            "fa",
+            "gio",
+            "ber",
+            "ne"
+        ],
+        "male_endings": [
+            "o",
+            "io",
+            "ar",
+            "en",
+            "os"
+        ],
+        "female_endings": [
+            "a",
+            "ia",
+            "ella",
+            "ina",
+            "ita"
+        ],
+        "family_endings": [
+            "ez",
+            "es",
+            "ano",
+            "eiro",
+            "ini",
+            "al"
+        ],
+        "place_endings": [
+            "a",
+            "ia",
+            "ena",
+            "ador",
+            "ona"
+        ],
+        "adjective_suffix": "ian"
+    },
+    {
+        "id": "sarric",
+        "name": "Sarric",
+        "description": "Desert-coast names, -i and -ani surnames.",
+        "syllables": [
+            "sa",
+            "rim",
+            "ha",
+            "dar",
+            "ka",
+            "mal",
+            "zi",
+            "ra",
+            "bas",
+            "nur",
+            "qa",
+            "sim",
+            "fa",
+            "rid",
+            "ja",
+            "lil",
+            "tar",
+            "mun",
+            "yu",
+            "sef"
+        ],
+        "male_endings": [
+            "",
+            "im",
+            "an",
+            "id",
+            "ul"
+        ],
+        "female_endings": [
+            "a",
+            "ia",
+            "ah",
+            "ine",
+            "ya"
+        ],
+        "family_endings": [
+            "i",
+            "awi",
+            "ani",
+            "oun",
+            "ari"
+        ],
+        "place_endings": [
+            "ar",
+            "an",
+            "ia",
+            "esh",
+            "ur"
+        ],
+        "adjective_suffix": "i"
+    },
+    {
+        "id": "nordren",
+        "name": "Nordren",
+        "description": "Northern names, -sen and -berg surnames.",
+        "syllables": [
+            "hal",
+            "sten",
+            "bjor",
+            "gun",
+            "ulf",
+            "rik",
+            "as",
+            "dal",
+            "eld",
+            "frey",
+            "holm",
+            "ing",
+            "kar",
+            "lund",
+            "sig",
+            "tor",
+            "vid",
+            "ber",
+            "ny",
+            "sk"
+        ],
+        "male_endings": [
+            "",
+            "ar",
+            "olf",
+            "er",
+            "e"
+        ],
+        "female_endings": [
+            "a",
+            "hild",
+            "run",
+            "rid",
+            "e"
+        ],
+        "family_endings": [
+            "sen",
+            "son",
+            "berg",
+            "strom",
+            "dahl",
+            "lund"
+        ],
+        "place_endings": [
+            "land",
+            "heim",
+            "mark",
+            "ia",
+            "vik"
+        ],
+        "adjective_suffix": "ish"
+    },
+    {
+        "id": "kwendan",
+        "name": "Kwendan",
+        "description": "Highland names with soft vowels.",
+        "syllables": [
+            "ka",
+            "ndu",
+            "mba",
+            "zi",
+            "lo",
+            "nga",
+            "tu",
+            "we",
+            "shi",
+            "mo",
+            "be",
+            "ko",
+            "ru",
+            "nya",
+            "ta",
+            "mu",
+            "se",
+            "di",
+            "la",
+            "ki"
+        ],
+        "male_endings": [
+            "",
+            "o",
+            "u",
+            "ani",
+            "a"
+        ],
+        "female_endings": [
+            "a",
+            "e",
+            "ile",
+            "ana",
+            "ia"
+        ],
+        "family_endings": [
+            "e",
+            "we",
+            "bo",
+            "nga",
+            "ra",
+            "ni"
+        ],
+        "place_endings": [
+            "a",
+            "ia",
+            "ndi",
+            "we",
+            "ru"
+        ],
+        "adjective_suffix": "an"
+    }
+]

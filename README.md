@@ -3,13 +3,14 @@
 A Cold War intelligence-service sandbox. You are the chief of your country's intelligence
 service in a fictional world, from January 1978 to a fixed end date: run agents across the
 globe, judge reports that may be false, launch covert operations, hunt moles and keep your
-government's trust. Turn-based (one week per turn), with real-time crises.
+government's trust. Real time with pause, with zoomed-in crises.
 
 Built with **Godot 4.6** (GDScript).
 
 ## Documents
 - [Game design document](docs/game-design-document.md)
 - [Characters: attributes, traits and factions](docs/characters-traits-factions.md)
+- [Tools for making the world map](docs/world-map-tools.md)
 - [Research: how coups work](docs/coup-research.md) (for the secondary coup system)
 - [Research: failed coups and their aftermath](docs/failed-coups-and-aftermath.md)
 - [Archived: the earlier coup-focused design](docs/archive/coup-game-design-v0.3.md)
@@ -40,12 +41,15 @@ To add tests, create `tests/unit/test_<something>.gd` that extends
 ## Project structure
 ```
 core/            Simulation and game logic. No UI code here.
-  autoload/      Global singletons: EventBus, Data, GameState, PhaseManager
+  autoload/      Global singletons: EventBus, Data, GameState (session + real-time clock), PhaseManager
+  engine/        Simulation (hour-step loop, systems, event handlers), Scheduler (future events)
   util/          GameRandom (seeded RNG), GameDate
   session/       GameSession: all state of one run, saveable
-  phases/        Phase definitions; later one folder per phase
+  phases/        Game modes: CAMPAIGN, CRISIS, GAME_OVER
   data/          DataRegistry: loads JSON content
-  world/ characters/ military/ plot/ generation/ events/   (filled from milestone M1)
+  world/         World, Country
+  characters/    Character
+  generation/    Name, character and world generators
 data/            Game content as JSON (traits, regime types, blocs...)
 ui/              Screens and widgets
 scenes/          Scene files (.tscn)
@@ -56,6 +60,10 @@ docs/            Design and research documents
 ## Tools
 - `python3 tools/generate_content_docs.py` regenerates `docs/characters-traits-factions.md`
   from `data/`. Run it after editing traits, attributes or factions.
+
+## Controls (debug desk)
+- **Space**: pause / resume. **1–4**: speed (1, 4, 12 or 48 in-game hours per second).
+- Click a country to see its people; click a person to see their dossier.
 
 ## Rules of the codebase
 - **Simulation is separate from presentation.** `core/` must not depend on `ui/`. The UI

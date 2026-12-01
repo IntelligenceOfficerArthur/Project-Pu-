@@ -3,18 +3,57 @@
         "id": "western",
         "name": "Western Bloc",
         "description": "Market economies under a maritime superpower. Prefers anti-communist strongmen to unstable democracies.",
-        "tools": ["military_aid", "loans", "covert_operations", "recognition", "sanctions"]
+        "tools": [
+            "military_aid",
+            "loans",
+            "covert_operations",
+            "recognition",
+            "sanctions"
+        ],
+        "member_weight": 0.35,
+        "regime_weights": {
+            "personalist_dictatorship": 3,
+            "military_junta": 3,
+            "monarchy": 2,
+            "fragile_democracy": 3,
+            "established_democracy": 1
+        },
+        "superpower_regime": "established_democracy"
     },
     {
         "id": "eastern",
         "name": "Eastern Bloc",
         "description": "Socialist states under a continental superpower. Offers advisers, weapons and a party model.",
-        "tools": ["military_advisers", "arms", "covert_operations", "recognition", "sanctions"]
+        "tools": [
+            "military_advisers",
+            "arms",
+            "covert_operations",
+            "recognition",
+            "sanctions"
+        ],
+        "member_weight": 0.3,
+        "regime_weights": {
+            "one_party_state": 6,
+            "military_junta": 1,
+            "personalist_dictatorship": 2
+        },
+        "superpower_regime": "one_party_state"
     },
     {
         "id": "non_aligned",
         "name": "Non-Aligned States",
         "description": "Countries that refuse both camps and trade with both.",
-        "tools": ["mediation", "recognition"]
+        "tools": [
+            "mediation",
+            "recognition"
+        ],
+        "member_weight": 0.35,
+        "regime_weights": {
+            "personalist_dictatorship": 3,
+            "military_junta": 3,
+            "one_party_state": 2,
+            "fragile_democracy": 2,
+            "monarchy": 2
+        }
     }
 ]

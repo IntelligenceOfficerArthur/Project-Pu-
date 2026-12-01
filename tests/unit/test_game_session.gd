@@ -1,33 +1,39 @@
 extends "res://tests/test_case.gd"
 
 
-func test_new_session_starts_in_january_1978() -> void:
+func test_new_session_starts_on_2_january_1978_at_midnight() -> void:
 	var s := GameSession.new(123)
 	assert_eq(s.date.format_iso(), "1978-01-02")
-	assert_eq(s.turn, 0)
+	assert_eq(s.tick, 0)
+	assert_eq(s.hour(), 0)
+	assert_eq(s.weekday(), 0, "Monday")
 	assert_eq(s.phase, GamePhase.Id.CAMPAIGN)
+	assert_eq(s.end_date, null, "no end date until it is decided")
 
 
-func test_advance_turn_moves_one_week() -> void:
-	var s := GameSession.new(123)
-	s.advance_turn()
-	assert_eq(s.turn, 1)
-	assert_eq(s.date.format_iso(), "1978-01-09")
+func test_format_datetime() -> void:
+	var s := GameSession.new(1)
+	s.tick = 8
+	assert_eq(s.format_datetime(), "2 January 1978, 08:00")
 
 
 func test_save_round_trip_through_json() -> void:
 	var s := GameSession.new(555)
-	s.advance_turn()
-	s.advance_turn()
-	s.phase = GamePhase.Id.CRISIS
-	s.rng.rand_float()
-	var json := JSON.stringify(s.to_dict())
-	var loaded := GameSession.from_dict(JSON.parse_string(json))
+	s.world = WorldGenerator.new(s.rng, _registry()).generate(1978)
+	var sim := Simulation.new(s)
+	sim.advance(50)
+	s.scheduler.schedule(100, "test_event", {"value": 7})
+	s.end_date = GameDate.new(1990, 1, 1)
+	var loaded := GameSession.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_true(loaded != null, "loaded")
 	assert_eq(loaded.seed_value, 555)
-	assert_eq(loaded.turn, 2)
-	assert_eq(loaded.date.format_iso(), "1978-01-16")
-	assert_eq(loaded.phase, GamePhase.Id.CRISIS)
+	assert_eq(loaded.tick, 50)
+	assert_eq(loaded.date.format_iso(), s.date.format_iso())
+	assert_eq(loaded.end_date.format_iso(), "1990-01-01")
+	assert_eq(loaded.scheduler.size(), 1, "scheduled event kept")
+	assert_eq(loaded.world.countries.size(), s.world.countries.size(), "countries kept")
+	assert_eq(loaded.world.characters.size(), s.world.characters.size(), "characters kept")
+	assert_eq(loaded.world.player_character().full_name(), s.world.player_character().full_name())
 	assert_eq(loaded.rng.rand_int(0, 1_000_000), s.rng.rand_int(0, 1_000_000), "rng continues")
 
 
@@ -43,16 +49,7 @@ func test_phase_keys_round_trip() -> void:
 	assert_eq(GamePhase.from_key("NOT_A_PHASE"), GamePhase.Id.NONE)
 
 
-func test_game_ends_at_end_date() -> void:
-	var s := GameSession.new(1)
-	s.date = GameDate.new(1991, 12, 28)
-	s.advance_turn()
-	assert_true(s.has_reached_end_date(), "end date reached")
-	assert_eq(s.phase, GamePhase.Id.GAME_OVER)
-
-
-func test_game_does_not_end_early() -> void:
-	var s := GameSession.new(1)
-	for i in 52:
-		s.advance_turn()
-	assert_eq(s.phase, GamePhase.Id.CAMPAIGN)
+func _registry() -> DataRegistry:
+	var r := DataRegistry.new()
+	r.load_directory("res://data")
+	return r

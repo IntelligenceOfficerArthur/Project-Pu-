@@ -1,0 +1,55 @@
+class_name Country
+extends RefCounted
+## A country of the game world. See GDD section 3.
+
+## How much of the country is simulated (GDD section 3.2).
+enum Detail {
+	BACKGROUND,   ## abstract values only
+	ACTIVE,       ## key characters, local security service (you have a presence)
+	FULL,         ## everything: the home country
+}
+
+var id: String = ""
+var name: String = ""
+var adjective: String = ""       ## "Valdorian"
+var culture_id: String = ""
+var regime_type: String = ""     ## id in data/regime_types.json
+var bloc: String = ""            ## id in data/blocs.json
+var is_superpower: bool = false
+var detail: int = Detail.BACKGROUND
+var capital: String = ""
+var population_millions: float = 0.0
+var stability: int = 50          ## 0..100
+var wealth: int = 50             ## 0..100
+var counterintel_strength: int = 50   ## 0..100: how hard it is to operate there
+var leader_id: String = ""
+
+
+func to_dict() -> Dictionary:
+	return {
+		"id": id, "name": name, "adjective": adjective, "culture": culture_id,
+		"regime_type": regime_type, "bloc": bloc, "is_superpower": is_superpower,
+		"detail": Detail.find_key(detail), "capital": capital,
+		"population_millions": population_millions, "stability": stability,
+		"wealth": wealth, "counterintel_strength": counterintel_strength,
+		"leader_id": leader_id,
+	}
+
+
+static func from_dict(d: Dictionary) -> Country:
+	var c := Country.new()
+	c.id = str(d.get("id", ""))
+	c.name = str(d.get("name", ""))
+	c.adjective = str(d.get("adjective", ""))
+	c.culture_id = str(d.get("culture", ""))
+	c.regime_type = str(d.get("regime_type", ""))
+	c.bloc = str(d.get("bloc", ""))
+	c.is_superpower = bool(d.get("is_superpower", false))
+	c.detail = Detail.get(str(d.get("detail", "BACKGROUND")), Detail.BACKGROUND)
+	c.capital = str(d.get("capital", ""))
+	c.population_millions = float(d.get("population_millions", 0.0))
+	c.stability = int(d.get("stability", 50))
+	c.wealth = int(d.get("wealth", 50))
+	c.counterintel_strength = int(d.get("counterintel_strength", 50))
+	c.leader_id = str(d.get("leader_id", ""))
+	return c

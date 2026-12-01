@@ -5,4 +5,10 @@ extends Node
 signal game_started(seed_value: int)
 signal game_loaded()
 signal phase_changed(old_phase: int, new_phase: int)
-signal turn_advanced(turn: int, date: GameDate)
+## The clock moved forward (emitted at most once per frame).
+signal time_advanced(tick: int)
+signal day_started(date: GameDate)
+signal month_started(date: GameDate)
+signal year_started(date: GameDate)
+signal game_ended()
+signal speed_changed(speed: int, paused: bool)

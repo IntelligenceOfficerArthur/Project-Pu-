@@ -2,8 +2,8 @@ extends Node
 ## Moves the game between phases and swaps the matching scenes.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
-## Until each phase has its own scene, all of them use the placeholder.
-const PLACEHOLDER_SCENE := "res://scenes/phase_placeholder.tscn"
+## Until each mode has its own screen, all of them use the debug desk.
+const PLACEHOLDER_SCENE := "res://scenes/debug_desk.tscn"
 const PHASE_SCENES := {}
 
 

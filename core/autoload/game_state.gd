@@ -1,9 +1,23 @@
 extends Node
-## Holds the current GameSession and handles saving/loading it.
+## Holds the current GameSession and its Simulation, drives the real-time clock,
+## and handles saving/loading.
+##
+## Real time works like this: each frame, the elapsed real seconds are turned
+## into in-game hours according to the speed, and the Simulation advances by
+## whole hours. Pausing simply stops this.
 
 const DEFAULT_SAVE_PATH := "user://savegame.json"
+## In-game hours per real second for each speed (index 0 is unused: paused).
+const HOURS_PER_SECOND: Array[float] = [0.0, 1.0, 4.0, 12.0, 48.0]
+const MAX_SPEED := 4
+## Safety cap so a long frame (e.g. after a breakpoint) can't run away.
+const MAX_HOURS_PER_FRAME := 96
 
 var session: GameSession = null
+var simulation: Simulation = null
+var speed: int = 1
+var paused: bool = true
+var _hour_accumulator: float = 0.0
 
 
 func has_session() -> bool:
@@ -14,14 +28,61 @@ func has_session() -> bool:
 func new_game(seed_value: int = -1) -> void:
 	if seed_value < 0:
 		seed_value = randi()  # the only use of the global RNG: choosing a seed
-	session = GameSession.new(seed_value)
+	var new_session := GameSession.new(seed_value)
+	var generator := WorldGenerator.new(new_session.rng, Data.registry)
+	new_session.world = generator.generate(new_session.date.year)
+	_set_session(new_session)
 	EventBus.game_started.emit(seed_value)
 
 
-func advance_turn() -> void:
-	session.advance_turn()
-	EventBus.turn_advanced.emit(session.turn, session.date)
+func _set_session(new_session: GameSession) -> void:
+	session = new_session
+	simulation = Simulation.new(session)
+	simulation.day_started.connect(EventBus.day_started.emit)
+	simulation.month_started.connect(EventBus.month_started.emit)
+	simulation.year_started.connect(EventBus.year_started.emit)
+	simulation.game_ended.connect(EventBus.game_ended.emit)
+	# Systems and event handlers get registered here as they are built (M2+).
+	_hour_accumulator = 0.0
+	set_paused(true)
 
+
+# --- Real-time clock ---------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if simulation == null or paused or not simulation.is_running():
+		return
+	_hour_accumulator += delta * HOURS_PER_SECOND[speed]
+	var hours := mini(int(_hour_accumulator), MAX_HOURS_PER_FRAME)
+	if hours <= 0:
+		return
+	_hour_accumulator -= hours
+	simulation.advance(hours)
+	EventBus.time_advanced.emit(session.tick)
+
+
+func set_paused(value: bool) -> void:
+	paused = value
+	EventBus.speed_changed.emit(speed, paused)
+
+
+func toggle_pause() -> void:
+	set_paused(not paused)
+
+
+func set_speed(value: int) -> void:
+	speed = clampi(value, 1, MAX_SPEED)
+	EventBus.speed_changed.emit(speed, paused)
+
+
+## Advances by whole hours immediately (debug tool).
+func advance_hours(hours: int) -> void:
+	if simulation != null:
+		simulation.advance(hours)
+		EventBus.time_advanced.emit(session.tick)
+
+
+# --- Save / load -------------------------------------------------------------
 
 func has_save(path: String = DEFAULT_SAVE_PATH) -> bool:
 	return FileAccess.file_exists(path)
@@ -46,6 +107,6 @@ func load_game(path: String = DEFAULT_SAVE_PATH) -> Error:
 	var loaded := GameSession.from_dict(data)
 	if loaded == null:
 		return ERR_FILE_UNRECOGNIZED
-	session = loaded
+	_set_session(loaded)
 	EventBus.game_loaded.emit()
 	return OK

@@ -1,46 +1,51 @@
 class_name GameSession
 extends RefCounted
-## All the state of one run. Pure data and logic, no nodes, so it can be
-## tested, saved and (later) simulated headless.
+## All the state of one run. Pure data, no nodes, so it can be tested, saved and
+## simulated headless. Behaviour lives in Simulation and the systems.
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const START_YEAR := 1978
 const START_MONTH := 1
-const START_DAY := 2        ## Monday, 2 January 1978
-const DAYS_PER_TURN := 7    ## one turn = one week
-## The run ends on this date (proposed, see GDD section 12 and open questions).
-const END_YEAR := 1991
-const END_MONTH := 12
-const END_DAY := 31
+const START_DAY := 2          ## Monday, 2 January 1978, 00:00
+const HOURS_PER_DAY := 24
 
 var seed_value: int = 0
 var rng: GameRandom
+## Hours since the start of the game. One tick = one in-game hour.
+var tick: int = 0
+## The current calendar day (kept in step with tick by the Simulation).
 var date: GameDate
-var turn: int = 0
 var phase: int = GamePhase.Id.CAMPAIGN
-## Placeholder for the generated world, countries, characters... (milestone M1).
-var world: Dictionary = {}
+## The game ends on this date. null = no end date (not decided yet).
+var end_date: GameDate = null
+var world: World
+var scheduler: Scheduler
 
 
 func _init(p_seed: int = 0) -> void:
 	seed_value = p_seed
 	rng = GameRandom.new(p_seed)
 	date = GameDate.new(START_YEAR, START_MONTH, START_DAY)
+	world = World.new()
+	scheduler = Scheduler.new()
 
 
-func advance_turn() -> void:
-	turn += 1
-	date.add_days(DAYS_PER_TURN)
-	if has_reached_end_date():
-		phase = GamePhase.Id.GAME_OVER
+func hour() -> int:
+	return tick % HOURS_PER_DAY
 
 
-func end_date() -> GameDate:
-	return GameDate.new(END_YEAR, END_MONTH, END_DAY)
+## 0 = Monday ... 6 = Sunday (the game starts on a Monday).
+func weekday() -> int:
+	return (tick / HOURS_PER_DAY) % 7
 
 
 func has_reached_end_date() -> bool:
-	return date.compare(end_date()) >= 0
+	return end_date != null and date.compare(end_date) >= 0
+
+
+## "2 January 1978, 08:00"
+func format_datetime() -> String:
+	return "%s, %02d:00" % [date.format_long(), hour()]
 
 
 func to_dict() -> Dictionary:
@@ -48,10 +53,12 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION,
 		"seed": str(seed_value),
 		"rng": rng.to_dict(),
+		"tick": tick,
 		"date": date.to_dict(),
-		"turn": turn,
 		"phase": GamePhase.to_key(phase),
-		"world": world,
+		"end_date": end_date.to_dict() if end_date != null else null,
+		"world": world.to_dict(),
+		"scheduler": scheduler.to_dict(),
 	}
 
 
@@ -61,8 +68,11 @@ static func from_dict(data: Dictionary) -> GameSession:
 		return null
 	var session := GameSession.new(str(data.get("seed", "0")).to_int())
 	session.rng.load_dict(data.get("rng", {}))
+	session.tick = int(data.get("tick", 0))
 	session.date = GameDate.from_dict(data.get("date", {}))
-	session.turn = int(data.get("turn", 0))
 	session.phase = GamePhase.from_key(str(data.get("phase", "CAMPAIGN")))
-	session.world = data.get("world", {})
+	if data.get("end_date") is Dictionary:
+		session.end_date = GameDate.from_dict(data["end_date"])
+	session.world = World.from_dict(data.get("world", {}))
+	session.scheduler.load_dict(data.get("scheduler", {}))
 	return session

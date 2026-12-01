@@ -6,7 +6,11 @@
         "base_coup_proofing": 3,
         "punishment_severity": 0.9,
         "purge_tendency": 0.8,
-        "crowd_mobilisation": 0.3
+        "crowd_mobilisation": 0.3,
+        "leader_factions": [
+            "army_officers",
+            "ruling_party"
+        ]
     },
     {
         "id": "military_junta",
@@ -15,7 +19,10 @@
         "base_coup_proofing": 2,
         "punishment_severity": 0.7,
         "purge_tendency": 0.6,
-        "crowd_mobilisation": 0.1
+        "crowd_mobilisation": 0.1,
+        "leader_factions": [
+            "army_officers"
+        ]
     },
     {
         "id": "one_party_state",
@@ -24,7 +31,10 @@
         "base_coup_proofing": 4,
         "punishment_severity": 0.9,
         "purge_tendency": 0.7,
-        "crowd_mobilisation": 0.5
+        "crowd_mobilisation": 0.5,
+        "leader_factions": [
+            "ruling_party"
+        ]
     },
     {
         "id": "fragile_democracy",
@@ -33,7 +43,12 @@
         "base_coup_proofing": 1,
         "punishment_severity": 0.4,
         "purge_tendency": 0.3,
-        "crowd_mobilisation": 0.6
+        "crowd_mobilisation": 0.6,
+        "leader_factions": [
+            "liberals",
+            "nationalists",
+            "bureaucracy"
+        ]
     },
     {
         "id": "monarchy",
@@ -42,6 +57,22 @@
         "base_coup_proofing": 2,
         "punishment_severity": 0.7,
         "purge_tendency": 0.5,
-        "crowd_mobilisation": 0.4
+        "crowd_mobilisation": 0.4,
+        "leader_factions": [
+            "royal_court"
+        ]
+    },
+    {
+        "id": "established_democracy",
+        "name": "Established Democracy",
+        "description": "Stable institutions, a free press and parliamentary oversight of the services.",
+        "base_coup_proofing": 1,
+        "punishment_severity": 0.3,
+        "purge_tendency": 0.1,
+        "crowd_mobilisation": 0.6,
+        "leader_factions": [
+            "liberals",
+            "bureaucracy"
+        ]
     }
 ]

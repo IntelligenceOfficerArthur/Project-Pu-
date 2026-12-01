@@ -1,0 +1,211 @@
+[
+    {
+        "id": "head_of_state",
+        "name": "Head of State",
+        "min_age": 45,
+        "max_age": 75,
+        "female_chance": 0.05,
+        "home_count": 1,
+        "foreign_count": 1,
+        "factions": [],
+        "secondary_factions": [
+            "aristocracy",
+            "landowners",
+            "industrialists"
+        ]
+    },
+    {
+        "id": "intelligence_chief",
+        "name": "Chief of Intelligence",
+        "min_age": 42,
+        "max_age": 65,
+        "female_chance": 0.05,
+        "home_count": 0,
+        "foreign_count": 0,
+        "factions": [
+            "security_service"
+        ],
+        "secondary_factions": [
+            "army_officers",
+            "ruling_party"
+        ]
+    },
+    {
+        "id": "intelligence_officer",
+        "name": "Intelligence Officer",
+        "min_age": 26,
+        "max_age": 60,
+        "female_chance": 0.12,
+        "home_count": 12,
+        "foreign_count": 0,
+        "factions": [
+            "security_service"
+        ],
+        "secondary_factions": [
+            "army_officers",
+            "intelligentsia",
+            "ruling_party"
+        ]
+    },
+    {
+        "id": "minister",
+        "name": "Minister",
+        "min_age": 38,
+        "max_age": 72,
+        "female_chance": 0.07,
+        "home_count": 6,
+        "foreign_count": 0,
+        "factions": [
+            "ruling_party",
+            "bureaucracy",
+            "technocrats"
+        ],
+        "secondary_factions": [
+            "aristocracy",
+            "industrialists",
+            "landowners"
+        ]
+    },
+    {
+        "id": "general",
+        "name": "General",
+        "min_age": 45,
+        "max_age": 66,
+        "female_chance": 0.0,
+        "home_count": 4,
+        "foreign_count": 0,
+        "factions": [
+            "army_officers"
+        ],
+        "secondary_factions": [
+            "aristocracy",
+            "nationalists",
+            "landowners"
+        ]
+    },
+    {
+        "id": "military_intelligence_chief",
+        "name": "Chief of Military Intelligence",
+        "min_age": 45,
+        "max_age": 64,
+        "female_chance": 0.0,
+        "home_count": 1,
+        "foreign_count": 0,
+        "factions": [
+            "military_intelligence"
+        ],
+        "secondary_factions": [
+            "army_officers"
+        ]
+    },
+    {
+        "id": "police_chief",
+        "name": "Chief of Police",
+        "min_age": 40,
+        "max_age": 65,
+        "female_chance": 0.02,
+        "home_count": 1,
+        "foreign_count": 0,
+        "factions": [
+            "police"
+        ],
+        "secondary_factions": [
+            "ruling_party",
+            "organised_crime"
+        ]
+    },
+    {
+        "id": "industrialist",
+        "name": "Industrialist",
+        "min_age": 35,
+        "max_age": 75,
+        "female_chance": 0.1,
+        "home_count": 2,
+        "foreign_count": 0,
+        "factions": [
+            "industrialists"
+        ],
+        "secondary_factions": [
+            "aristocracy",
+            "liberals"
+        ]
+    },
+    {
+        "id": "cleric",
+        "name": "Senior Cleric",
+        "min_age": 45,
+        "max_age": 80,
+        "female_chance": 0.0,
+        "home_count": 1,
+        "foreign_count": 0,
+        "factions": [
+            "clergy"
+        ],
+        "secondary_factions": [
+            "religious_movement"
+        ]
+    },
+    {
+        "id": "union_leader",
+        "name": "Union Leader",
+        "min_age": 32,
+        "max_age": 65,
+        "female_chance": 0.12,
+        "home_count": 1,
+        "foreign_count": 0,
+        "factions": [
+            "labour_unions"
+        ],
+        "secondary_factions": [
+            "communists"
+        ]
+    },
+    {
+        "id": "journalist",
+        "name": "Journalist",
+        "min_age": 25,
+        "max_age": 65,
+        "female_chance": 0.25,
+        "home_count": 2,
+        "foreign_count": 0,
+        "factions": [
+            "press"
+        ],
+        "secondary_factions": [
+            "intelligentsia",
+            "liberals"
+        ]
+    },
+    {
+        "id": "opposition_leader",
+        "name": "Opposition Leader",
+        "min_age": 30,
+        "max_age": 70,
+        "female_chance": 0.12,
+        "home_count": 2,
+        "foreign_count": 0,
+        "factions": [
+            "communists",
+            "liberals",
+            "nationalists",
+            "religious_movement"
+        ],
+        "secondary_factions": [
+            "intelligentsia",
+            "students"
+        ]
+    },
+    {
+        "id": "foreign_intelligence_chief",
+        "name": "Chief of a Foreign Service",
+        "min_age": 45,
+        "max_age": 68,
+        "female_chance": 0.02,
+        "home_count": 0,
+        "foreign_count": 0,
+        "factions": [
+            "security_service"
+        ],
+        "secondary_factions": []
+    }
+]

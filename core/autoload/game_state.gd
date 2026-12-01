@@ -17,6 +17,7 @@ var session: GameSession = null
 var simulation: Simulation = null
 var opportunities: OpportunitySystem = null
 var agenda: AgendaSystem = null
+var actors: ActorSystem = null
 var speed: int = 1
 var paused: bool = true
 var _hour_accumulator: float = 0.0
@@ -35,6 +36,7 @@ func new_game(seed_value: int = -1) -> void:
 	new_session.world = generator.generate(new_session.date.year, 0, MapData.load_from())
 	_set_session(new_session)
 	StartingKnowledge.apply(session, Data.registry)
+	actors.initialize()
 	agenda.start_new_agenda()
 	EventBus.game_started.emit(seed_value)
 
@@ -63,6 +65,19 @@ func _set_session(new_session: GameSession) -> void:
 		EventBus.resources_changed.emit()
 		set_paused(true))
 	agenda.dismissed.connect(EventBus.dismissed.emit)
+	actors = ActorSystem.new(simulation, Data.registry)
+	simulation.add_system(actors)
+	actors.service_changed.connect(EventBus.resources_changed.emit)
+	actors.news.connect(func(r: Dictionary) -> void:
+		EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
+	# A coup: either the new government sets an agenda, or the Director is out.
+	actors.government_changed.connect(func(_old: String, _new: String) -> void:
+		if session.service.end_reason != "":
+			EventBus.dismissed.emit(session.service.end_reason)
+		else:
+			agenda.start_new_agenda()
+		set_paused(true))
 	opportunities.report_received.connect(func(r: Dictionary) -> void:
 		EventBus.report_received.emit(r)
 		EventBus.opportunities_changed.emit())

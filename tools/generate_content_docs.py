@@ -197,6 +197,31 @@ def main():
         w(f"| **{cell(c['name'])}** `{c['id']}` | {c['group']} | {cell(lean)} | {cell(given)} | {cell(surname)} | -{', -'.join(c['country_endings'])} |")
     w("")
 
+    plans = load("actor_plans")
+    traces = {t["id"]: t for t in load("traces")}
+    w(f"## 8. Actor plans ({len(plans)})")
+    w("")
+    w("What actors do when they pursue their goals (GDD §2.2a). Hidden from the player, who only sees")
+    w("the traces each step leaves (milestone C) and public news.")
+    w("")
+    for p in plans:
+        w(f"### {p['name']} `{p['id']}`" + (" (treason)" if p.get("treason") else ""))
+        w(p["description"])
+        w("")
+        w("| Step | Takes | Trace it leaves |")
+        w("|---|---|---|")
+        for st in p["steps"]:
+            tr = traces.get(st.get("trace", ""), {})
+            rep = " (repeats)" if st.get("repeat") else ""
+            w(f"| {cell(st['name'])}{rep} | {st['days'][0]}–{st['days'][1]} days | {cell(tr.get('name', '—'))} |")
+        w("")
+    w("### Traces")
+    w("| Trace | Meaning |")
+    w("|---|---|")
+    for t in traces.values():
+        w(f"| **{cell(t['name'])}** `{t['id']}` | {cell(t['description'])} |")
+    w("")
+
     OUT.write_text("\n".join(out), encoding="utf-8")
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(attributes)} attributes, {len(traits)} traits, {len(factions)} factions")
 

@@ -123,6 +123,7 @@ func _build_top_bar() -> HBoxContainer:
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar.add_child(_resources_label)
 	_make_button(bar, "Agenda", func() -> void: _show({"kind": "agenda", "id": ""}))
+	_make_button(bar, "Plots", func() -> void: _show({"kind": "plots", "id": ""}))
 	_make_button(bar, "Map", func() -> void: get_tree().change_scene_to_file(PhaseManager.MAP_SCENE))
 	_make_button(bar, "Save", _on_save_pressed)
 	_make_button(bar, "Main Menu", PhaseManager.return_to_main_menu)
@@ -298,6 +299,8 @@ func _refresh_details() -> void:
 			_details.text = _describe_report(int(_shown["id"]))
 		"agenda":
 			_details.text = ServiceText.agenda_bbcode()
+		"plots":
+			_details.text = _describe_plots()
 		_:
 			_details.text = ""
 
@@ -379,12 +382,54 @@ func _describe_character(c: Character) -> String:
 			text += "  [color=#8b1a1a][true: %d][/color]" % c.get_attribute(str(a["id"]))
 		lines.append(text)
 
+	if reveal:
+		lines.append("")
+		lines.append("[color=#8b1a1a][b]Hidden truth[/b]")
+		var grievance := GameState.actors.grievance_of(c)
+		lines.append("  Grievance: %d" % roundi(grievance))
+		lines.append("  Coup readiness: %d (plots at %d)" % [roundi(Motives.coup_readiness(c, grievance)), roundi(Motives.COUP_READINESS)])
+		lines.append("  Espionage readiness: %d (sells out at %d)" % [roundi(Motives.espionage_readiness(c)), roundi(Motives.ESPIONAGE_READINESS)])
+		if c.secret_employer != "":
+			lines.append("  SECRETLY WORKS FOR: %s" % world.get_country(c.secret_employer).name)
+		var plan: Dictionary = GameState.session.actors.plan_involving(c.id)
+		if not plan.is_empty():
+			lines.append("  Involved in: %s (%s)" % [Data.get_entry("actor_plans", plan["type"]).get("name", ""), plan["status"]])
+		lines.append("[/color]")
+
 	var reports := knowledge.reports_on(c.id)
 	if not reports.is_empty():
 		lines.append("")
 		lines.append("[b]Reports[/b]")
 		for r in reports:
 			lines.append("  %s: %s" % [GameState.session.date_at(r["tick"]).format_long(), str(r["body"]).replace("\n", " ")])
+	return "\n".join(lines)
+
+
+func _describe_plots() -> String:
+	if not _reveal_check.button_pressed:
+		return "[i]Plans are hidden. Tick \"Reveal hidden truth (debug)\" to see them.[/i]"
+	var world: World = GameState.session.world
+	var state: ActorState = GameState.session.actors
+	var lines: Array[String] = [_heading("Hidden plans (debug)")]
+	if state.plans.is_empty():
+		lines.append("[i]No plans yet.[/i]")
+	var plans: Array = state.plans.values()
+	plans.reverse()
+	for p: Dictionary in plans:
+		var def := Data.get_entry("actor_plans", p["type"])
+		var owner := world.get_character(p["owner_id"])
+		var header := "[b]%s[/b] by %s — %s" % [def.get("name", p["type"]), owner.display_name() if owner else "?", p["status"]]
+		if p["target_id"] != "":
+			header += ", target %s" % world.get_character(p["target_id"]).display_name()
+		if not p["members"].is_empty():
+			header += ", %d conspirators" % p["members"].size()
+		lines.append("")
+		lines.append(header)
+		if p["status"] == "active":
+			var step: Dictionary = def["steps"][p["step"]]
+			lines.append("  Now: %s (due %s)" % [step["name"], GameState.session.date_at(int(p["step_due"])).format_long()])
+		for entry in p["log"]:
+			lines.append("  [color=#5a554c]%s[/color]" % entry)
 	return "\n".join(lines)
 
 

@@ -48,7 +48,7 @@ func load_dict(data: Dictionary) -> void:
 	money = int(data.get("money", START_MONEY))
 	red_tape = int(data.get("red_tape", START_RED_TAPE))
 	trust = int(data.get("trust", START_TRUST))
-	agenda = _ints(data.get("agenda", {}), ["started", "review"])
+	agenda = _ints(data.get("agenda", {}), ["started", "review", "review_event"])
 	var objectives: Array = []
 	for o in agenda.get("objectives", []):
 		objectives.append(_ints(o, ["id", "count"]))

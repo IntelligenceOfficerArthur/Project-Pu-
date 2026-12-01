@@ -1,0 +1,37 @@
+[
+    {
+        "id": "undermine_director",
+        "name": "Undermining the Director",
+        "description": "An ambitious official works to have the Director replaced. Intrigue, not treason.",
+        "treason": false,
+        "steps": [
+            {"id": "gather", "name": "Collecting the Director's failures", "days": [30, 60], "trace": "asking_questions"},
+            {"id": "lobby", "name": "Lobbying the leader", "days": [30, 60], "trace": "lobbying"},
+            {"id": "push", "name": "Moving against the Director", "days": [1, 1], "trace": "lobbying"}
+        ]
+    },
+    {
+        "id": "coup_plot",
+        "name": "Coup plot",
+        "description": "A senior figure conspires to overthrow the government.",
+        "treason": true,
+        "steps": [
+            {"id": "sound_out", "name": "Sounding out trusted friends", "days": [30, 60], "trace": "bitter_talk"},
+            {"id": "recruit", "name": "Forming the conspiracy", "days": [30, 75], "trace": "night_meetings"},
+            {"id": "sponsor", "name": "Seeking a foreign sponsor", "days": [20, 45], "trace": "embassy_contact"},
+            {"id": "prepare", "name": "Preparing units and weapons", "days": [20, 40], "trace": "troop_movements"},
+            {"id": "launch", "name": "The coup", "days": [1, 1], "trace": "troop_movements"}
+        ]
+    },
+    {
+        "id": "recruit_official",
+        "name": "Recruiting an official",
+        "description": "A foreign intelligence service tries to turn one of your country's officials.",
+        "treason": true,
+        "steps": [
+            {"id": "spot", "name": "Studying the target", "days": [14, 30], "trace": "foreign_interest"},
+            {"id": "approach", "name": "The approach", "days": [14, 30], "trace": "embassy_contact"},
+            {"id": "run_agent", "name": "Running the agent", "days": [30, 30], "trace": "unusual_payments", "repeat": true}
+        ]
+    }
+]

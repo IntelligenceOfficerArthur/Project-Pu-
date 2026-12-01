@@ -75,8 +75,11 @@ func start_new_agenda() -> Dictionary:
 		"priorities": chosen.map(func(p: Dictionary) -> String: return p["id"]),
 		"objectives": objectives,
 	}
+	var old_event := int(session.service.agenda.get("review_event", 0))
+	if old_event > 0:
+		session.scheduler.cancel(old_event)
+	agenda["review_event"] = sim.schedule_in(REVIEW_DAYS * GameSession.HOURS_PER_DAY, REVIEW_EVENT)
 	session.service.agenda = agenda
-	sim.schedule_in(REVIEW_DAYS * GameSession.HOURS_PER_DAY, REVIEW_EVENT)
 	agenda_set.emit(agenda)
 	return agenda
 

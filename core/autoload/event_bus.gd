@@ -24,3 +24,5 @@ signal agenda_set(agenda: Dictionary)
 signal review_completed(review: Dictionary)
 ## The Director was dismissed: the run is over.
 signal dismissed(reason: String)
+## Public news: a coup, an arrest, a leak.
+signal news(report: Dictionary)

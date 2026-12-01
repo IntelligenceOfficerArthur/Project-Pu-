@@ -335,3 +335,50 @@ each continent gets a main and a second culture. A country's **bloc follows its 
 | **Magyar-Balkan** `balkan` | eastern | eastern 65%, non-aligned 30%, western 5% | Zoltan, Miklos, Lajos, Erzsebet, Katalin | Horv, Kov, Nagy… + -ath, -acs, -ic, -ovic | -avina, -ania, -ary, -ia, -ovina, -onia |
 | **Sarric** `sarric` | southern | non-aligned 55%, western 25%, eastern 20% | Khalid, Omar, Tariq, Layla, Samira | Had, Man, Kha… + -dad, -sour, -lil, -ami | -abad, -an, -ia, -istan, -ar, -esh |
 | **Kwendan** `kwendan` | southern | non-aligned 60%, western 20%, eastern 20% | Kofi, Kwame, Jomo, Amara, Ama | Mba, Oke, Ndu… + -ye, -wo, -nga, -ra | -uland, -ia, -ania, -we, -bia, -oro |
+
+## 8. Actor plans (3)
+
+What actors do when they pursue their goals (GDD §2.2a). Hidden from the player, who only sees
+the traces each step leaves (milestone C) and public news.
+
+### Undermining the Director `undermine_director`
+An ambitious official works to have the Director replaced. Intrigue, not treason.
+
+| Step | Takes | Trace it leaves |
+|---|---|---|
+| Collecting the Director's failures | 30–60 days | Asking questions |
+| Lobbying the leader | 30–60 days | Lobbying |
+| Moving against the Director | 1–1 days | Lobbying |
+
+### Coup plot `coup_plot` (treason)
+A senior figure conspires to overthrow the government.
+
+| Step | Takes | Trace it leaves |
+|---|---|---|
+| Sounding out trusted friends | 30–60 days | Bitter talk |
+| Forming the conspiracy | 30–75 days | Night meetings |
+| Seeking a foreign sponsor | 20–45 days | Embassy contact |
+| Preparing units and weapons | 20–40 days | Troop movements |
+| The coup | 1–1 days | Troop movements |
+
+### Recruiting an official `recruit_official` (treason)
+A foreign intelligence service tries to turn one of your country's officials.
+
+| Step | Takes | Trace it leaves |
+|---|---|---|
+| Studying the target | 14–30 days | Foreign interest |
+| The approach | 14–30 days | Embassy contact |
+| Running the agent (repeats) | 30–30 days | Unusual payments |
+
+### Traces
+| Trace | Meaning |
+|---|---|
+| **Asking questions** `asking_questions` | Someone is quietly collecting information about the service and its failures. |
+| **Lobbying** `lobbying` | Unusually frequent private meetings with the leader or the leader's circle. |
+| **Bitter talk** `bitter_talk` | Complaints about the government in private company, sometimes after drinks. |
+| **Night meetings** `night_meetings` | Senior people meeting at night, away from offices, without aides. |
+| **Embassy contact** `embassy_contact` | Contact with a foreign embassy or its staff outside official channels. |
+| **Troop movements** `troop_movements` | Units moved, leave cancelled, ammunition drawn without clear orders. |
+| **Foreign interest** `foreign_interest` | Foreign diplomats or journalists asking about a particular official. |
+| **Unusual payments** `unusual_payments` | Money that cannot be explained by salary: cash, foreign accounts, gifts. |
+| **Passed over** `passed_over` | A career setback: a promotion that went to someone else, a humiliation. |

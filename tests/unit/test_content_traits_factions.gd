@@ -138,3 +138,13 @@ func test_opportunities_have_costs_and_regimes_have_red_tape() -> void:
 		assert_true(cost.has("money") and cost.has("man_hours") and cost.has("red_tape"), "'%s' needs a full cost" % o["id"])
 	for r in registry.get_all("regime_types"):
 		assert_true(float(r.get("red_tape_multiplier", 0.0)) > 0.0, "'%s' needs red_tape_multiplier" % r["id"])
+
+
+func test_actor_plans_are_valid() -> void:
+	for p in registry.get_all("actor_plans"):
+		assert_false(p.get("steps", []).is_empty(), "'%s' has no steps" % p["id"])
+		for s in p["steps"]:
+			var days: Array = s.get("days", [])
+			assert_true(days.size() == 2 and int(days[0]) <= int(days[1]) and int(days[0]) >= 1, "'%s' step '%s' needs days" % [p["id"], s["id"]])
+			if s.has("trace"):
+				assert_false(registry.get_entry("traces", s["trace"]).is_empty(), "'%s' uses unknown trace '%s'" % [p["id"], s["trace"]])

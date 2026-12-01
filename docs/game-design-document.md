@@ -153,6 +153,41 @@ with goals**, and they act on them whether or not anyone is watching.
   foreign service whose agent was arrested retaliates.
 - The player sees none of this directly, only its traces (§2.3).
 
+### 2.2a Built (milestone B)
+**Treason is a big leap.** Ambition alone leads to legal intrigue. Treason needs everything to
+line up at once (`core/actors/motives.gd`, true values, hidden from the player):
+
+| Step | Condition |
+|---|---|
+| **Grievance** (0–100) | Each month drifts toward a baseline from ambition and disloyalty (Vengeful and Arrogant raise it, Humble and Content lower it), with noise. A **career setback** (4% a month per person) adds 25. |
+| **Coup readiness** | 0.3 × ambition + 0.4 × disloyalty + 0.3 × grievance, plus traits (Treacherous +15, Ruthless +8...; Loyalist −25, Honest, Cautious, Cowardly, Content −10...). |
+| **Starting a coup plot** | Readiness ≥ 72 **and** grievance ≥ 65 **and** courage ≥ 45, then only a 12% chance a month. One plot at a time. |
+| **Joining a plot** | Readiness ≥ 58 (± a little luck). Refusers may report it (70% if Loyalist or Honest, 30% otherwise). |
+| **Selling out to a foreign service** | Espionage readiness ≥ 68: disloyalty, bribe susceptibility, blackmail vulnerability, plus vices (Greedy, Gambler +10, Treacherous +15, Corrupt, Addict...) and +12 if they have a secret that can be used for blackmail; Loyalist −30, Incorruptible −35. |
+
+**Plans** (`data/actor_plans.json`, `core/actors/actor_system.gd`), each step taking weeks:
+- **Undermining the Director** (intrigue, not treason): an ambitious minister, your deputy or
+  the head of military intelligence collects your failures, lobbies the leader, then pushes:
+  trust −10. Only when trust is below 55; brushed off if trust is 60 or more by then; cooldowns.
+- **Coup plot:** sound out friends → form the conspiracy (approach the three likeliest allies)
+  → maybe find a foreign sponsor → prepare units → launch. Each step can fail: the plotter
+  loses their nerve (5%, 15% if Cautious or Cowardly), a refuser reports it, preparations leak.
+  Launch succeeds with 25% + 12% per conspirator + popularity with troops + sponsor − the
+  regime's coup-proofing (10–80%). **Success:** the plotter becomes head of state (a junta if
+  military), the old leader flees, a **new government sets a new agenda**, and the Director is
+  kept (45%, trust reset to 40) or replaced (the run ends). **Failure:** plotters arrested,
+  trust −10 ("why no warning?"). Exposed by others: trust −5.
+- **Recruiting an official:** a superpower service of the other bloc studies a target (chosen
+  by vulnerability), approaches them, and if they accept runs them as an agent: each month a
+  15% chance of a leak (trust −2 for now). Refusers may report the approach.
+- Every step leaves a **trace** (`data/traces.json`: night meetings, embassy contact, unusual
+  payments...), recorded for milestone C. Public outcomes appear as **news** in the reports.
+- **Debug:** with "Reveal hidden truth" ticked, dossiers show grievance, readiness and secret
+  employers, and the desk's **Plots** button lists every plan with its log.
+- **Balance (3 simulated years × 10 worlds):** coup plots appeared in 1–2 worlds and mostly fell
+  apart on their own; about 1 in 7 foreign approaches succeeded (one or two traitors per world);
+  dismissals rose from 2 to 3 in 10 compared with no actors, i.e. real but fair pressure.
+
 ### 2.3 Leads are traces
 Opportunities (§8.0) are no longer random. **Each real lead comes from something an actor
 actually did**: the general's driver noticed night meetings *because the general is meeting
@@ -649,7 +684,7 @@ crises in real time, the end date and the declassified file.
 |---|---|---|
 | — | Built so far | Project, engine (real time, scheduler, save/load), world and map, characters with hidden attributes and secret traits, groups, opportunities and reports |
 | A | Agenda and currencies | **Done.** Government agenda with objectives, reviews, trust, dismissal; money, man-hours and red tape; costs on leads |
-| B | Actors with goals | Goals from traits and position; plans in steps; three actor types (coup plotter, foreign service, rival in government) |
+| B | Actors with goals | **Done.** Grievance and the big leap into treason; plans in steps; coup plotter, foreign service, rival in government; news; debug views |
 | C | Leads as traces | Opportunities generated from actors' steps, noise and plants; follow-ups; risk and mishaps |
 | D | Consequences | Arrest, turn, warn; plans that complete (coup attempt, leak, dismissal); actors reacting to you |
 | E | Playtest and balance | Play one to two years; tune costs, timing and difficulty |

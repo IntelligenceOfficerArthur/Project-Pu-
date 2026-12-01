@@ -5,8 +5,8 @@
         "min_age": 45,
         "max_age": 75,
         "female_chance": 0.05,
-        "home_count": 1,
-        "foreign_count": 1,
+        "home_count": 0,
+        "foreign_count": 0,
         "factions": [],
         "secondary_factions": [
             "aristocracy",

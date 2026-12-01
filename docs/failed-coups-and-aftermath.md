@@ -374,4 +374,3 @@ a scripted story.
 - Erica De Bruin, *How to Prevent Coups d'État: Counterbalancing and Regime Survival* (2020).
 - Paul Preston, *The Spanish Civil War* (July 1936 coup).
 - Javier Cercas, *The Anatomy of a Moment* (23-F).
-- Hal Brands / various: on the August 1991 coup.

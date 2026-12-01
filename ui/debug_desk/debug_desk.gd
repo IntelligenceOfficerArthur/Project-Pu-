@@ -211,6 +211,8 @@ func _fill_opportunities() -> void:
 	_opportunity_ids.clear()
 	for o: Dictionary in board.entries.values():
 		var prefix := "[working] " if o["status"] == OpportunityBoard.IN_PROGRESS else ""
+		if not Data.get_entry("opportunities", o["template"]).get("trace", []).is_empty():
+			prefix += "[sign] "
 		_opportunity_list.add_item(prefix + str(o["title"]))
 		_opportunity_ids.append(int(o["id"]))
 	_update_opportunity_buttons()
@@ -371,6 +373,30 @@ func _describe_character(c: Character) -> String:
 	if c.id != world.player_character_id:
 		lines.append("  [color=#5a554c]Other secrets may remain undiscovered.[/color]")
 
+	var suspicion_lines: Array[String] = []
+	for kind_entry in Data.get_all("suspicions"):
+		var kind := str(kind_entry["id"])
+		var level := knowledge.suspicion(c.id, kind)
+		if level <= 0.0:
+			continue
+		var evidence: int = knowledge.suspicions[c.id][kind].size()
+		var label := str(kind_entry["name"])
+		var detail := knowledge.suspicion_detail(c.id, kind)
+		if kind == "foreign_agent" and detail != "":
+			label += " (%s)" % world.get_country(detail).name
+		var text := "  %s: %s  [color=#5a554c](%d piece%s of evidence)[/color]" % [
+				label, Knowledge.suspicion_words(level), evidence, "" if evidence == 1 else "s"]
+		if level >= 0.63:
+			text = "[color=#8b1a1a]%s[/color]" % text
+		if reveal:
+			var truly := not GameState.opportunities.involvement(c, kind).is_empty()
+			text += "  [color=#8b1a1a][%s][/color]" % ("TRUE" if truly else "FALSE")
+		suspicion_lines.append(text)
+	if not suspicion_lines.is_empty():
+		lines.append("")
+		lines.append("[b]Suspicions[/b]")
+		lines.append_array(suspicion_lines)
+
 	lines.append("")
 	lines.append("[b]Assessment[/b]")
 	for a in Data.get_all("character_attributes"):
@@ -439,6 +465,12 @@ func _describe_opportunity(o: Dictionary) -> String:
 	var s: GameSession = GameState.session
 	var template := Data.get_entry("opportunities", o["template"])
 	var lines: Array[String] = [_heading(str(template.get("name", ""))), "", str(o["text"]), ""]
+	var sign := GameState.opportunities._sign_kind(template)
+	if sign != "":
+		lines.append("A possible sign of: %s." % str(Data.get_entry("suspicions", sign).get("name", sign)).to_lower())
+	lines.append("Risk: %s." % GameState.opportunities.risk_words(o))
+	if _reveal_check.button_pressed and o.get("planted", false):
+		lines.append("[color=#8b1a1a][PLANTED by %s][/color]" % s.world.get_country(o["planted_by"]).name)
 	lines.append(ServiceText.cost_line(o.get("cost", {})))
 	if o["status"] == OpportunityBoard.OPEN:
 		var missing := GameState.opportunities.shortfall(o)
@@ -455,7 +487,10 @@ func _describe_report(id: int) -> String:
 	for r in GameState.session.knowledge.reports:
 		if int(r["id"]) == id:
 			var date := GameState.session.date_at(r["tick"]).format_long()
-			return "%s\n%s\n\n%s" % [_heading(str(r["title"])), date, r["body"]]
+			var text := "%s\n%s\n\n%s" % [_heading(str(r["title"])), date, r["body"]]
+			if _reveal_check.button_pressed and r.get("planted", false):
+				text += "\n\n[color=#8b1a1a][This report was planted: disinformation][/color]"
+			return text
 	return ""
 
 

@@ -9,6 +9,7 @@ extends RefCounted
 ##   report_on       file reports on N different people of certain roles
 ##   assess          be at least "probably" sure about one attribute of a person
 ##   uncover_secret  discover N secret traits among people of certain roles
+##   follow_signs    follow up N signs of certain kinds (conspiracy, foreign agent...)
 ## Every REVIEW_DAYS the government reviews the service: met objectives raise
 ## trust, missed ones lower it. Trust sets the next money and red tape. Too
 ## little trust and the Director is dismissed, which ends the run.
@@ -16,19 +17,27 @@ extends RefCounted
 signal agenda_set(agenda: Dictionary)
 signal review_completed(review: Dictionary)
 signal dismissed(reason: String)
+## The government asks for something specific; the opportunity system turns it
+## into a lead ("government_brief") so the objective can actually be worked on.
+signal brief_requested(target_id: String, attribute_id: String)
 
 const REVIEW_EVENT := "agenda_review"
 const REVIEW_DAYS := 120
 const PRIORITIES_PER_AGENDA := 2
 const OBJECTIVES_PER_PRIORITY := 2
-## An "assess" objective is met at this confidence ("probably" in Kent's words).
-const CONFIDENT := 0.63
-const TRUST_PER_MET := 6
+## An "assess" objective is met at this confidence: between "possibly" (0.40)
+## and "probably" (0.63) in Kent's words. Tuned so that two or three relevant
+## leads are enough in a four-month term.
+const CONFIDENT := 0.5
+const TRUST_PER_MET := 5
 const TRUST_PER_MISSED := 6
-const TRUST_ALL_MET_BONUS := 5
+const TRUST_ALL_MET_BONUS := 3
 const DISMISSAL_TRUST := 15
 ## Money granted at a review at trust 50 (more with more trust, less with less).
 const BASE_BUDGET := 45
+## Rising expectations: after every N reviews, objectives ask for one more,
+## up to a maximum. {objective type: [reviews per step, max extra]}
+const EXPECTATIONS := {"report_on": [3, 2], "uncover_secret": [4, 1], "follow_signs": [4, 1]}
 
 var sim: Simulation
 var data: DataRegistry
@@ -81,6 +90,9 @@ func start_new_agenda() -> Dictionary:
 	agenda["review_event"] = sim.schedule_in(REVIEW_DAYS * GameSession.HOURS_PER_DAY, REVIEW_EVENT)
 	session.service.agenda = agenda
 	agenda_set.emit(agenda)
+	for objective in objectives:
+		if objective["type"] == "assess":
+			brief_requested.emit(objective["target_id"], objective["attribute"])
 	return agenda
 
 
@@ -97,10 +109,15 @@ func _priority_weight(priority: Dictionary, home: Country, leader: Character) ->
 ## Turns an objective spec into a concrete objective, or {} if impossible
 ## (e.g. nobody to assess).
 func _make_objective(spec: Dictionary, priority_id: String, id: int) -> Dictionary:
+	var extra := 0
+	if EXPECTATIONS.has(str(spec["type"])):
+		var rule: Array = EXPECTATIONS[str(spec["type"])]
+		extra = mini(sim.session.service.reviews.size() / int(rule[0]), int(rule[1]))
 	var objective := {
 		"id": id, "priority": priority_id, "type": str(spec["type"]),
 		"roles": spec.get("roles", []).duplicate(), "scope": str(spec.get("scope", "home")),
-		"count": int(spec.get("count", 1)), "attribute": str(spec.get("attribute", "")),
+		"count": int(spec.get("count", 1)) + extra, "attribute": str(spec.get("attribute", "")),
+		"signs": spec.get("signs", []).duplicate(),
 		"target_id": "",
 	}
 	var target_name := ""
@@ -144,6 +161,12 @@ func progress(objective: Dictionary) -> Array[int]:
 			var attribute := data.get_entry("character_attributes", objective["attribute"])
 			var sure := session.knowledge.confidence(objective["target_id"], attribute) >= CONFIDENT
 			return [1 if sure else 0, 1]
+		"follow_signs":
+			var followed := 0
+			for r in session.knowledge.reports:
+				if r.get("kind", "intel") == "intel" and int(r["tick"]) >= started and objective.get("signs", []).has(r.get("sign", "")):
+					followed += 1
+			return [mini(followed, needed), needed]
 		"report_on", "uncover_secret":
 			var eligible := {}
 			for c in matching_people(objective):
@@ -154,7 +177,7 @@ func progress(objective: Dictionary) -> Array[int]:
 				if r.get("kind", "intel") != "intel" or int(r["tick"]) < started or not eligible.has(r["character_id"]):
 					continue
 				people[r["character_id"]] = true
-				secrets += r.get("discovered", []).size()
+				secrets += r.get("discovered", []).size() + (1 if r.get("confirmed", false) else 0)
 			var achieved := people.size() if objective["type"] == "report_on" else secrets
 			return [mini(achieved, needed), needed]
 	return [0, needed]

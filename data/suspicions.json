@@ -1,0 +1,17 @@
+[
+    {
+        "id": "conspiracy",
+        "name": "Conspiring against the government",
+        "plan": "coup_plot"
+    },
+    {
+        "id": "foreign_agent",
+        "name": "Working for a foreign service",
+        "plan": "recruit_official"
+    },
+    {
+        "id": "intrigue",
+        "name": "Intriguing against the service",
+        "plan": "undermine_director"
+    }
+]

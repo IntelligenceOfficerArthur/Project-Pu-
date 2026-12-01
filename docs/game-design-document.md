@@ -201,6 +201,42 @@ plotters*; the bank clerk saw odd payments *because a foreign service is paying 
 - **Risk:** following a lead can go wrong: the source is caught, the target is alerted, your
   officers are exposed, a scandal breaks.
 
+### 2.3a Built (milestone C)
+**Where leads come from** (`core/intel/opportunity_system.gd`):
+| Source | How |
+|---|---|
+| **Signs of real activity** | When an actor's plan step leaves a trace, the service may notice it: chance = the trace's visibility (`data/traces.json`, 0.25–0.5) × 1.5 if the agenda is about that person × 0.5 if they are Cunning or Cautious × 0.3 if they know they are watched. The lead describes the sign ("Night Drives", "The Side Door", "Unexplained Money"...). |
+| **Noise** | The same sign leads also appear at random about innocent people (low weight), with harmless explanations when followed up. |
+| **Plants** | Each month, each superpower service of the other bloc has a 10% chance to plant a false sign about a loyal, important person. Following it produces convincing but false evidence. |
+| **Follow-ups** | A confirmed sign opens new leads: *Watch the Meeting Place* (photographs fellow conspirators), *Tap the Private Line* (how far the plot has gone), *Follow the Money* (who is paying). A discovered vice (Gambler, Greedy, Corrupt) can open *Unexplained Money*. |
+| **Government requests** | Each "establish" objective comes with a *Government Request* lead about that person and that attribute. |
+
+**Results follow the hidden truth at the moment the lead reports.** A real sign is confirmed
+about 70% of the time (× the lead's quality); an innocent person is usually cleared with a
+harmless explanation, with a 10% chance of a faint false suspicion; a planted lead is always
+"confirmed".
+
+**Suspicions** (`Knowledge.suspicions`, `data/suspicions.json`): *conspiring against the
+government*, *working for a foreign service* (with the country), *intriguing against the
+service*. Each confirmation adds a piece of evidence with a weight (0.35–0.7); pieces combine
+as independent evidence (1 − Π(1 − w)). Shown in Kent's words: faintly, possibly, probably,
+almost certainly.
+
+**Risk:** every lead has a risk (0–25%). The real risk is higher if the target is Paranoid or
+Cunning, or already alerted; the player only sees the lead's own risk in words (none, low,
+moderate, high). A mishap gives no intelligence, **alerts the target for 90 days** (their plans
+lie low and their traces are noticed less), and intrusive work at home (phone taps, bank and
+medical records, watching people) may become a **press scandal** in a democracy (50%, trust −4).
+
+**Agenda:** new objective type *follow up N signs of …* (disloyalty, contact with foreign
+services, plotting or intrigue); a confirmed sign also counts as an uncovered secret;
+"establish" objectives are met at 50% confidence; **expectations rise** with each term (report
+counts every 3 reviews, secrets and signs every 4, capped).
+
+**Balance (3 simulated years × 10 worlds, a player who follows agenda leads and every sign):**
+no dismissals, trust between 32 and 100; 8 of 9 real traitors ended up suspected "probably" or
+more; 4 innocents were wrongly suspected, mostly through planted leads.
+
 ### 2.4 Currencies: everything costs something
 Choices matter because resources are scarce. Three currencies:
 
@@ -685,7 +721,7 @@ crises in real time, the end date and the declassified file.
 | — | Built so far | Project, engine (real time, scheduler, save/load), world and map, characters with hidden attributes and secret traits, groups, opportunities and reports |
 | A | Agenda and currencies | **Done.** Government agenda with objectives, reviews, trust, dismissal; money, man-hours and red tape; costs on leads |
 | B | Actors with goals | **Done.** Grievance and the big leap into treason; plans in steps; coup plotter, foreign service, rival in government; news; debug views |
-| C | Leads as traces | Opportunities generated from actors' steps, noise and plants; follow-ups; risk and mishaps |
+| C | Leads as traces | **Done.** Signs noticed from actors' traces, noise and plants; suspicions; follow-ups; risk, alerts and scandals; government requests; rising expectations |
 | D | Consequences | Arrest, turn, warn; plans that complete (coup attempt, leak, dismissal); actors reacting to you |
 | E | Playtest and balance | Play one to two years; tune costs, timing and difficulty |
 

@@ -297,7 +297,7 @@ country, `superpower` = each superpower.
 | **Opposition** | `opposition` | home | Opposition Leader, titled Party Leader | 3–8: Deputy, Activist |
 | **Intelligence Service** | `foreign_service` | superpower | Chief of a Foreign Service, titled Director | 8–14: Station Chief, Case Officer |
 
-## 6. Opportunities (10)
+## 6. Opportunities (22)
 
 Leads that come to the service over time (GDD §8.0). Fields: `targets` (home / foreign / any),
 `weight` (how often), `text` and `source` (with `{target}` and `{place}`), `places`, `observe`
@@ -305,18 +305,30 @@ Leads that come to the service over time (GDD §8.0). Fields: `targets` (home / 
 `reveal_chance` (secret traits it can uncover), `trigger_traits` (secrets that make the lead more
 likely to come up about someone), `duration_days`, `expires_days`.
 
-| Opportunity | Targets | Observes | Can reveal | Duration / expires | Cost (funds / man-hours a week / red tape) |
-|---|---|---|---|---|---|
-| **A Talkative Waiter**<br>A waiter at {place} says {target} dines there most evenings and talks freely after a few drinks. The waiter will report what they overhear. | any | Leak Risk, Honesty, Loyalty to Regime, Ambition | Heavy Drinker, Womanizer, Misogynist, Bigot (60%) | 10 d / 7 d | 4k / 15 / 0 |
-| **An Unhappy Driver**<br>The driver of {target} is unhappy about the pay and willing to talk about where the car goes, and who gets in. | any | Loyalty to Regime, Ambition, Courage, Wealth | Womanizer, Corrupt, Gambler, Addict, Treacherous (60%) | 14 d / 6 d | 6k / 15 / 0 |
-| **A Bank Clerk**<br>A clerk at {place} can copy the account statements of {target}. | home | Wealth, Bribe Susceptibility, Blackmail Vulnerability | Corrupt, Greedy, Gambler (80%) | 7 d / 5 d | 8k / 10 / 1 |
-| **A Medical File**<br>A nurse at {place} has access to the medical file of {target}. | home | Health | Chronically Ill, Addict (90%) | 5 d / 6 d | 4k / 10 / 1 |
-| **An Old Classmate**<br>One of our officers was at the academy with {target} and could renew the friendship over the coming weeks. | home | Courage, Ambition, Honesty, Competence, Vengefulness | Ambitious, Cowardly, Deceitful, Vengeful, Opportunist, Cynical, Treacherous (50%) | 21 d / 10 d | 2k / 25 / 0 |
-| **A Window for a Phone Tap**<br>Engineers at the telephone exchange can tap the home line of {target} for two weeks without anyone noticing. | home | Loyalty to Regime, Leak Risk, Honesty, Momentum Sensitivity, Willingness to Use Force | Treacherous, Deceitful, Womanizer, Paranoid, Ruthless, Sadistic (50%) | 14 d / 4 d | 6k / 30 / 2 |
-| **An Embassy Reception**<br>{target} will attend a reception at {place}. Our officers there can observe and make conversation. | foreign | Charisma, Public Reputation, Discipline, Piety, Ambition | Heavy Drinker, Misogynist, Bigot, Ambitious (40%) | 2 d / 5 d | 4k / 10 / 0 |
-| **A Jealous Rival**<br>A rival of {target} offers to tell us everything they know. The account may be coloured by spite. | any | Competence, Honesty, Loyalty to Regime, Bribe Susceptibility | Corrupt, Treacherous, Greedy (40%) | 3 d / 7 d | 2k / 10 / 0 |
-| **The Press Archive**<br>Our analysts can comb the newspaper archives for everything printed about {target}. | any | Public Reputation, Popularity with Troops, Charisma, Piety | — (0%) | 4 d / 10 d | 1k / 15 / 0 |
-| **A Worried Housekeeper**<br>The housekeeper of {target} has a son in prison. In exchange for help with his case, she would tell us about the household. | home | Honesty, Vengefulness, Wealth, Health | Womanizer, Addict, Heavy Drinker, Sadistic (70%) | 10 d / 5 d | 6k / 15 / 0 |
+| Opportunity | Targets | Mode | Observes / detects | Can reveal | Risk | Duration / expires | Cost (funds / man-hours a week / red tape) |
+|---|---|---|---|---|---|---|---|
+| **A Talkative Waiter**<br>A waiter at {place} says {target} dines there most evenings and talks freely after a few drinks. The waiter will report what they overhear. | any | investigate | Leak Risk, Honesty, Loyalty to Regime, Ambition | Heavy Drinker, Womanizer, Misogynist, Bigot (60%) | 10% | 10 d / 7 d | 4k / 15 / 0 |
+| **An Unhappy Driver**<br>The driver of {target} is unhappy about the pay and willing to talk about where the car goes, and who gets in. | any | investigate | Loyalty to Regime, Ambition, Courage, Wealth | Womanizer, Corrupt, Gambler, Addict, Treacherous (60%) | 15% | 14 d / 6 d | 6k / 15 / 0 |
+| **A Bank Clerk**<br>A clerk at {place} can copy the account statements of {target}. | home | investigate | Wealth, Bribe Susceptibility, Blackmail Vulnerability | Corrupt, Greedy, Gambler (80%) | 15% | 7 d / 5 d | 8k / 10 / 1 |
+| **A Medical File**<br>A nurse at {place} has access to the medical file of {target}. | home | investigate | Health | Chronically Ill, Addict (90%) | 10% | 5 d / 6 d | 4k / 10 / 1 |
+| **An Old Classmate**<br>One of our officers was at the academy with {target} and could renew the friendship over the coming weeks. | home | investigate | Courage, Ambition, Honesty, Competence, Vengefulness | Ambitious, Cowardly, Deceitful, Vengeful, Opportunist, Cynical, Treacherous (50%) | 5% | 21 d / 10 d | 2k / 25 / 0 |
+| **A Window for a Phone Tap**<br>Engineers at the telephone exchange can tap the home line of {target} for two weeks without anyone noticing. | home | investigate | Loyalty to Regime, Leak Risk, Honesty, Momentum Sensitivity, Willingness to Use Force | Treacherous, Deceitful, Womanizer, Paranoid, Ruthless, Sadistic (50%) | 25% | 14 d / 4 d | 6k / 30 / 2 |
+| **An Embassy Reception**<br>{target} will attend a reception at {place}. Our officers there can observe and make conversation. | foreign | investigate | Charisma, Public Reputation, Discipline, Piety, Ambition | Heavy Drinker, Misogynist, Bigot, Ambitious (40%) | 5% | 2 d / 5 d | 4k / 10 / 0 |
+| **A Jealous Rival**<br>A rival of {target} offers to tell us everything they know. The account may be coloured by spite. | any | investigate | Competence, Honesty, Loyalty to Regime, Bribe Susceptibility | Corrupt, Treacherous, Greedy (40%) | 10% | 3 d / 7 d | 2k / 10 / 0 |
+| **The Press Archive**<br>Our analysts can comb the newspaper archives for everything printed about {target}. | any | investigate | Public Reputation, Popularity with Troops, Charisma, Piety | — (0%) | 0% | 4 d / 10 d | 1k / 15 / 0 |
+| **A Worried Housekeeper**<br>The housekeeper of {target} has a son in prison. In exchange for help with his case, she would tell us about the household. | home | investigate | Honesty, Vengefulness, Wealth, Health | Womanizer, Addict, Heavy Drinker, Sadistic (70%) | 15% | 10 d / 5 d | 6k / 15 / 0 |
+| **Night Drives**<br>The driver of {target} says that three times this month {target} was driven at night to a hunting lodge outside the capital and told to wait outside. | home | confirm | night_meetings | — (0%) | 15% | 10 d / 7 d | 6k / 15 / 0 |
+| **Bitter Words**<br>At a regimental dinner, {target} spoke bitterly about the government after a few glasses. Others at the table listened without objecting. | home | confirm | bitter_talk | — (0%) | 10% | 7 d / 6 d | 4k / 10 / 0 |
+| **Cancelled Leave**<br>Units close to {target} have had leave cancelled and drawn extra ammunition without orders from the ministry. | home | confirm | troop_movements | — (0%) | 10% | 5 d / 4 d | 4k / 10 / 1 |
+| **The Side Door**<br>{target} was seen leaving the {foreign} embassy by a side door, long after the reception's other guests had gone. | home | confirm | embassy_contact | — (0%) | 10% | 10 d / 7 d | 4k / 15 / 0 |
+| **Foreign Questions**<br>A {foreign} journalist has been asking colleagues of {target} about habits, debts and friends. | home | confirm | foreign_interest | — (0%) | 5% | 7 d / 7 d | 2k / 10 / 0 |
+| **Unexplained Money**<br>{target} has paid off debts and bought a new car this spring. The salary does not explain it. | home | confirm_employer | unusual_payments | — (0%) | 15% | 10 d / 6 d | 8k / 10 / 1 |
+| **Questions About Us**<br>{target} has been asking around about the service's recent failures, and about who could be blamed for them. | home | confirm | asking_questions | — (0%) | 5% | 7 d / 7 d | 2k / 10 / 0 |
+| **Private Audiences**<br>{target} has had four private audiences with the leader this month, without officials present. | home | confirm | lobbying | — (0%) | 10% | 5 d / 5 d | 2k / 10 / 0 |
+| **Watch the Meeting Place**<br>We know where {target} meets the others. A team could photograph everyone who comes and goes. | home | identify_members | night_meetings, bitter_talk | — (0%) | 20% | 14 d / 7 d | 8k / 30 / 1 |
+| **Tap the Private Line**<br>A tap on the private line of {target} could tell us how far the plans have gone. | home | plan_stage | night_meetings, troop_movements, bitter_talk | — (0%) | 25% | 14 d / 5 d | 6k / 25 / 2 |
+| **Follow the Money**<br>If we trace the money paid to {target}, we may find out who is paying. | home | confirm_employer | unusual_payments, embassy_contact, foreign_interest | — (0%) | 10% | 14 d / 7 d | 10k / 15 / 1 |
+| **A Government Request**<br>The government wants to know more about {target}. Our analysts can pull together everything on file and ask friendly services and sources. | any | investigate | — | — (0%) | 0% | 21 d / 30 d | 2k / 15 / 0 |
 
 ## 7. Cultures (7)
 
@@ -370,15 +382,24 @@ A foreign intelligence service tries to turn one of your country's officials.
 | The approach | 14–30 days | Embassy contact |
 | Running the agent (repeats) | 30–30 days | Unusual payments |
 
+### Suspicions
+What the service can come to suspect someone of, built from evidence (GDD §2.3a).
+
+| Suspicion | Id | Comes from plan |
+|---|---|---|
+| **Conspiring against the government** | `conspiracy` | `coup_plot` |
+| **Working for a foreign service** | `foreign_agent` | `recruit_official` |
+| **Intriguing against the service** | `intrigue` | `undermine_director` |
+
 ### Traces
-| Trace | Meaning |
-|---|---|
-| **Asking questions** `asking_questions` | Someone is quietly collecting information about the service and its failures. |
-| **Lobbying** `lobbying` | Unusually frequent private meetings with the leader or the leader's circle. |
-| **Bitter talk** `bitter_talk` | Complaints about the government in private company, sometimes after drinks. |
-| **Night meetings** `night_meetings` | Senior people meeting at night, away from offices, without aides. |
-| **Embassy contact** `embassy_contact` | Contact with a foreign embassy or its staff outside official channels. |
-| **Troop movements** `troop_movements` | Units moved, leave cancelled, ammunition drawn without clear orders. |
-| **Foreign interest** `foreign_interest` | Foreign diplomats or journalists asking about a particular official. |
-| **Unusual payments** `unusual_payments` | Money that cannot be explained by salary: cash, foreign accounts, gifts. |
-| **Passed over** `passed_over` | A career setback: a promotion that went to someone else, a humiliation. |
+| Trace | Meaning | Visibility | Points to |
+|---|---|---|---|
+| **Asking questions** `asking_questions` | Someone is quietly collecting information about the service and its failures. | 0.25 | intrigue |
+| **Lobbying** `lobbying` | Unusually frequent private meetings with the leader or the leader's circle. | 0.3 | intrigue |
+| **Bitter talk** `bitter_talk` | Complaints about the government in private company, sometimes after drinks. | 0.35 | conspiracy |
+| **Night meetings** `night_meetings` | Senior people meeting at night, away from offices, without aides. | 0.3 | conspiracy |
+| **Embassy contact** `embassy_contact` | Contact with a foreign embassy or its staff outside official channels. | 0.35 | foreign_agent |
+| **Troop movements** `troop_movements` | Units moved, leave cancelled, ammunition drawn without clear orders. | 0.5 | conspiracy |
+| **Foreign interest** `foreign_interest` | Foreign diplomats or journalists asking about a particular official. | 0.25 | foreign_agent |
+| **Unusual payments** `unusual_payments` | Money that cannot be explained by salary: cash, foreign accounts, gifts. | 0.25 | foreign_agent |
+| **Passed over** `passed_over` | A career setback: a promotion that went to someone else, a humiliation. | 0.0 | — |

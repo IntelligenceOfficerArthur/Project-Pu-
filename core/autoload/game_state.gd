@@ -56,6 +56,8 @@ func _set_session(new_session: GameSession) -> void:
 	opportunities.resources_changed.connect(EventBus.resources_changed.emit)
 	agenda = AgendaSystem.new(simulation, Data.registry)
 	opportunities.agenda = agenda
+	agenda.brief_requested.connect(func(target_id: String, attribute_id: String) -> void:
+		opportunities.create("government_brief", target_id, {"observe": [attribute_id]}))
 	# A new agenda or a review pauses the game so the player can read it.
 	agenda.agenda_set.connect(func(a: Dictionary) -> void:
 		EventBus.agenda_set.emit(a)
@@ -68,6 +70,7 @@ func _set_session(new_session: GameSession) -> void:
 	actors = ActorSystem.new(simulation, Data.registry)
 	simulation.add_system(actors)
 	actors.service_changed.connect(EventBus.resources_changed.emit)
+	actors.trace_left.connect(opportunities.on_trace)
 	actors.news.connect(func(r: Dictionary) -> void:
 		EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

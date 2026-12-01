@@ -14,6 +14,12 @@ var plans: Dictionary = {}
 ## {tick, plan_id, character_id, kind}
 var traces: Array[Dictionary] = []
 var _next_plan_id: int = 1
+## character id -> tick until which they know they are watched and lie low.
+var alerted: Dictionary = {}
+
+
+func is_alerted(character_id: String, now: int) -> bool:
+	return int(alerted.get(character_id, -1)) > now
 
 
 func new_plan_id() -> int:
@@ -40,7 +46,7 @@ func plan_involving(character_id: String) -> Dictionary:
 func to_dict() -> Dictionary:
 	return {
 		"grievance": grievance.duplicate(), "plans": plans.values().duplicate(true),
-		"traces": traces.duplicate(true), "next_plan_id": _next_plan_id,
+		"traces": traces.duplicate(true), "next_plan_id": _next_plan_id, "alerted": alerted.duplicate(),
 	}
 
 
@@ -64,3 +70,7 @@ func load_dict(data: Dictionary) -> void:
 		traces.append({"tick": int(t["tick"]), "plan_id": int(t["plan_id"]),
 				"character_id": str(t["character_id"]), "kind": str(t["kind"])})
 	_next_plan_id = int(data.get("next_plan_id", 1))
+	alerted.clear()
+	var a: Dictionary = data.get("alerted", {})
+	for key in a:
+		alerted[str(key)] = int(a[key])

@@ -157,6 +157,9 @@ func test_review_rewards_met_objectives() -> void:
 				var t := session.world.get_character(o["target_id"])
 				for i in 8:
 					session.knowledge.observe(t.id, a, t.get_attribute(o["attribute"]), 3.0)
+			"follow_signs":
+				for i in o["count"]:
+					session.knowledge.add_report(session.tick, _leader(session).id, "R", "B", {"sign": o["signs"][0]})
 			_:
 				for c in agenda.matching_people(o).slice(0, o["count"]):
 					session.knowledge.add_report(session.tick, c.id, "R", "B", {"discovered": ["gambler"]})

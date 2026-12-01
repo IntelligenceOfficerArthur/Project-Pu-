@@ -1,11 +1,65 @@
 [
-    {"id": "asking_questions", "name": "Asking questions", "description": "Someone is quietly collecting information about the service and its failures."},
-    {"id": "lobbying", "name": "Lobbying", "description": "Unusually frequent private meetings with the leader or the leader's circle."},
-    {"id": "bitter_talk", "name": "Bitter talk", "description": "Complaints about the government in private company, sometimes after drinks."},
-    {"id": "night_meetings", "name": "Night meetings", "description": "Senior people meeting at night, away from offices, without aides."},
-    {"id": "embassy_contact", "name": "Embassy contact", "description": "Contact with a foreign embassy or its staff outside official channels."},
-    {"id": "troop_movements", "name": "Troop movements", "description": "Units moved, leave cancelled, ammunition drawn without clear orders."},
-    {"id": "foreign_interest", "name": "Foreign interest", "description": "Foreign diplomats or journalists asking about a particular official."},
-    {"id": "unusual_payments", "name": "Unusual payments", "description": "Money that cannot be explained by salary: cash, foreign accounts, gifts."},
-    {"id": "passed_over", "name": "Passed over", "description": "A career setback: a promotion that went to someone else, a humiliation."}
+    {
+        "id": "asking_questions",
+        "name": "Asking questions",
+        "description": "Someone is quietly collecting information about the service and its failures.",
+        "visibility": 0.25,
+        "suspicion": "intrigue"
+    },
+    {
+        "id": "lobbying",
+        "name": "Lobbying",
+        "description": "Unusually frequent private meetings with the leader or the leader's circle.",
+        "visibility": 0.3,
+        "suspicion": "intrigue"
+    },
+    {
+        "id": "bitter_talk",
+        "name": "Bitter talk",
+        "description": "Complaints about the government in private company, sometimes after drinks.",
+        "visibility": 0.35,
+        "suspicion": "conspiracy"
+    },
+    {
+        "id": "night_meetings",
+        "name": "Night meetings",
+        "description": "Senior people meeting at night, away from offices, without aides.",
+        "visibility": 0.3,
+        "suspicion": "conspiracy"
+    },
+    {
+        "id": "embassy_contact",
+        "name": "Embassy contact",
+        "description": "Contact with a foreign embassy or its staff outside official channels.",
+        "visibility": 0.35,
+        "suspicion": "foreign_agent"
+    },
+    {
+        "id": "troop_movements",
+        "name": "Troop movements",
+        "description": "Units moved, leave cancelled, ammunition drawn without clear orders.",
+        "visibility": 0.5,
+        "suspicion": "conspiracy"
+    },
+    {
+        "id": "foreign_interest",
+        "name": "Foreign interest",
+        "description": "Foreign diplomats or journalists asking about a particular official.",
+        "visibility": 0.25,
+        "suspicion": "foreign_agent"
+    },
+    {
+        "id": "unusual_payments",
+        "name": "Unusual payments",
+        "description": "Money that cannot be explained by salary: cash, foreign accounts, gifts.",
+        "visibility": 0.25,
+        "suspicion": "foreign_agent"
+    },
+    {
+        "id": "passed_over",
+        "name": "Passed over",
+        "description": "A career setback: a promotion that went to someone else, a humiliation.",
+        "visibility": 0.0,
+        "suspicion": ""
+    }
 ]

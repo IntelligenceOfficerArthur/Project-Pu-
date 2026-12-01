@@ -10,7 +10,26 @@ extends Node
 const TEST_DIR := "res://tests/unit"
 
 
+## Counts script errors (e.g. calling a method on null) so that a test which
+## crashes part-way fails instead of silently passing.
+class ErrorCounter extends Logger:
+	var script_errors: Array[String] = []
+	var _mutex := Mutex.new()
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			_mutex.lock()
+			script_errors.append("%s (%s:%d in %s)" % [rationale if rationale != "" else code, file, line, function])
+			_mutex.unlock()
+
+	func _log_message(_message: String, _error: bool) -> void:
+		pass
+
+
 func _ready() -> void:
+	var errors := ErrorCounter.new()
+	OS.add_logger(errors)
 	var total := 0
 	var failed := 0
 	var files := Array(DirAccess.get_files_at(TEST_DIR))
@@ -28,8 +47,11 @@ func _ready() -> void:
 			if not method_name.begins_with("test_"):
 				continue
 			total += 1
+			errors.script_errors.clear()
 			var test: Variant = script.new()
 			test.call(method_name)
+			for e in errors.script_errors:
+				test.failures.append("script error: " + e)
 			if test.failures.is_empty():
 				print("PASS  %s :: %s" % [file_name, method_name])
 			else:

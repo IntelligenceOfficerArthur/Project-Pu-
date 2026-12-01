@@ -36,7 +36,26 @@
             "money": 4,
             "man_hours": 15,
             "red_tape": 0
-        }
+        },
+        "risk": 0.1,
+        "scandal": false,
+        "follow_ups": [
+            {
+                "template": "unexplained_money",
+                "when": "discovered:gambler",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:greedy",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:corrupt",
+                "chance": 0.6
+            }
+        ]
     },
     {
         "id": "unhappy_driver",
@@ -72,7 +91,26 @@
             "money": 6,
             "man_hours": 15,
             "red_tape": 0
-        }
+        },
+        "risk": 0.15,
+        "scandal": false,
+        "follow_ups": [
+            {
+                "template": "unexplained_money",
+                "when": "discovered:gambler",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:greedy",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:corrupt",
+                "chance": 0.6
+            }
+        ]
     },
     {
         "id": "bank_clerk",
@@ -109,7 +147,26 @@
             "money": 8,
             "man_hours": 10,
             "red_tape": 1
-        }
+        },
+        "risk": 0.15,
+        "scandal": true,
+        "follow_ups": [
+            {
+                "template": "unexplained_money",
+                "when": "discovered:gambler",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:greedy",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:corrupt",
+                "chance": 0.6
+            }
+        ]
     },
     {
         "id": "medical_file",
@@ -142,7 +199,10 @@
             "money": 4,
             "man_hours": 10,
             "red_tape": 1
-        }
+        },
+        "risk": 0.1,
+        "scandal": true,
+        "follow_ups": []
     },
     {
         "id": "old_classmate",
@@ -177,7 +237,10 @@
             "money": 2,
             "man_hours": 25,
             "red_tape": 0
-        }
+        },
+        "risk": 0.05,
+        "scandal": false,
+        "follow_ups": []
     },
     {
         "id": "phone_tap",
@@ -214,7 +277,10 @@
             "money": 6,
             "man_hours": 30,
             "red_tape": 2
-        }
+        },
+        "risk": 0.25,
+        "scandal": true,
+        "follow_ups": []
     },
     {
         "id": "embassy_reception",
@@ -252,7 +318,10 @@
             "money": 4,
             "man_hours": 10,
             "red_tape": 0
-        }
+        },
+        "risk": 0.05,
+        "scandal": false,
+        "follow_ups": []
     },
     {
         "id": "jealous_rival",
@@ -282,7 +351,10 @@
             "money": 2,
             "man_hours": 10,
             "red_tape": 0
-        }
+        },
+        "risk": 0.1,
+        "scandal": false,
+        "follow_ups": []
     },
     {
         "id": "press_archive",
@@ -308,7 +380,10 @@
             "money": 1,
             "man_hours": 15,
             "red_tape": 0
-        }
+        },
+        "risk": 0.0,
+        "scandal": false,
+        "follow_ups": []
     },
     {
         "id": "housekeeper",
@@ -343,6 +418,397 @@
             "money": 6,
             "man_hours": 15,
             "red_tape": 0
-        }
+        },
+        "risk": 0.15,
+        "scandal": true,
+        "follow_ups": [
+            {
+                "template": "unexplained_money",
+                "when": "discovered:gambler",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:greedy",
+                "chance": 0.6
+            },
+            {
+                "template": "unexplained_money",
+                "when": "discovered:corrupt",
+                "chance": 0.6
+            }
+        ]
+    },
+    {
+        "id": "night_drives",
+        "name": "Night Drives",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "The driver of {target} says that three times this month {target} was driven at night to a hunting lodge outside the capital and told to wait outside.",
+        "source": "the driver of {target}",
+        "places": [],
+        "trace": [
+            "night_meetings"
+        ],
+        "mode": "confirm",
+        "observe": [],
+        "quality": 1.0,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 10,
+        "expires_days": 7,
+        "cost": {
+            "money": 6,
+            "man_hours": 15,
+            "red_tape": 0
+        },
+        "risk": 0.15,
+        "scandal": false,
+        "follow_ups": [
+            {
+                "template": "watch_meeting_place",
+                "when": "confirmed:conspiracy",
+                "chance": 0.9
+            },
+            {
+                "template": "tap_plotter",
+                "when": "confirmed:conspiracy",
+                "chance": 0.7
+            }
+        ]
+    },
+    {
+        "id": "bitter_words",
+        "name": "Bitter Words",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "At a regimental dinner, {target} spoke bitterly about the government after a few glasses. Others at the table listened without objecting.",
+        "source": "an officer at the dinner",
+        "places": [],
+        "trace": [
+            "bitter_talk"
+        ],
+        "mode": "confirm",
+        "observe": [],
+        "quality": 0.8,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 7,
+        "expires_days": 6,
+        "cost": {
+            "money": 4,
+            "man_hours": 10,
+            "red_tape": 0
+        },
+        "risk": 0.1,
+        "scandal": false,
+        "follow_ups": [
+            {
+                "template": "watch_meeting_place",
+                "when": "confirmed:conspiracy",
+                "chance": 0.5
+            }
+        ]
+    },
+    {
+        "id": "cancelled_leave",
+        "name": "Cancelled Leave",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "Units close to {target} have had leave cancelled and drawn extra ammunition without orders from the ministry.",
+        "source": "a quartermaster",
+        "places": [],
+        "trace": [
+            "troop_movements"
+        ],
+        "mode": "confirm",
+        "observe": [],
+        "quality": 1.2,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 5,
+        "expires_days": 4,
+        "cost": {
+            "money": 4,
+            "man_hours": 10,
+            "red_tape": 1
+        },
+        "risk": 0.1,
+        "scandal": false,
+        "follow_ups": [
+            {
+                "template": "tap_plotter",
+                "when": "confirmed:conspiracy",
+                "chance": 0.9
+            }
+        ]
+    },
+    {
+        "id": "embassy_side_door",
+        "name": "The Side Door",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "{target} was seen leaving the {foreign} embassy by a side door, long after the reception's other guests had gone.",
+        "source": "our watchers outside the embassy",
+        "places": [],
+        "trace": [
+            "embassy_contact"
+        ],
+        "mode": "confirm",
+        "observe": [],
+        "quality": 1.0,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 10,
+        "expires_days": 7,
+        "cost": {
+            "money": 4,
+            "man_hours": 15,
+            "red_tape": 0
+        },
+        "risk": 0.1,
+        "scandal": false,
+        "follow_ups": [
+            {
+                "template": "follow_the_money",
+                "when": "confirmed:foreign_agent",
+                "chance": 0.8
+            }
+        ]
+    },
+    {
+        "id": "foreign_questions",
+        "name": "Foreign Questions",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "A {foreign} journalist has been asking colleagues of {target} about habits, debts and friends.",
+        "source": "a colleague of {target}",
+        "places": [],
+        "trace": [
+            "foreign_interest"
+        ],
+        "mode": "confirm",
+        "observe": [],
+        "quality": 0.8,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 7,
+        "expires_days": 7,
+        "cost": {
+            "money": 2,
+            "man_hours": 10,
+            "red_tape": 0
+        },
+        "risk": 0.05,
+        "scandal": false,
+        "follow_ups": [
+            {
+                "template": "follow_the_money",
+                "when": "confirmed:foreign_agent",
+                "chance": 0.8
+            }
+        ]
+    },
+    {
+        "id": "unexplained_money",
+        "name": "Unexplained Money",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "{target} has paid off debts and bought a new car this spring. The salary does not explain it.",
+        "source": "a bank clerk",
+        "places": [],
+        "trace": [
+            "unusual_payments"
+        ],
+        "mode": "confirm_employer",
+        "observe": [],
+        "quality": 1.2,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 10,
+        "expires_days": 6,
+        "cost": {
+            "money": 8,
+            "man_hours": 10,
+            "red_tape": 1
+        },
+        "risk": 0.15,
+        "scandal": true,
+        "follow_ups": []
+    },
+    {
+        "id": "questions_about_us",
+        "name": "Questions About Us",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "{target} has been asking around about the service's recent failures, and about who could be blamed for them.",
+        "source": "a secretary in the ministry",
+        "places": [],
+        "trace": [
+            "asking_questions"
+        ],
+        "mode": "confirm",
+        "observe": [],
+        "quality": 1.0,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 7,
+        "expires_days": 7,
+        "cost": {
+            "money": 2,
+            "man_hours": 10,
+            "red_tape": 0
+        },
+        "risk": 0.05,
+        "scandal": false,
+        "follow_ups": []
+    },
+    {
+        "id": "private_audiences",
+        "name": "Private Audiences",
+        "targets": "home",
+        "weight": 0.4,
+        "text": "{target} has had four private audiences with the leader this month, without officials present.",
+        "source": "the palace guard roster",
+        "places": [],
+        "trace": [
+            "lobbying"
+        ],
+        "mode": "confirm",
+        "observe": [],
+        "quality": 1.0,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 5,
+        "expires_days": 5,
+        "cost": {
+            "money": 2,
+            "man_hours": 10,
+            "red_tape": 0
+        },
+        "risk": 0.1,
+        "scandal": false,
+        "follow_ups": []
+    },
+    {
+        "id": "watch_meeting_place",
+        "name": "Watch the Meeting Place",
+        "targets": "home",
+        "weight": 0,
+        "text": "We know where {target} meets the others. A team could photograph everyone who comes and goes.",
+        "source": "our surveillance team",
+        "places": [],
+        "trace": [
+            "night_meetings",
+            "bitter_talk"
+        ],
+        "mode": "identify_members",
+        "observe": [],
+        "quality": 1.0,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 14,
+        "expires_days": 7,
+        "cost": {
+            "money": 8,
+            "man_hours": 30,
+            "red_tape": 1
+        },
+        "risk": 0.2,
+        "scandal": true,
+        "follow_ups": []
+    },
+    {
+        "id": "tap_plotter",
+        "name": "Tap the Private Line",
+        "targets": "home",
+        "weight": 0,
+        "text": "A tap on the private line of {target} could tell us how far the plans have gone.",
+        "source": "a tap on the private line",
+        "places": [],
+        "trace": [
+            "night_meetings",
+            "troop_movements",
+            "bitter_talk"
+        ],
+        "mode": "plan_stage",
+        "observe": [],
+        "quality": 1.2,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 14,
+        "expires_days": 5,
+        "cost": {
+            "money": 6,
+            "man_hours": 25,
+            "red_tape": 2
+        },
+        "risk": 0.25,
+        "scandal": true,
+        "follow_ups": []
+    },
+    {
+        "id": "follow_the_money",
+        "name": "Follow the Money",
+        "targets": "home",
+        "weight": 0,
+        "text": "If we trace the money paid to {target}, we may find out who is paying.",
+        "source": "a contact in the banking system",
+        "places": [],
+        "trace": [
+            "unusual_payments",
+            "embassy_contact",
+            "foreign_interest"
+        ],
+        "mode": "confirm_employer",
+        "observe": [],
+        "quality": 1.2,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 14,
+        "expires_days": 7,
+        "cost": {
+            "money": 10,
+            "man_hours": 15,
+            "red_tape": 1
+        },
+        "risk": 0.1,
+        "scandal": true,
+        "follow_ups": []
+    },
+    {
+        "id": "government_brief",
+        "name": "A Government Request",
+        "targets": "any",
+        "weight": 0,
+        "text": "The government wants to know more about {target}. Our analysts can pull together everything on file and ask friendly services and sources.",
+        "source": "our analysts and friendly sources",
+        "places": [],
+        "observe": [],
+        "quality": 1.2,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 21,
+        "expires_days": 30,
+        "cost": {
+            "money": 2,
+            "man_hours": 15,
+            "red_tape": 0
+        },
+        "risk": 0.0,
+        "scandal": false,
+        "follow_ups": []
     }
 ]

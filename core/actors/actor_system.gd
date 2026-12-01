@@ -10,6 +10,8 @@ extends RefCounted
 ## and even real conspiracies often fall apart on their own.
 
 signal news(report: Dictionary)
+## An actor left a trace: {tick, plan_id, character_id, kind}. The service may notice it.
+signal trace_left(trace: Dictionary)
 ## Trust or other service values changed.
 signal service_changed()
 ## A coup succeeded. If the Director was replaced, the session's end_reason is set.
@@ -216,6 +218,11 @@ func _resolve_step(plan: Dictionary) -> void:
 	var steps := _steps(plan)
 	var step: Dictionary = steps[plan["step"]]
 	var actor_id: String = plan["target_id"] if plan["type"] == "recruit_official" else plan["owner_id"]
+	# Someone who knows they are watched lies low: the step waits.
+	if _state().is_alerted(actor_id, sim.session.tick) and step["id"] != "launch":
+		plan["step_due"] = int(_state().alerted[actor_id]) + sim.session.rng.rand_int(5, 20) * GameSession.HOURS_PER_DAY
+		_log(plan, "Lying low: they know someone is watching.")
+		return
 	_trace(plan["id"], actor_id, str(step.get("trace", "")))
 	_log(plan, "Step: %s." % step["name"])
 
@@ -431,7 +438,9 @@ func _news(character_id: String, title: String, body: String) -> void:
 
 func _trace(plan_id: int, character_id: String, kind: String) -> void:
 	if kind != "":
-		_state().traces.append({"tick": sim.session.tick, "plan_id": plan_id, "character_id": character_id, "kind": kind})
+		var trace := {"tick": sim.session.tick, "plan_id": plan_id, "character_id": character_id, "kind": kind}
+		_state().traces.append(trace)
+		trace_left.emit(trace)
 
 
 func _log(plan: Dictionary, text: String) -> void:

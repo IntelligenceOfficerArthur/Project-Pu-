@@ -124,7 +124,7 @@ func test_agenda_priorities_are_valid() -> void:
 		for trait_id in p.get("leader_trait_weights", {}):
 			assert_false(registry.get_entry("traits", trait_id).is_empty(), "'%s': unknown trait %s" % [p["id"], trait_id])
 		for o in p.get("objectives", []):
-			assert_true(["report_on", "assess", "uncover_secret"].has(o.get("type")), "'%s': unknown objective type" % p["id"])
+			assert_true(["report_on", "assess", "uncover_secret", "follow_signs"].has(o.get("type")), "'%s': unknown objective type" % p["id"])
 			for role in o.get("roles", []):
 				assert_true(roles.has(role), "'%s': unknown role %s" % [p["id"], role])
 			if o.get("type") == "assess":
@@ -148,3 +148,17 @@ func test_actor_plans_are_valid() -> void:
 			assert_true(days.size() == 2 and int(days[0]) <= int(days[1]) and int(days[0]) >= 1, "'%s' step '%s' needs days" % [p["id"], s["id"]])
 			if s.has("trace"):
 				assert_false(registry.get_entry("traces", s["trace"]).is_empty(), "'%s' uses unknown trace '%s'" % [p["id"], s["trace"]])
+
+
+func test_sign_leads_are_valid() -> void:
+	var modes := ["investigate", "confirm", "confirm_employer", "identify_members", "plan_stage"]
+	for o in registry.get_all("opportunities"):
+		assert_true(modes.has(str(o.get("mode", "investigate"))), "'%s' has unknown mode" % o["id"])
+		assert_true(float(o.get("risk", -1.0)) >= 0.0, "'%s' needs a risk" % o["id"])
+		for kind in o.get("trace", []):
+			assert_false(registry.get_entry("traces", kind).is_empty(), "'%s' detects unknown trace '%s'" % [o["id"], kind])
+		for fu in o.get("follow_ups", []):
+			assert_false(registry.get_entry("opportunities", fu["template"]).is_empty(), "'%s' follows up with unknown '%s'" % [o["id"], fu["template"]])
+	for t in registry.get_all("traces"):
+		var sus := str(t.get("suspicion", ""))
+		assert_true(sus == "" or not registry.get_entry("suspicions", sus).is_empty(), "trace '%s' has unknown suspicion" % t["id"])

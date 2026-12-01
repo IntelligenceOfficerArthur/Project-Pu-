@@ -18,6 +18,11 @@ var known_traits: Dictionary = {}
 ## kind: "intel" (a report on a person) or "review" (the government's review).
 var reports: Array[Dictionary] = []
 var _next_report_id: int = 1
+## What the service suspects people of (data/suspicions.json):
+## character id -> { suspicion id -> [ {weight, report_id, detail} ] }
+## Each piece of evidence has a weight 0..1; confidence combines them as
+## independent evidence: 1 - product(1 - weight). Evidence can be false.
+var suspicions: Dictionary = {}
 
 
 ## The prior for an attribute definition (from data/character_attributes.json).
@@ -96,6 +101,37 @@ func add_report(tick: int, character_id: String, title: String, body: String, ex
 	return report
 
 
+func add_suspicion(character_id: String, kind: String, weight: float, report_id: int, detail: String = "") -> void:
+	if not suspicions.has(character_id):
+		suspicions[character_id] = {}
+	if not suspicions[character_id].has(kind):
+		suspicions[character_id][kind] = []
+	suspicions[character_id][kind].append({"weight": clampf(weight, 0.0, 0.99), "report_id": report_id, "detail": detail})
+
+
+## 0..1: how strongly the service suspects this person of this.
+func suspicion(character_id: String, kind: String) -> float:
+	var doubt := 1.0
+	for e in suspicions.get(character_id, {}).get(kind, []):
+		doubt *= 1.0 - float(e["weight"])
+	return 1.0 - doubt
+
+
+## The latest non-empty detail recorded for a suspicion (e.g. the employer).
+func suspicion_detail(character_id: String, kind: String) -> String:
+	var detail := ""
+	for e in suspicions.get(character_id, {}).get(kind, []):
+		if str(e.get("detail", "")) != "":
+			detail = str(e["detail"])
+	return detail
+
+
+## Suspicion in words: "almost certainly", "probably", "possibly", "faintly".
+static func suspicion_words(confidence: float) -> String:
+	var word := Likelihood.confidence_word(confidence)
+	return word if word != "" else "faintly"
+
+
 func reports_on(character_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for r in reports:
@@ -110,6 +146,7 @@ func to_dict() -> Dictionary:
 		"known_traits": known_traits.duplicate(true),
 		"reports": reports.duplicate(true),
 		"next_report_id": _next_report_id,
+		"suspicions": suspicions.duplicate(true),
 	}
 
 
@@ -135,5 +172,17 @@ func load_dict(data: Dictionary) -> void:
 			"id": int(r["id"]), "tick": int(r["tick"]), "character_id": str(r["character_id"]),
 			"title": str(r["title"]), "body": str(r["body"]), "kind": str(r.get("kind", "intel")),
 			"discovered": Array(r.get("discovered", [])), "observed": Array(r.get("observed", [])),
+			"trace": str(r.get("trace", "")), "planted": bool(r.get("planted", false)),
+			"sign": str(r.get("sign", "")), "confirmed": bool(r.get("confirmed", false)),
 		})
 	_next_report_id = int(data.get("next_report_id", reports.size() + 1))
+	suspicions.clear()
+	var sus: Dictionary = data.get("suspicions", {})
+	for char_id in sus:
+		var kinds := {}
+		for kind in sus[char_id]:
+			var list: Array = []
+			for e in sus[char_id][kind]:
+				list.append({"weight": float(e["weight"]), "report_id": int(e["report_id"]), "detail": str(e.get("detail", ""))})
+			kinds[str(kind)] = list
+		suspicions[str(char_id)] = kinds

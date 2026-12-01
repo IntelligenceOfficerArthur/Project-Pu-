@@ -171,12 +171,12 @@ def main():
     w("`reveal_chance` (secret traits it can uncover), `trigger_traits` (secrets that make the lead more")
     w("likely to come up about someone), `duration_days`, `expires_days`.")
     w("")
-    w("| Opportunity | Targets | Observes | Can reveal | Duration / expires | Cost (funds / man-hours a week / red tape) |")
-    w("|---|---|---|---|---|---|")
+    w("| Opportunity | Targets | Mode | Observes / detects | Can reveal | Risk | Duration / expires | Cost (funds / man-hours a week / red tape) |")
+    w("|---|---|---|---|---|---|---|---|")
     for o in opportunities:
-        obs = ", ".join(attr_names[a] for a in o["observe"]) or "—"
+        obs = ", ".join(attr_names[a] for a in o["observe"]) or ", ".join(o.get("trace", [])) or "—"
         rev = ", ".join(names[t] for t in o["reveal_traits"]) or "—"
-        w(f"| **{cell(o['name'])}**<br>{cell(o['text'])} | {o['targets']} | {cell(obs)} | {cell(rev)} ({int(o['reveal_chance']*100)}%) | {o['duration_days']} d / {o['expires_days']} d | {o['cost']['money']}k / {o['cost']['man_hours']} / {o['cost']['red_tape']} |")
+        w(f"| **{cell(o['name'])}**<br>{cell(o['text'])} | {o['targets']} | {o.get('mode', 'investigate')} | {cell(obs)} | {cell(rev)} ({int(o['reveal_chance']*100)}%) | {int(o.get('risk', 0)*100)}% | {o['duration_days']} d / {o['expires_days']} d | {o['cost']['money']}k / {o['cost']['man_hours']} / {o['cost']['red_tape']} |")
     w("")
 
     cultures = load("cultures")
@@ -215,11 +215,20 @@ def main():
             rep = " (repeats)" if st.get("repeat") else ""
             w(f"| {cell(st['name'])}{rep} | {st['days'][0]}–{st['days'][1]} days | {cell(tr.get('name', '—'))} |")
         w("")
+    sus = load("suspicions")
+    w("### Suspicions")
+    w("What the service can come to suspect someone of, built from evidence (GDD §2.3a).")
+    w("")
+    w("| Suspicion | Id | Comes from plan |")
+    w("|---|---|---|")
+    for x in sus:
+        w(f"| **{cell(x['name'])}** | `{x['id']}` | `{x['plan']}` |")
+    w("")
     w("### Traces")
-    w("| Trace | Meaning |")
-    w("|---|---|")
+    w("| Trace | Meaning | Visibility | Points to |")
+    w("|---|---|---|---|")
     for t in traces.values():
-        w(f"| **{cell(t['name'])}** `{t['id']}` | {cell(t['description'])} |")
+        w(f"| **{cell(t['name'])}** `{t['id']}` | {cell(t['description'])} | {t.get('visibility', 0)} | {t.get('suspicion', '') or '—'} |")
     w("")
 
     OUT.write_text("\n".join(out), encoding="utf-8")

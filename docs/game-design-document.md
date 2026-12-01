@@ -1,6 +1,6 @@
 # Game Design Document — Working Title: **PUČ**
 
-*Version 1.1 (draft): the game is about running an intelligence service, in real time.*
+*Version 1.2 (draft): the game is about running an intelligence service, in real time.*
 *The previous coup-focused design is archived in `archive/coup-game-design-v0.3.md`.*
 
 ---
@@ -65,33 +65,108 @@ just expelled three of my officers. I have one decision to make before midnight.
 
 ## 2. Core loop
 
-Time runs continuously (real time with pause, speeds ×1 to ×4). The player can pause at any
-moment to read reports and give orders. Things happen on their own schedule: an operation
-takes 9 days, a cable arrives at 03:00, the minister wants an answer by Friday.
+> **Agreed direction (v1.2).** Three ideas carry the game: the **government sets your agenda**,
+> **every actor pursues their own goals**, and **everything you do costs scarce resources**.
+> They connect through one rule: **leads are traces of what actors are really doing.**
 
 ```
-  ┌──────────────────────── CONTINUOUS TIME (pausable) ─────────────────────────┐
-  │                                                                             │
-  │   reports and cables arrive ──► the player judges them ──► decisions        │
-  │          ▲                                                    │             │
-  │          │                                                    ▼             │
-  │   the world and rival services act ◄── operations run over days and weeks   │
-  │                                                                             │
-  │   daily: operations progress, heat changes, assets report                   │
-  │   monthly: budget, government review, world news                            │
-  │   yearly: budget allocation, recruitment of new officers                    │
-  └──────────────┬──────────────────────────────────────────────────────────────┘
-                 │ a crisis breaks out
-                 ▼
-       [ CRISIS: zoomed-in map, minute-level time ]  →  results feed back
+   GOVERNMENT ──sets──► AGENDA (what you are judged on)
+                              │
+   ACTORS pursue their goals  │      you choose which leads to follow,
+   (generals, ministers,      ▼      paying MONEY · MAN-HOURS · RED TAPE
+    rival services, cells) ──leave traces──► LEADS ──► results ──► stop, expose,
+          ▲                                                       recruit, arrest
+          │                                                              │
+          └────────── actors react, plans advance or fail ◄──────────────┘
+                              │
+                     REVIEW: the government judges you against the agenda
+                     → trust → next budget and red tape → or dismissal
 ```
 
-The game auto-pauses on important events (configurable): a crisis, an agent arrested, a
-government demand, an expulsion.
+Time runs continuously (real time with pause, speeds ×1 to ×4). The game auto-pauses on
+important events: a new agenda, a review, a crisis, an arrest.
 
-Long-term loop: build the service (people, stations, capabilities) → collect better
-intelligence → serve the government better → get more budget and freedom → run bigger
-operations → survive the consequences → reach the end date with the strongest legacy.
+### 2.1 The agenda: what the government wants
+The government tells you what to work on. You are judged on it.
+
+- **When:** whenever a **new government** takes office (a new leader, a coup, an election),
+  and at **regular reviews a few times a year** (proposed: every 4 months).
+- **What:** one to three **priorities**, each with concrete objectives and a deadline:
+
+| Priority | Example objectives |
+|---|---|
+| **Counter-terrorism** | Identify the cell behind the station bombing; prevent the next attack |
+| **Counter-intelligence (defensive)** | Uncover two foreign agents; find the leak in the defence ministry |
+| **Offensive intelligence** | Recruit a source in a named foreign government; learn a neighbour's military plans |
+| **Regime security** | Find out who in the army is disloyal; watch the opposition leader |
+| **Influence abroad** | Support a friendly faction in a neighbouring country |
+
+- **Who decides what:** the agenda follows the government's character. A *Paranoid* leader
+  wants regime security, a new government after a coup fears a counter-coup, a Western-aligned
+  democracy cares about terrorism and Eastern agents, a junta about the opposition.
+- **The review:** met objectives raise **trust**; missed ones lower it. Trust sets the next
+  budget and the red tape you are granted. Too little trust and you are **replaced** (the run
+  ends). A new government may also simply bring its own Director.
+
+### 2.2 Actors: everyone wants something
+The world does not wait for the player. Important characters and organisations are **actors
+with goals**, and they act on them whether or not anyone is watching.
+
+| Actor | Typical goal | What they do |
+|---|---|---|
+| Ambitious general | Seize power | Sounds out other officers, looks for a foreign sponsor, plans a coup |
+| Ambitious minister | Become prime minister | Gathers dirt on rivals, courts the leader, undermines you |
+| Your ambitious deputy | Take your job | Leaks your failures, builds a following inside the service |
+| Opposition leader | Bring down the government | Organises protests, contacts the press and foreign embassies |
+| Foreign intelligence service | Penetrate your country | Recruits your officials, plants false leads, runs double agents |
+| Terrorist cell | Strike a target | Recruits, acquires weapons, scouts, attacks |
+| Corrupt official | Get rich | Sells favours, sometimes to foreign services |
+
+- Goals come from **traits, factions and position**: *Ambitious* + *Ruthless* + commands troops
+  = a potential coup plotter. *Greedy* + access to secrets = a target for foreign services.
+- Each actor's goal is a **plan in steps**. Every step takes time, needs means (allies, money,
+  weapons) and **leaves traces**. If nobody stops it, the plan completes: the bomb goes off, the
+  coup is launched, the minister replaces you.
+- Actors react to each other and to you: an alerted plotter goes quiet or strikes early; a
+  foreign service whose agent was arrested retaliates.
+- The player sees none of this directly, only its traces (§2.3).
+
+### 2.3 Leads are traces
+Opportunities (§8.0) are no longer random. **Each real lead comes from something an actor
+actually did**: the general's driver noticed night meetings *because the general is meeting
+plotters*; the bank clerk saw odd payments *because a foreign service is paying an official*.
+
+- **Noise:** some leads are harmless coincidences.
+- **Plants:** rival services and clever actors create **false leads** and feed **false
+  information** to waste your resources or point you at the innocent.
+- **Follow-ups:** what one lead reveals opens the next ("he is in debt" → "his bookmaker could
+  be persuaded"), so an investigation becomes a chain of decisions.
+- **Risk:** following a lead can go wrong: the source is caught, the target is alerted, your
+  officers are exposed, a scandal breaks.
+
+### 2.4 Currencies: everything costs something
+Choices matter because resources are scarce. Three currencies:
+
+| Currency | What it is | Where it comes from | What uses it |
+|---|---|---|---|
+| **Money** | The service's budget: salaries, payments to sources, equipment | Granted at each review, scaled by trust | Bribes, paying assets, operations abroad, technical work |
+| **Man-hours** | Your officers' time. A fixed weekly capacity, set by how many officers you have | Hiring and training officers (slow) | Every running lead ties up man-hours until it ends |
+| **Red tape** | Authorisations and political goodwill: signatures from ministers, judges, the leader | Granted at reviews, earned by meeting the agenda and doing favours | Intrusive or risky actions: phone taps, arrests of officials, operations abroad, anything that could cause a scandal |
+
+- How much red tape an action needs depends on the **regime**: a democracy demands warrants
+  for everything; a dictatorship asks for little paperwork but the leader's mood is everything.
+- **Government trust** is not spent; it is the meter that decides how much money and red tape
+  you get, and whether you keep your job.
+
+### 2.5 What a session feels like (target)
+> January 1978. The new President's first agenda: *regime security* and *uncover foreign
+> agents*, review in April. You have 40 man-hours a week, a modest budget and little red tape.
+> Leads arrive: a waiter at the Officers' Club, an embassy walk-in, odd payments at the National
+> Bank. You can afford three. The walk-in might be a plant. The phone tap would need the
+> Interior Minister's signature, and he is one of your suspects. In March, General Nees's
+> driver reports night meetings. Do you spend your last red tape on a tap, or recruit the
+> driver for money? In April the review comes: one agent found, the army question still open.
+> Trust holds, barely. And somewhere, Nees's plan moves one step closer.
 
 ---
 
@@ -527,37 +602,35 @@ core/
 
 ---
 
-## 16. First playable version (MVP)
-**Goal:** a few in-game years that are fun to play, showing the core loop.
+## 16. First playable version (refocused)
+**Goal:** the loop of §2, small but complete, in the home country only. Playable for one or
+two in-game years, with a way to win reviews and a way to lose the job.
 
 Included:
-- A small generated world (home country + about 8 foreign countries + 2 superpowers).
-- Your agency with 3 directorates (Foreign Intelligence, Counter-Intelligence, Analysis).
-- Legal stations, the asset recruitment cycle with MICE, double agents.
-- Reports with reliability grades, true and false, and simple assessments for the government.
-- About 10 operations, with exposure and blowback.
-- One rival superpower service acting against you, and one at home.
-- Government trust, yearly budget, dismissal.
-- One crisis type in real time (proposed: **exfiltration**).
-- End date and the declassified file.
+- **Agenda and reviews:** two priorities to start with, **regime security** and
+  **counter-intelligence**; a review every 4 months; trust; dismissal.
+- **Three currencies:** money, man-hours, red tape, with costs on every lead.
+- **Actors with goals (home country):** an ambitious general plotting a coup, a foreign
+  service running agents in your ministries, an ambitious minister or deputy undermining you.
+  Their plans advance in steps and leave traces.
+- **Leads as traces:** the existing opportunity system, fed by actors' steps plus noise and
+  plants; follow-ups; risk and mishaps.
+- **Outcomes you can act on:** expose, arrest, or turn an agent; warn the leader about a
+  plotter; if nobody stops a plan, it happens (coup attempt, leak, your replacement).
+- The world map and desk as they are, with resources and the agenda added to the UI.
 
-Not in the MVP: illegal networks, SIGINT and code-breaking, the full world, coups,
-assassinations, other crisis types.
+Later: counter-terrorism and terrorist cells, offensive operations and stations abroad,
+crises in real time, the end date and the declassified file.
 
 ## 17. Milestones
 | # | Milestone | Contents |
 |---|---|---|
-| M0 | Project skeleton | **Done.** Godot project, save/load, RNG, calendar, data loading, tests |
-| — | Content | **Done.** 72 traits, 19 attributes, 37 factions |
-| E | Engine | **Done.** Real-time clock with pause/speeds, hour-step simulation, scheduler |
-| M1 | World and characters | **Done (first version).** Countries, leaders, home-country people, the player; debug viewer. Geography waits for the map |
-| M2 | The agency | Directorates, officers, budget, stations |
-| M3 | Assets | Recruitment cycle, MICE, handling, exposure, double agents |
-| M4 | Intelligence | Reports, grades, truth vs. belief, requirements, assessments |
-| M5 | Operations and counter-intelligence | Operation types, resolution, blowback; rival service AI |
-| M6 | Government | Trust, budget, rival institutions, dismissal, end of game |
-| M7 | Crisis prototype | Real-time exfiltration |
-| M8 | Vertical slice | Balancing, the desk UI, sound, declassified file |
+| — | Built so far | Project, engine (real time, scheduler, save/load), world and map, characters with hidden attributes and secret traits, groups, opportunities and reports |
+| A | Agenda and currencies | Government agenda with objectives, reviews, trust, dismissal; money, man-hours and red tape; costs on leads |
+| B | Actors with goals | Goals from traits and position; plans in steps; three actor types (coup plotter, foreign service, rival in government) |
+| C | Leads as traces | Opportunities generated from actors' steps, noise and plants; follow-ups; risk and mishaps |
+| D | Consequences | Arrest, turn, warn; plans that complete (coup attempt, leak, dismissal); actors reacting to you |
+| E | Playtest and balance | Play one to two years; tune costs, timing and difficulty |
 
 ## 18. Open questions
 1. **End date:** which date? (31 December 1991 was rejected.)

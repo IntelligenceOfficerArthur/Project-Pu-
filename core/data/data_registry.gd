@@ -51,6 +51,17 @@ func load_file(path: String) -> void:
 		order.append(id)
 
 
+## Adds one entry at runtime (used by tests; could be used by mods).
+func add_entry(category: String, entry: Dictionary) -> void:
+	if not _tables.has(category):
+		_tables[category] = {}
+		_order[category] = []
+	var id := str(entry["id"])
+	if not _tables[category].has(id):
+		_order[category].append(id)
+	_tables[category][id] = entry
+
+
 func has_category(category: String) -> bool:
 	return _tables.has(category)
 

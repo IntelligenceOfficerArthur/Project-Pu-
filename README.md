@@ -28,7 +28,7 @@ godot --headless --import
 ```
 
 ```bash
-godot --headless --script res://tests/run_tests.gd
+godot --headless res://tests/run_tests.tscn
 ```
 
 The first command is needed once after cloning (it builds Godot's class cache). The

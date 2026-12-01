@@ -162,8 +162,8 @@ Characters' attributes are **hidden**. The player never sees numbers, only their
   band with the **words of estimative probability** that Sherman Kent proposed for CIA analysts
   in 1964: *almost certainly* (87%+), *probably* (63%+), *possibly* (40%+); below that,
   *unknown*. A second band is added ("perhaps moderate") when it is also plausible.
-- **Investigations** (7 days in the current version) bring a report with noisy observations of a
-  few attributes. Each new observation narrows the estimate. Attributes that are easy to see
+- **Opportunities** (§8.0), once accepted, bring a report with noisy observations of a few
+  attributes. Each new observation narrows the estimate. Attributes that are easy to see
   (public reputation, piety, charisma) come back more accurately than hidden ones (loyalty, leak
   risk, honesty). Each attribute's `observability` is set in `data/character_attributes.json`.
 - **Starting knowledge:** the Director knows themselves exactly. The service has a vague file on
@@ -172,8 +172,12 @@ Characters' attributes are **hidden**. The player never sees numbers, only their
   double agents and disinformation will feed deliberately false observations.
 - **Debug:** the debug desk has a "Reveal true values" checkbox for development.
 - **Code:** `core/intel/knowledge.gd` (estimates), `core/intel/likelihood.gd` (words),
-  `core/intel/investigation_system.gd` (investigations and starting knowledge).
-- *Open:* traits are still visible. Should they also be discovered through investigation?
+  `core/intel/opportunity_system.gd` (opportunities and reports),
+  `core/intel/starting_knowledge.gd` (what is known on day one).
+- **Secret traits:** every trait is either **public** (War Hero, Pious, Orator: anyone can know
+  it) or **secret** (Corrupt, Womanizer, Addict, Treacherous...). Secret traits are hidden until
+  an opportunity discovers them. 27 of the 72 traits are secret (`"visibility"` in
+  `data/traits.json`).
 
 ---
 
@@ -308,6 +312,26 @@ The player sees the grade the system *believes*, not the truth. A report can be:
 ---
 
 ## 8. Operations
+
+### 8.0 Opportunities, not a mission menu
+The player does **not** pick missions from a list. **Opportunities come to the service**:
+
+> *A Talkative Waiter: General Termaren Nees.* A waiter at the Officers' Club says the general
+> dines there most evenings and talks freely after a few drinks. The waiter will report what
+> they overhear. *Takes 10 days. Expires 14 January 1978.*
+
+- New leads appear over time (currently a 40% chance per day, at most 6 open at once).
+- Each concerns one person, **expires** if ignored, and can be **accepted** or **declined**.
+- Leads come up more often around people who **really have the matching secret** (a bank clerk
+  lead favours the corrupt, the greedy and gamblers), but also around innocent people, so a lead
+  alone proves nothing.
+- An accepted lead runs for its duration and then delivers a **report**: noisy observations of
+  some hidden attributes, and a chance to discover secret traits. Reports are kept and shown in
+  the person's dossier.
+- Templates live in `data/opportunities.json`; see `characters-traits-factions.md` §6.
+- Later, the operations below will also arrive as opportunities (a defector at the embassy, a
+  chance to plant a microphone, an exposed rival officer), not as a menu.
+
 
 ### 8.1 Structure
 Every operation has: a **target** (country, character, organisation), **assigned officers

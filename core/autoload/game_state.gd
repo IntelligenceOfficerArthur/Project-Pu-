@@ -15,7 +15,7 @@ const MAX_HOURS_PER_FRAME := 96
 
 var session: GameSession = null
 var simulation: Simulation = null
-var investigations: InvestigationSystem = null
+var opportunities: OpportunitySystem = null
 var speed: int = 1
 var paused: bool = true
 var _hour_accumulator: float = 0.0
@@ -33,7 +33,7 @@ func new_game(seed_value: int = -1) -> void:
 	var generator := WorldGenerator.new(new_session.rng, Data.registry)
 	new_session.world = generator.generate(new_session.date.year)
 	_set_session(new_session)
-	investigations.seed_initial_knowledge()
+	StartingKnowledge.apply(session, Data.registry)
 	EventBus.game_started.emit(seed_value)
 
 
@@ -45,8 +45,13 @@ func _set_session(new_session: GameSession) -> void:
 	simulation.year_started.connect(EventBus.year_started.emit)
 	simulation.game_ended.connect(EventBus.game_ended.emit)
 	# Systems and event handlers are registered here.
-	investigations = InvestigationSystem.new(simulation, Data.registry)
-	investigations.investigation_completed.connect(EventBus.intel_updated.emit)
+	opportunities = OpportunitySystem.new(simulation, Data.registry)
+	simulation.add_system(opportunities)
+	opportunities.opportunity_added.connect(func(_o: Dictionary) -> void: EventBus.opportunities_changed.emit())
+	opportunities.opportunity_expired.connect(func(_o: Dictionary) -> void: EventBus.opportunities_changed.emit())
+	opportunities.report_received.connect(func(r: Dictionary) -> void:
+		EventBus.report_received.emit(r)
+		EventBus.opportunities_changed.emit())
 	_hour_accumulator = 0.0
 	set_paused(true)
 

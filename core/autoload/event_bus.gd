@@ -12,5 +12,7 @@ signal month_started(date: GameDate)
 signal year_started(date: GameDate)
 signal game_ended()
 signal speed_changed(speed: int, paused: bool)
-## New information about a character arrived (e.g. an investigation report).
-signal intel_updated(character_id: String)
+## An intelligence report arrived.
+signal report_received(report: Dictionary)
+## The list of opportunities changed (new, expired, accepted, declined).
+signal opportunities_changed()

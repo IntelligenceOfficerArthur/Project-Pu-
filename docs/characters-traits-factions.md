@@ -25,7 +25,8 @@ Status: content is defined; it is **not yet used** by any system. Character gene
 | File | Contents |
 |---|---|
 | `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `observability` (0–1: how easy it is to find out), `description` |
-| `data/traits.json` | Traits: `id`, `name`, `category`, `description`, `modifiers`, `opposites`, `gameplay` |
+| `data/traits.json` | Traits: `id`, `name`, `category`, `visibility`, `description`, `modifiers`, `opposites`, `gameplay` |
+| `data/opportunities.json` | Opportunity templates (§6) |
 | `data/factions.json` | Factions: `id`, `name`, `category`, `description` |
 | `data/groups.json` | Groups: `id`, `name`, `scope`, `description`, `commander_role`, `commander_titles`, `member_titles`, `member_count` |
 
@@ -35,6 +36,7 @@ Status: content is defined; it is **not yet used** by any system. Character gene
 | `id` | Unique key used in code and saves. Never rename once used. |
 | `name` | Display name. |
 | `category` | One of the categories in §3. |
+| `visibility` | `public`: always known to the player. `secret`: hidden until discovered (GDD §3.5). |
 | `description` | Flavour text shown on the dossier card. |
 | `modifiers` | Attribute → points added to the character's base value (clamped to the attribute range). |
 | `opposites` | Trait ids that cannot coexist with this one. Must be listed on both sides. |
@@ -86,116 +88,116 @@ Attributes are **hidden from the player**, who only sees estimates in words (GDD
 ### 3.1 Temperament (10)
 How the character behaves under pressure.
 
-| Trait | Description | Modifiers | Opposites | Gameplay intent |
-|---|---|---|---|---|
-| **Brave** `brave` | Will act before the outcome is clear. | Courage +25 | Cowardly | Low coup-night threshold; joins or resists early. |
-| **Cowardly** `cowardly` | Will not risk their neck for anyone. | Courage -25, Momentum Sensitivity +15 | Brave | Joins only when the winner is obvious; may abandon posts under fire. |
-| **Cautious** `cautious` | Waits to see which way the wind blows. Rarely leaks, rarely moves first. | Leak Risk -10, Courage -15 | Reckless | Safe conspirator, slow actor. |
-| **Reckless** `reckless` | Acts first and thinks afterwards. | Courage +15, Leak Risk +15, Discipline -15 | Cautious | Useful on coup night, dangerous during preparation. |
-| **Hot-Tempered** `hot_tempered` | Quick to anger, quicker to shout, sometimes to shoot. | Discipline -15, Willingness to Use Force +15 | Patient | Can escalate standoffs; may cause incidents with crowds. |
-| **Patient** `patient` | Can wait months for the right moment. | Discipline +10, Leak Risk -5 | Hot-Tempered | Fewer forced-launch events while in the plot. |
-| **Calm Under Pressure** `calm` | Keeps a steady voice when the radio is full of gunfire. | Discipline +15, Courage +5 | Nervous | Fewer mistakes on coup night; good broadcaster. |
-| **Nervous** `nervous` | Shaking hands at the press conference. | Discipline -15, Courage -10, Charisma -10 | Calm Under Pressure | Broadcasts by this character can lower momentum. |
-| **Stubborn** `stubborn` | Once decided, never changes course. | Momentum Sensitivity -20 | Opportunist | Hard to win over, but also hard to turn away once recruited. |
-| **Melancholic** `melancholic` | Prone to dark moods and long silences. | Discipline -5, Charisma -10 | — | May become inactive for some turns. |
+| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |
+|---|---|---|---|---|---|
+| **Brave** `brave` | public | Will act before the outcome is clear. | Courage +25 | Cowardly | Low coup-night threshold; joins or resists early. |
+| **Cowardly** `cowardly` | 🔒 secret | Will not risk their neck for anyone. | Courage -25, Momentum Sensitivity +15 | Brave | Joins only when the winner is obvious; may abandon posts under fire. |
+| **Cautious** `cautious` | 🔒 secret | Waits to see which way the wind blows. Rarely leaks, rarely moves first. | Leak Risk -10, Courage -15 | Reckless | Safe conspirator, slow actor. |
+| **Reckless** `reckless` | 🔒 secret | Acts first and thinks afterwards. | Courage +15, Leak Risk +15, Discipline -15 | Cautious | Useful on coup night, dangerous during preparation. |
+| **Hot-Tempered** `hot_tempered` | public | Quick to anger, quicker to shout, sometimes to shoot. | Discipline -15, Willingness to Use Force +15 | Patient | Can escalate standoffs; may cause incidents with crowds. |
+| **Patient** `patient` | 🔒 secret | Can wait months for the right moment. | Discipline +10, Leak Risk -5 | Hot-Tempered | Fewer forced-launch events while in the plot. |
+| **Calm Under Pressure** `calm` | public | Keeps a steady voice when the radio is full of gunfire. | Discipline +15, Courage +5 | Nervous | Fewer mistakes on coup night; good broadcaster. |
+| **Nervous** `nervous` | public | Shaking hands at the press conference. | Discipline -15, Courage -10, Charisma -10 | Calm Under Pressure | Broadcasts by this character can lower momentum. |
+| **Stubborn** `stubborn` | public | Once decided, never changes course. | Momentum Sensitivity -20 | Opportunist | Hard to win over, but also hard to turn away once recruited. |
+| **Melancholic** `melancholic` | public | Prone to dark moods and long silences. | Discipline -5, Charisma -10 | — | May become inactive for some turns. |
 
 ### 3.2 Character (18)
 Morals, motives and how they treat others.
 
-| Trait | Description | Modifiers | Opposites | Gameplay intent |
-|---|---|---|---|---|
-| **Ambitious** `ambitious` | Wants more than a colonel's pension. Useful before the coup, dangerous after it. | Ambition +25, Courage +5 | Content | Easier to recruit with promises of office; prime counter-coup suspect. |
-| **Content** `content` | Happy with their lot. Has no reason to gamble. | Ambition -25, Recruitment Difficulty +15 | Ambitious | Hard to recruit, loyal once satisfied. |
-| **Honest** `honest` | Means what they say. | Honesty +30, Bribe Susceptibility -10 | Deceitful | Reliable reports and promises. |
-| **Deceitful** `deceitful` | Lies easily and well. | Honesty -30 | Honest | Reports may be false; may be a double agent. |
-| **Ruthless** `ruthless` | Will give the order to fire. | Courage +10, Willingness to Use Force +40 | Merciful | Effective at seizing points, but bloodshed lowers legitimacy. |
-| **Merciful** `merciful` | Refuses to harm the defenceless. | Willingness to Use Force -30, Public Reputation +10 | Ruthless, Sadistic | May refuse orders to fire on crowds. |
-| **Sadistic** `sadistic` | Enjoys the suffering of others. | Willingness to Use Force +40, Public Reputation -20, Popularity with Troops -10 | Merciful | Effective interrogator; atrocities cause foreign condemnation. |
-| **Vengeful** `vengeful` | Never forgets an insult. | Vengefulness +35 | Forgiving | Settles scores in purges; dangerous if passed over. |
-| **Forgiving** `forgiving` | Lets old grudges go. | Vengefulness -30 | Vengeful | Can be reconciled after betrayal or defeat. |
-| **Arrogant** `arrogant` | Believes they are the smartest person in any room. | Charisma -5, Recruitment Difficulty +10 | Humble | Underestimates threats; offends allies. |
-| **Humble** `humble` | Lets others take the credit. | Popularity with Troops +10 | Arrogant | Less demanding after victory. |
-| **Idealist** `idealist` | Believes in the cause. Hard to buy, hard to control. | Bribe Susceptibility -25, Courage +10 | Cynical | Recruited by ideas, not money; leaves if the cause is betrayed. |
-| **Cynical** `cynical` | Believes in nothing but results. | Bribe Susceptibility +10 | Idealist | Indifferent to proclamations; responds to interests. |
-| **Opportunist** `opportunist` | Joins whoever is winning. The perfect fence-sitter. | Courage -10, Momentum Sensitivity +25 | Stubborn | Classic fence-sitter in the coup-night cascade. |
-| **Loyalist** `loyalist` | Owes everything to the regime and knows it. | Loyalty to Regime +30 | — | Reports approaches; defends the regime on coup night. |
-| **Treacherous** `treacherous` | Has betrayed before and will again. | Honesty -15, Loyalty to Regime -10, Leak Risk +10 | — | May sell the plot or switch sides mid-coup. |
-| **Disciplined** `disciplined` | Follows plans and orders to the minute. | Discipline +25 | Lazy | Units arrive on time. |
-| **Lazy** `lazy` | Does the minimum and sometimes less. | Discipline -20, Competence -10 | Disciplined | Late or absent at key moments. |
+| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |
+|---|---|---|---|---|---|
+| **Ambitious** `ambitious` | 🔒 secret | Wants more than a colonel's pension. Useful before the coup, dangerous after it. | Ambition +25, Courage +5 | Content | Easier to recruit with promises of office; prime counter-coup suspect. |
+| **Content** `content` | public | Happy with their lot. Has no reason to gamble. | Ambition -25, Recruitment Difficulty +15 | Ambitious | Hard to recruit, loyal once satisfied. |
+| **Honest** `honest` | public | Means what they say. | Honesty +30, Bribe Susceptibility -10 | Deceitful | Reliable reports and promises. |
+| **Deceitful** `deceitful` | 🔒 secret | Lies easily and well. | Honesty -30 | Honest | Reports may be false; may be a double agent. |
+| **Ruthless** `ruthless` | 🔒 secret | Will give the order to fire. | Courage +10, Willingness to Use Force +40 | Merciful | Effective at seizing points, but bloodshed lowers legitimacy. |
+| **Merciful** `merciful` | public | Refuses to harm the defenceless. | Willingness to Use Force -30, Public Reputation +10 | Ruthless, Sadistic | May refuse orders to fire on crowds. |
+| **Sadistic** `sadistic` | 🔒 secret | Enjoys the suffering of others. | Willingness to Use Force +40, Public Reputation -20, Popularity with Troops -10 | Merciful | Effective interrogator; atrocities cause foreign condemnation. |
+| **Vengeful** `vengeful` | 🔒 secret | Never forgets an insult. | Vengefulness +35 | Forgiving | Settles scores in purges; dangerous if passed over. |
+| **Forgiving** `forgiving` | 🔒 secret | Lets old grudges go. | Vengefulness -30 | Vengeful | Can be reconciled after betrayal or defeat. |
+| **Arrogant** `arrogant` | public | Believes they are the smartest person in any room. | Charisma -5, Recruitment Difficulty +10 | Humble | Underestimates threats; offends allies. |
+| **Humble** `humble` | public | Lets others take the credit. | Popularity with Troops +10 | Arrogant | Less demanding after victory. |
+| **Idealist** `idealist` | public | Believes in the cause. Hard to buy, hard to control. | Bribe Susceptibility -25, Courage +10 | Cynical | Recruited by ideas, not money; leaves if the cause is betrayed. |
+| **Cynical** `cynical` | 🔒 secret | Believes in nothing but results. | Bribe Susceptibility +10 | Idealist | Indifferent to proclamations; responds to interests. |
+| **Opportunist** `opportunist` | 🔒 secret | Joins whoever is winning. The perfect fence-sitter. | Courage -10, Momentum Sensitivity +25 | Stubborn | Classic fence-sitter in the coup-night cascade. |
+| **Loyalist** `loyalist` | public | Owes everything to the regime and knows it. | Loyalty to Regime +30 | — | Reports approaches; defends the regime on coup night. |
+| **Treacherous** `treacherous` | 🔒 secret | Has betrayed before and will again. | Honesty -15, Loyalty to Regime -10, Leak Risk +10 | — | May sell the plot or switch sides mid-coup. |
+| **Disciplined** `disciplined` | public | Follows plans and orders to the minute. | Discipline +25 | Lazy | Units arrive on time. |
+| **Lazy** `lazy` | public | Does the minimum and sometimes less. | Discipline -20, Competence -10 | Disciplined | Late or absent at key moments. |
 
 ### 3.3 Ability (11)
 Skills and intellect.
 
-| Trait | Description | Modifiers | Opposites | Gameplay intent |
-|---|---|---|---|---|
-| **Brilliant** `brilliant` | A sharp mind; sees three moves ahead. | Competence +25 | Incompetent | Better plans and actions. |
-| **Incompetent** `incompetent` | Promoted far beyond their ability. | Competence -25 | Brilliant | Failed actions; units get lost. |
-| **Cunning** `cunning` | Reads people and situations quickly. | Competence +10, Leak Risk -10 | Naive | Spots informants; good at negotiation. |
-| **Naive** `naive` | Believes what they are told. | Leak Risk +10, Honesty +5 | Cunning | Easy to deceive, recruit or manipulate. |
-| **Charismatic** `charismatic` | People want to follow them. | Charisma +30, Public Reputation +10 | Withdrawn | Good figurehead and broadcaster; draws crowds. |
-| **Withdrawn** `withdrawn` | Uncomfortable in public, rarely seen. | Charisma -20 | Charismatic | Poor figurehead; low profile also means low heat. |
-| **Gifted Orator** `orator` | Can move a crowd or a radio audience. | Charisma +20 | — | Strong broadcasts on coup night and at trial. |
-| **Strategist** `strategist` | Trained to think in operations and logistics. | Competence +15 | — | Better coup plans; fewer delays. |
-| **Administrator** `administrator` | Knows how to run a ministry. | Competence +10 | — | Valuable in the Rule phase. |
-| **Skilled Interrogator** `interrogator` | Gets answers. Rarely asks how. | Willingness to Use Force +15 | — | Extracts names from captured conspirators. |
-| **Linguist** `linguist` | Speaks several languages, including those of both blocs. | Competence +5 | — | Useful for contacts with foreign agents and embassies. |
+| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |
+|---|---|---|---|---|---|
+| **Brilliant** `brilliant` | public | A sharp mind; sees three moves ahead. | Competence +25 | Incompetent | Better plans and actions. |
+| **Incompetent** `incompetent` | public | Promoted far beyond their ability. | Competence -25 | Brilliant | Failed actions; units get lost. |
+| **Cunning** `cunning` | 🔒 secret | Reads people and situations quickly. | Competence +10, Leak Risk -10 | Naive | Spots informants; good at negotiation. |
+| **Naive** `naive` | 🔒 secret | Believes what they are told. | Leak Risk +10, Honesty +5 | Cunning | Easy to deceive, recruit or manipulate. |
+| **Charismatic** `charismatic` | public | People want to follow them. | Charisma +30, Public Reputation +10 | Withdrawn | Good figurehead and broadcaster; draws crowds. |
+| **Withdrawn** `withdrawn` | public | Uncomfortable in public, rarely seen. | Charisma -20 | Charismatic | Poor figurehead; low profile also means low heat. |
+| **Gifted Orator** `orator` | public | Can move a crowd or a radio audience. | Charisma +20 | — | Strong broadcasts on coup night and at trial. |
+| **Strategist** `strategist` | public | Trained to think in operations and logistics. | Competence +15 | — | Better coup plans; fewer delays. |
+| **Administrator** `administrator` | public | Knows how to run a ministry. | Competence +10 | — | Valuable in the Rule phase. |
+| **Skilled Interrogator** `interrogator` | 🔒 secret | Gets answers. Rarely asks how. | Willingness to Use Force +15 | — | Extracts names from captured conspirators. |
+| **Linguist** `linguist` | public | Speaks several languages, including those of both blocs. | Competence +5 | — | Useful for contacts with foreign agents and embassies. |
 
 ### 3.4 Vice (12)
 Weaknesses that create leaks, scandals and leverage.
 
-| Trait | Description | Modifiers | Opposites | Gameplay intent |
-|---|---|---|---|---|
-| **Heavy Drinker** `heavy_drinker` | Talks too much after the third glass. | Leak Risk +25, Competence -10, Health -10 | — | Leaks; may be drunk on coup night. |
-| **Womanizer** `womanizer` | Has mistresses in three districts and enemies among their husbands. | Blackmail Vulnerability +25, Leak Risk +10 | Devoted Spouse | Honey-trap target; scandal events; feuds with jealous rivals. |
-| **Misogynist** `misogynist` | Holds women in open contempt. | Recruitment Difficulty +5 | — | Friction with female characters; refuses to take orders from or work under women. |
-| **Bigot** `bigot` | Despises other ethnic and religious groups. | Public Reputation -5 | — | Friction with minority characters and factions; may provoke communal violence. |
-| **Gambler** `gambler` | Owes money to the wrong people. | Bribe Susceptibility +20, Blackmail Vulnerability +15, Wealth -15 | — | Debts create bribe and blackmail opportunities. |
-| **Addict** `addict` | Depends on morphine, heroin or pills. | Blackmail Vulnerability +25, Health -20, Discipline -15 | — | Unreliable; supplier is a leverage point. |
-| **Greedy** `greedy` | Loyalty is for sale. So is the conspiracy. | Bribe Susceptibility +30, Leak Risk +10 | — | Cheap to buy, easy for the regime to buy back. |
-| **Corrupt** `corrupt` | Has a file in the security service. So does everyone they deal with. | Bribe Susceptibility +20, Blackmail Vulnerability +30 | Incorruptible | Kompromat target; embezzlement scandals. |
-| **Vain** `vain` | Lives for medals, uniforms and flattery. | Charisma +5 | — | Can be won over with titles and honours. |
-| **Glutton** `glutton` | Fond of long dinners and longer lunches. | Health -10, Discipline -5 | — | Health risks; easy to find at the usual restaurant. |
-| **Paranoid** `paranoid` | Trusts no one. Hard to recruit, quick to report suspicions. | Leak Risk -5, Recruitment Difficulty +20 | Trusting | Reports approaches; as a leader, purges early. |
-| **Trusting** `trusting` | Assumes good intentions. | Recruitment Difficulty -10, Leak Risk +10 | Paranoid | Easy to approach; easy to fool. |
+| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |
+|---|---|---|---|---|---|
+| **Heavy Drinker** `heavy_drinker` | 🔒 secret | Talks too much after the third glass. | Leak Risk +25, Competence -10, Health -10 | — | Leaks; may be drunk on coup night. |
+| **Womanizer** `womanizer` | 🔒 secret | Has mistresses in three districts and enemies among their husbands. | Blackmail Vulnerability +25, Leak Risk +10 | Devoted Spouse | Honey-trap target; scandal events; feuds with jealous rivals. |
+| **Misogynist** `misogynist` | 🔒 secret | Holds women in open contempt. | Recruitment Difficulty +5 | — | Friction with female characters; refuses to take orders from or work under women. |
+| **Bigot** `bigot` | 🔒 secret | Despises other ethnic and religious groups. | Public Reputation -5 | — | Friction with minority characters and factions; may provoke communal violence. |
+| **Gambler** `gambler` | 🔒 secret | Owes money to the wrong people. | Bribe Susceptibility +20, Blackmail Vulnerability +15, Wealth -15 | — | Debts create bribe and blackmail opportunities. |
+| **Addict** `addict` | 🔒 secret | Depends on morphine, heroin or pills. | Blackmail Vulnerability +25, Health -20, Discipline -15 | — | Unreliable; supplier is a leverage point. |
+| **Greedy** `greedy` | 🔒 secret | Loyalty is for sale. So is the conspiracy. | Bribe Susceptibility +30, Leak Risk +10 | — | Cheap to buy, easy for the regime to buy back. |
+| **Corrupt** `corrupt` | 🔒 secret | Has a file in the security service. So does everyone they deal with. | Bribe Susceptibility +20, Blackmail Vulnerability +30 | Incorruptible | Kompromat target; embezzlement scandals. |
+| **Vain** `vain` | public | Lives for medals, uniforms and flattery. | Charisma +5 | — | Can be won over with titles and honours. |
+| **Glutton** `glutton` | public | Fond of long dinners and longer lunches. | Health -10, Discipline -5 | — | Health risks; easy to find at the usual restaurant. |
+| **Paranoid** `paranoid` | 🔒 secret | Trusts no one. Hard to recruit, quick to report suspicions. | Leak Risk -5, Recruitment Difficulty +20 | Trusting | Reports approaches; as a leader, purges early. |
+| **Trusting** `trusting` | 🔒 secret | Assumes good intentions. | Recruitment Difficulty -10, Leak Risk +10 | Paranoid | Easy to approach; easy to fool. |
 
 ### 3.5 Virtue (4)
 Strengths of character that protect against leverage.
 
-| Trait | Description | Modifiers | Opposites | Gameplay intent |
-|---|---|---|---|---|
-| **Incorruptible** `incorruptible` | Cannot be bought. Has tried to arrest those who tried. | Bribe Susceptibility -40, Blackmail Vulnerability -15 | Corrupt | Bribes fail; may report bribe attempts. |
-| **Devoted Spouse** `devoted_spouse` | Family comes first. | Blackmail Vulnerability -10 | Womanizer | Family can be threatened or protected; less scandal. |
-| **Pious** `pious` | Listens to the clergy. So do the soldiers under them. | Piety +35 | — | Linked to the clergy; responds to religious appeals. |
-| **Ascetic** `ascetic` | Lives simply and wants little. | Bribe Susceptibility -20, Wealth -5 | — | Money has little effect. |
+| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |
+|---|---|---|---|---|---|
+| **Incorruptible** `incorruptible` | public | Cannot be bought. Has tried to arrest those who tried. | Bribe Susceptibility -40, Blackmail Vulnerability -15 | Corrupt | Bribes fail; may report bribe attempts. |
+| **Devoted Spouse** `devoted_spouse` | public | Family comes first. | Blackmail Vulnerability -10 | Womanizer | Family can be threatened or protected; less scandal. |
+| **Pious** `pious` | public | Listens to the clergy. So do the soldiers under them. | Piety +35 | — | Linked to the clergy; responds to religious appeals. |
+| **Ascetic** `ascetic` | public | Lives simply and wants little. | Bribe Susceptibility -20, Wealth -5 | — | Money has little effect. |
 
 ### 3.6 Background (14)
 Where the character comes from and what they have done.
 
-| Trait | Description | Modifiers | Opposites | Gameplay intent |
-|---|---|---|---|---|
-| **War Veteran** `war_veteran` | Has seen real fighting. | Courage +10, Popularity with Troops +15 | — | Respected by soldiers; steadier under fire. |
-| **War Hero** `war_hero` | Decorated and famous for it. | Popularity with Troops +25, Public Reputation +20 | — | Strong figurehead; dangerous rival. |
-| **Desk Officer** `desk_officer` | Has commanded nothing but paperwork. | Popularity with Troops -15, Competence +5 | — | Good planner, weak field commander. |
-| **Trained in the West** `trained_west` | Graduated from a Western-bloc military academy. | — | Trained in the East | Contacts with Western-bloc advisers and agents. |
-| **Trained in the East** `trained_east` | Graduated from an Eastern-bloc military academy. | — | Trained in the West | Contacts with Eastern-bloc advisers and agents. |
-| **Old Money** `old_money` | Born into land, titles or capital. | Wealth +30, Bribe Susceptibility -10 | Self-Made | Can fund the plot; tied to the old elites. |
-| **Self-Made** `self_made` | Rose from nothing by their own effort. | Ambition +10 | Old Money | Resents inherited privilege. |
-| **Rural Origin** `rural_origin` | Grew up in a village far from the capital. | Popularity with Troops +5 | — | Connection to conscripts and provincial populations. |
-| **Minority Origin** `minority_origin` | Belongs to an ethnic or religious minority. | — | — | Bridge to minority communities; target of bigots and purges. |
-| **Well-Connected** `well_connected` | Knows everyone worth knowing. | Recruitment Difficulty -10, Leak Risk +5 | Loner | Reveals other characters; more contacts, more exposure. |
-| **Loner** `loner` | Has few friends and wants fewer. | Leak Risk -10, Charisma -5 | Well-Connected | Hard to trace; brings no network. |
-| **Nepotist** `nepotist` | Every relative has a post. | Public Reputation -10 | — | Family network can be used or exposed. |
-| **Soldier's Officer** `popular_with_troops` | Eats with the ranks; the soldiers would follow them anywhere. | Popularity with Troops +30 | Despised by the Ranks | Units follow this commander even against orders. |
-| **Despised by the Ranks** `despised_by_troops` | Soldiers obey only while someone is watching. | Popularity with Troops -30 | Soldier's Officer | Units may split or refuse orders on coup night. |
+| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |
+|---|---|---|---|---|---|
+| **War Veteran** `war_veteran` | public | Has seen real fighting. | Courage +10, Popularity with Troops +15 | — | Respected by soldiers; steadier under fire. |
+| **War Hero** `war_hero` | public | Decorated and famous for it. | Popularity with Troops +25, Public Reputation +20 | — | Strong figurehead; dangerous rival. |
+| **Desk Officer** `desk_officer` | public | Has commanded nothing but paperwork. | Popularity with Troops -15, Competence +5 | — | Good planner, weak field commander. |
+| **Trained in the West** `trained_west` | public | Graduated from a Western-bloc military academy. | — | Trained in the East | Contacts with Western-bloc advisers and agents. |
+| **Trained in the East** `trained_east` | public | Graduated from an Eastern-bloc military academy. | — | Trained in the West | Contacts with Eastern-bloc advisers and agents. |
+| **Old Money** `old_money` | public | Born into land, titles or capital. | Wealth +30, Bribe Susceptibility -10 | Self-Made | Can fund the plot; tied to the old elites. |
+| **Self-Made** `self_made` | public | Rose from nothing by their own effort. | Ambition +10 | Old Money | Resents inherited privilege. |
+| **Rural Origin** `rural_origin` | public | Grew up in a village far from the capital. | Popularity with Troops +5 | — | Connection to conscripts and provincial populations. |
+| **Minority Origin** `minority_origin` | public | Belongs to an ethnic or religious minority. | — | — | Bridge to minority communities; target of bigots and purges. |
+| **Well-Connected** `well_connected` | public | Knows everyone worth knowing. | Recruitment Difficulty -10, Leak Risk +5 | Loner | Reveals other characters; more contacts, more exposure. |
+| **Loner** `loner` | public | Has few friends and wants fewer. | Leak Risk -10, Charisma -5 | Well-Connected | Hard to trace; brings no network. |
+| **Nepotist** `nepotist` | public | Every relative has a post. | Public Reputation -10 | — | Family network can be used or exposed. |
+| **Soldier's Officer** `popular_with_troops` | public | Eats with the ranks; the soldiers would follow them anywhere. | Popularity with Troops +30 | Despised by the Ranks | Units follow this commander even against orders. |
+| **Despised by the Ranks** `despised_by_troops` | public | Soldiers obey only while someone is watching. | Popularity with Troops -30 | Soldier's Officer | Units may split or refuse orders on coup night. |
 
 ### 3.7 Health (3)
 Physical condition.
 
-| Trait | Description | Modifiers | Opposites | Gameplay intent |
-|---|---|---|---|---|
-| **Chronically Ill** `chronically_ill` | Visits clinics abroad more than the office. | Health -30 | Robust | May die or be absent; trips abroad create windows. |
-| **Robust** `robust` | Never misses a day. | Health +20 | Chronically Ill | — |
-| **Old Wound** `wounded` | Carries shrapnel from an old campaign. | Health -10, Popularity with Troops +5 | — | — |
+| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |
+|---|---|---|---|---|---|
+| **Chronically Ill** `chronically_ill` | 🔒 secret | Visits clinics abroad more than the office. | Health -30 | Robust | May die or be absent; trips abroad create windows. |
+| **Robust** `robust` | public | Never misses a day. | Health +20 | Chronically Ill | — |
+| **Old Wound** `wounded` | public | Carries shrapnel from an old campaign. | Health -10, Popularity with Troops +5 | — | — |
 
 ## 4. Factions (37)
 
@@ -294,3 +296,24 @@ country, `superpower` = each superpower.
 | **National Press** | `national_press` | home | Journalist, titled Editor-in-Chief | 4–8: Editor, Correspondent, Reporter |
 | **Opposition** | `opposition` | home | Opposition Leader, titled Party Leader | 3–8: Deputy, Activist |
 | **Intelligence Service** | `foreign_service` | superpower | Chief of a Foreign Service, titled Director | 8–14: Station Chief, Case Officer |
+
+## 6. Opportunities (10)
+
+Leads that come to the service over time (GDD §8.0). Fields: `targets` (home / foreign / any),
+`weight` (how often), `text` and `source` (with `{target}` and `{place}`), `places`, `observe`
+(attributes the report covers), `quality` (higher = less noise), `reveal_traits` and
+`reveal_chance` (secret traits it can uncover), `trigger_traits` (secrets that make the lead more
+likely to come up about someone), `duration_days`, `expires_days`.
+
+| Opportunity | Targets | Observes | Can reveal | Duration / expires |
+|---|---|---|---|---|
+| **A Talkative Waiter**<br>A waiter at {place} says {target} dines there most evenings and talks freely after a few drinks. The waiter will report what they overhear. | any | Leak Risk, Honesty, Loyalty to Regime, Ambition | Heavy Drinker, Womanizer, Misogynist, Bigot (60%) | 10 d / 7 d |
+| **An Unhappy Driver**<br>The driver of {target} is unhappy about the pay and willing to talk about where the car goes, and who gets in. | any | Loyalty to Regime, Ambition, Courage, Wealth | Womanizer, Corrupt, Gambler, Addict, Treacherous (60%) | 14 d / 6 d |
+| **A Bank Clerk**<br>A clerk at {place} can copy the account statements of {target}. | home | Wealth, Bribe Susceptibility, Blackmail Vulnerability | Corrupt, Greedy, Gambler (80%) | 7 d / 5 d |
+| **A Medical File**<br>A nurse at {place} has access to the medical file of {target}. | home | Health | Chronically Ill, Addict (90%) | 5 d / 6 d |
+| **An Old Classmate**<br>One of our officers was at the academy with {target} and could renew the friendship over the coming weeks. | home | Courage, Ambition, Honesty, Competence, Vengefulness | Ambitious, Cowardly, Deceitful, Vengeful, Opportunist, Cynical, Treacherous (50%) | 21 d / 10 d |
+| **A Window for a Phone Tap**<br>Engineers at the telephone exchange can tap the home line of {target} for two weeks without anyone noticing. | home | Loyalty to Regime, Leak Risk, Honesty, Momentum Sensitivity, Willingness to Use Force | Treacherous, Deceitful, Womanizer, Paranoid, Ruthless, Sadistic (50%) | 14 d / 4 d |
+| **An Embassy Reception**<br>{target} will attend a reception at {place}. Our officers there can observe and make conversation. | foreign | Charisma, Public Reputation, Discipline, Piety, Ambition | Heavy Drinker, Misogynist, Bigot, Ambitious (40%) | 2 d / 5 d |
+| **A Jealous Rival**<br>A rival of {target} offers to tell us everything they know. The account may be coloured by spite. | any | Competence, Honesty, Loyalty to Regime, Bribe Susceptibility | Corrupt, Treacherous, Greedy (40%) | 3 d / 7 d |
+| **The Press Archive**<br>Our analysts can comb the newspaper archives for everything printed about {target}. | any | Public Reputation, Popularity with Troops, Charisma, Piety | — (0%) | 4 d / 10 d |
+| **A Worried Housekeeper**<br>The housekeeper of {target} has a son in prison. In exchange for help with his case, she would tell us about the household. | home | Honesty, Vengefulness, Wealth, Health | Womanizer, Addict, Heavy Drinker, Sadistic (70%) | 10 d / 5 d |

@@ -88,3 +88,25 @@ func test_attributes_have_observability() -> void:
 	for a in registry.get_all("character_attributes"):
 		var o := float(a.get("observability", -1.0))
 		assert_true(o >= 0.0 and o <= 1.0, "attribute '%s' needs observability between 0 and 1" % a["id"])
+
+
+func test_traits_have_visibility() -> void:
+	for t in registry.get_all("traits"):
+		assert_true(["public", "secret"].has(t.get("visibility")), "trait '%s' needs visibility public or secret" % t["id"])
+
+
+func test_opportunity_templates_are_valid() -> void:
+	assert_true(registry.get_all("opportunities").size() > 0, "no opportunities")
+	for o in registry.get_all("opportunities"):
+		var id: String = o["id"]
+		assert_true(["home", "foreign", "any"].has(o.get("targets")), "'%s' has unknown targets" % id)
+		assert_true(str(o.get("text", "")).contains("{target}"), "'%s' text should mention {target}" % id)
+		for a in o.get("observe", []):
+			assert_false(registry.get_entry("character_attributes", a).is_empty(), "'%s' observes unknown attribute '%s'" % [id, a])
+		for t in o.get("reveal_traits", []) + o.get("trigger_traits", []):
+			var entry := registry.get_entry("traits", t)
+			assert_false(entry.is_empty(), "'%s' uses unknown trait '%s'" % [id, t])
+			assert_eq(entry.get("visibility"), "secret", "'%s' lists '%s', which is not secret" % [id, t])
+		if str(o.get("text", "")).contains("{place}") or str(o.get("source", "")).contains("{place}"):
+			assert_false(o.get("places", []).is_empty(), "'%s' uses {place} but has no places" % id)
+		assert_true(int(o.get("duration_days", 0)) > 0 and int(o.get("expires_days", 0)) > 0, "'%s' needs durations" % id)

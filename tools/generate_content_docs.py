@@ -70,7 +70,8 @@ def main():
     w("| File | Contents |")
     w("|---|---|")
     w("| `data/character_attributes.json` | Attribute definitions: `id`, `name`, `min`, `max`, `observability` (0–1: how easy it is to find out), `description` |")
-    w("| `data/traits.json` | Traits: `id`, `name`, `category`, `description`, `modifiers`, `opposites`, `gameplay` |")
+    w("| `data/traits.json` | Traits: `id`, `name`, `category`, `visibility`, `description`, `modifiers`, `opposites`, `gameplay` |")
+    w("| `data/opportunities.json` | Opportunity templates (§6) |")
     w("| `data/factions.json` | Factions: `id`, `name`, `category`, `description` |")
     w("| `data/groups.json` | Groups: `id`, `name`, `scope`, `description`, `commander_role`, `commander_titles`, `member_titles`, `member_count` |")
     w("")
@@ -80,6 +81,7 @@ def main():
     w("| `id` | Unique key used in code and saves. Never rename once used. |")
     w("| `name` | Display name. |")
     w("| `category` | One of the categories in §3. |")
+    w("| `visibility` | `public`: always known to the player. `secret`: hidden until discovered (GDD §3.5). |")
     w("| `description` | Flavour text shown on the dossier card. |")
     w("| `modifiers` | Attribute → points added to the character's base value (clamped to the attribute range). |")
     w("| `opposites` | Trait ids that cannot coexist with this one. Must be listed on both sides. |")
@@ -118,12 +120,12 @@ def main():
         w(f"### 3.{i} {title} ({len(items)})")
         w(desc)
         w("")
-        w("| Trait | Description | Modifiers | Opposites | Gameplay intent |")
-        w("|---|---|---|---|---|")
+        w("| Trait | Visibility | Description | Modifiers | Opposites | Gameplay intent |")
+        w("|---|---|---|---|---|---|")
         for t in items:
             mods = ", ".join(f"{attr_names[k]} {v:+d}" for k, v in t["modifiers"].items()) or "—"
             opp = ", ".join(names[o] for o in t["opposites"]) or "—"
-            w(f"| **{cell(t['name'])}** `{t['id']}` | {cell(t['description'])} | {cell(mods)} | {cell(opp)} | {cell(t['gameplay'] or '—')} |")
+            w(f"| **{cell(t['name'])}** `{t['id']}` | {'🔒 secret' if t.get('visibility') == 'secret' else 'public'} | {cell(t['description'])} | {cell(mods)} | {cell(opp)} | {cell(t['gameplay'] or '—')} |")
         w("")
 
     w(f"## 4. Factions ({len(factions)})")
@@ -158,6 +160,23 @@ def main():
         commander = f"{roles.get(g['commander_role'], g['commander_role'])}, titled {' / '.join(g['commander_titles'])}"
         members = f"{g['member_count'][0]}–{g['member_count'][1]}: {', '.join(g['member_titles'])}"
         w(f"| **{cell(g['name'])}** | `{g['id']}` | {g['scope']} | {cell(commander)} | {cell(members)} |")
+    w("")
+
+    opportunities = load("opportunities")
+    w(f"## 6. Opportunities ({len(opportunities)})")
+    w("")
+    w("Leads that come to the service over time (GDD §8.0). Fields: `targets` (home / foreign / any),")
+    w("`weight` (how often), `text` and `source` (with `{target}` and `{place}`), `places`, `observe`")
+    w("(attributes the report covers), `quality` (higher = less noise), `reveal_traits` and")
+    w("`reveal_chance` (secret traits it can uncover), `trigger_traits` (secrets that make the lead more")
+    w("likely to come up about someone), `duration_days`, `expires_days`.")
+    w("")
+    w("| Opportunity | Targets | Observes | Can reveal | Duration / expires |")
+    w("|---|---|---|---|---|")
+    for o in opportunities:
+        obs = ", ".join(attr_names[a] for a in o["observe"]) or "—"
+        rev = ", ".join(names[t] for t in o["reveal_traits"]) or "—"
+        w(f"| **{cell(o['name'])}**<br>{cell(o['text'])} | {o['targets']} | {cell(obs)} | {cell(rev)} ({int(o['reveal_chance']*100)}%) | {o['duration_days']} d / {o['expires_days']} d |")
     w("")
 
     OUT.write_text("\n".join(out), encoding="utf-8")

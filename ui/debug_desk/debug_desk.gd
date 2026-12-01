@@ -1,6 +1,6 @@
 extends Control
-## Temporary debug screen: the clock with pause and speed controls, and a
-## browser for the generated world (countries, characters, dossiers).
+## Temporary debug screen: the clock with pause and speed controls, a browser
+## for the generated world, the opportunities that come in, and reports.
 ## Keys: Space = pause/resume, 1-4 = speed.
 
 var _clock_label: Label
@@ -8,16 +8,21 @@ var _pause_button: Button
 var _speed_buttons: Array[Button] = []
 var _country_list: ItemList
 var _character_list: ItemList
+var _opportunity_list: ItemList
+var _report_list: ItemList
+var _accept_button: Button
+var _decline_button: Button
+var _reveal_check: CheckBox
 var _details: RichTextLabel
 var _status_label: Label
-var _investigate_button: Button
-var _reveal_check: CheckBox
-var _intel_label: Label
-## The character whose dossier is shown (a group's commander for groups).
-var _selected_character_id: String = ""
+
 var _country_ids: Array[String] = []
 ## Each entry: {"kind": "character" or "group", "id": ...}
 var _entries: Array[Dictionary] = []
+var _opportunity_ids: Array[int] = []
+var _report_ids: Array[int] = []
+## What the details panel shows, so it can be refreshed: {"kind": ..., "id": ...}
+var _shown: Dictionary = {}
 
 
 func _ready() -> void:
@@ -35,7 +40,6 @@ func _ready() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
 	margin.add_child(root)
-
 	root.add_child(_build_top_bar())
 
 	var columns := HBoxContainer.new()
@@ -43,29 +47,31 @@ func _ready() -> void:
 	columns.add_theme_constant_override("separation", 10)
 	root.add_child(columns)
 
-	_country_list = _make_list(columns, 0.8)
+	# Left: countries, opportunities, reports.
+	var left := _make_column(columns, 0.9)
+	_country_list = _make_list(left, "COUNTRIES", 1.0)
 	_country_list.item_selected.connect(_on_country_selected)
-	_character_list = _make_list(columns, 1.0)
+	_opportunity_list = _make_list(left, "OPPORTUNITIES", 1.0)
+	_opportunity_list.item_selected.connect(_on_opportunity_selected)
+	var buttons := HBoxContainer.new()
+	left.add_child(buttons)
+	_accept_button = _make_button(buttons, "Accept", _on_accept_pressed)
+	_decline_button = _make_button(buttons, "Decline", _on_decline_pressed)
+	_report_list = _make_list(left, "REPORTS", 0.8)
+	_report_list.item_selected.connect(_on_report_selected)
+
+	# Middle: people of the selected country.
+	var middle := _make_column(columns, 1.0)
+	_character_list = _make_list(middle, "PEOPLE", 1.0)
 	_character_list.item_selected.connect(_on_character_selected)
 
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_stretch_ratio = 1.4
-	columns.add_child(right)
-
-	var intel_bar := HBoxContainer.new()
-	intel_bar.add_theme_constant_override("separation", 8)
-	right.add_child(intel_bar)
-	_investigate_button = _make_button(intel_bar, "Investigate (7 days)", _on_investigate_pressed)
+	# Right: details.
+	var right := _make_column(columns, 1.4)
 	_reveal_check = CheckBox.new()
-	_reveal_check.text = "Reveal true values (debug)"
+	_reveal_check.text = "Reveal hidden truth (debug)"
 	_reveal_check.add_theme_color_override("font_color", Palette.INK_FADED)
 	_reveal_check.toggled.connect(func(_on: bool) -> void: _refresh_details())
-	intel_bar.add_child(_reveal_check)
-	_intel_label = Label.new()
-	_intel_label.add_theme_color_override("font_color", Palette.ACCENT)
-	right.add_child(_intel_label)
-
+	right.add_child(_reveal_check)
 	_details = RichTextLabel.new()
 	_details.bbcode_enabled = true
 	_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -78,40 +84,48 @@ func _ready() -> void:
 
 	EventBus.time_advanced.connect(func(_tick: int) -> void: _refresh_clock())
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
-	EventBus.intel_updated.connect(_on_intel_updated)
+	EventBus.opportunities_changed.connect(_fill_opportunities)
+	EventBus.report_received.connect(_on_report_received)
 	EventBus.game_ended.connect(func() -> void: _status_label.text = "The game has ended.")
 
 	_fill_countries()
+	_fill_opportunities()
+	_fill_reports()
 	_refresh_clock()
-	_refresh_intel_bar()
 	var home_index := _country_ids.find(GameState.session.world.home_country_id)
 	if home_index >= 0:
 		_country_list.select(home_index)
 		_on_country_selected(home_index)
 
 
+# --- Building blocks ---------------------------------------------------------
+
 func _build_top_bar() -> HBoxContainer:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
-
 	_clock_label = Label.new()
 	_clock_label.custom_minimum_size = Vector2(340, 0)
 	_clock_label.add_theme_font_size_override("font_size", 20)
 	_clock_label.add_theme_color_override("font_color", Palette.INK)
 	bar.add_child(_clock_label)
-
 	_pause_button = _make_button(bar, "Pause", GameState.toggle_pause)
 	for i in range(1, GameState.MAX_SPEED + 1):
 		_speed_buttons.append(_make_button(bar, ">".repeat(i), GameState.set_speed.bind(i)))
 	_make_button(bar, "+1 day", GameState.advance_hours.bind(24))
-
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(spacer)
-
 	_make_button(bar, "Save", _on_save_pressed)
 	_make_button(bar, "Main Menu", PhaseManager.return_to_main_menu)
 	return bar
+
+
+func _make_column(parent: Node, ratio: float) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_stretch_ratio = ratio
+	parent.add_child(column)
+	return column
 
 
 func _make_button(parent: Node, text: String, callback: Callable) -> Button:
@@ -122,9 +136,13 @@ func _make_button(parent: Node, text: String, callback: Callable) -> Button:
 	return button
 
 
-func _make_list(parent: Node, ratio: float) -> ItemList:
+func _make_list(parent: Node, heading: String, ratio: float) -> ItemList:
+	var label := Label.new()
+	label.text = heading
+	label.add_theme_color_override("font_color", Palette.INK_FADED)
+	parent.add_child(label)
 	var list := ItemList.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.size_flags_stretch_ratio = ratio
 	parent.add_child(list)
 	return list
@@ -153,6 +171,8 @@ func _refresh_clock() -> void:
 		_speed_buttons[i].disabled = (i + 1) == GameState.speed
 
 
+# --- Lists -------------------------------------------------------------------
+
 func _fill_countries() -> void:
 	var world: World = GameState.session.world
 	_country_list.clear()
@@ -167,12 +187,49 @@ func _fill_countries() -> void:
 		_country_ids.append(c.id)
 
 
+func _fill_opportunities() -> void:
+	var board: OpportunityBoard = GameState.session.opportunities
+	_opportunity_list.clear()
+	_opportunity_ids.clear()
+	for o: Dictionary in board.entries.values():
+		var prefix := "[working] " if o["status"] == OpportunityBoard.IN_PROGRESS else ""
+		_opportunity_list.add_item(prefix + str(o["title"]))
+		_opportunity_ids.append(int(o["id"]))
+	_update_opportunity_buttons()
+	if _shown.get("kind") == "opportunity":
+		_refresh_details()
+
+
+func _fill_reports() -> void:
+	var knowledge: Knowledge = GameState.session.knowledge
+	_report_list.clear()
+	_report_ids.clear()
+	for i in range(knowledge.reports.size() - 1, -1, -1):   # newest first
+		var r := knowledge.reports[i]
+		_report_list.add_item("%s  %s" % [GameState.session.date_at(r["tick"]).format_iso(), r["title"]])
+		_report_ids.append(int(r["id"]))
+
+
+func _update_opportunity_buttons() -> void:
+	var o := _selected_opportunity()
+	var open: bool = not o.is_empty() and o["status"] == OpportunityBoard.OPEN
+	_accept_button.disabled = not open
+	_decline_button.disabled = not open
+
+
+func _selected_opportunity() -> Dictionary:
+	if _shown.get("kind") != "opportunity":
+		return {}
+	return GameState.session.opportunities.get_opportunity(int(_shown["id"]))
+
+
+# --- Selection ---------------------------------------------------------------
+
 func _on_country_selected(index: int) -> void:
 	var world: World = GameState.session.world
 	var country := world.get_country(_country_ids[index])
 	_character_list.clear()
 	_entries.clear()
-	# Individuals who are not group commanders: the leader and the player.
 	var commanders := {}
 	for g in world.groups_in(country.id):
 		commanders[g.commander_id] = true
@@ -182,78 +239,79 @@ func _on_country_selected(index: int) -> void:
 		var label := c.display_name()
 		if c.id == world.player_character_id:
 			label += "  (YOU)"
-		_add_entry(label, "character", c.id)
+		_character_list.add_item(label)
+		_entries.append({"kind": "character", "id": c.id})
 	for g in world.groups_in(country.id):
 		var commander := world.get_character(g.commander_id)
-		_add_entry("%s — %s  (+%d)" % [g.name, commander.display_name(), g.member_names.size()], "group", g.id)
-	_details.text = _describe_country(country)
-	_selected_character_id = ""
-	_refresh_intel_bar()
-
-
-func _add_entry(label: String, kind: String, id: String) -> void:
-	_character_list.add_item(label)
-	_entries.append({"kind": kind, "id": id})
+		_character_list.add_item("%s — %s  (+%d)" % [g.name, commander.display_name(), g.member_names.size()])
+		_entries.append({"kind": "group", "id": g.id})
+	_show({"kind": "country", "id": country.id})
 
 
 func _on_character_selected(index: int) -> void:
-	var world: World = GameState.session.world
-	var entry := _entries[index]
-	if entry["kind"] == "group":
-		_selected_character_id = world.get_group(entry["id"]).commander_id
-	else:
-		_selected_character_id = entry["id"]
+	_show(_entries[index])
+
+
+func _on_opportunity_selected(index: int) -> void:
+	_show({"kind": "opportunity", "id": _opportunity_ids[index]})
+
+
+func _on_report_selected(index: int) -> void:
+	_show({"kind": "report", "id": _report_ids[index]})
+
+
+func _show(what: Dictionary) -> void:
+	_shown = what
 	_refresh_details()
+	_update_opportunity_buttons()
 
 
 func _refresh_details() -> void:
-	var selected := _character_list.get_selected_items()
-	if selected.is_empty():
-		return
 	var world: World = GameState.session.world
-	var entry := _entries[selected[0]]
-	if entry["kind"] == "group":
-		_details.text = _describe_group(world.get_group(entry["id"]))
-	else:
-		_details.text = _describe_character(world.get_character(entry["id"]))
-	_refresh_intel_bar()
+	match _shown.get("kind", ""):
+		"country":
+			_details.text = _describe_country(world.get_country(_shown["id"]))
+		"character":
+			_details.text = _describe_character(world.get_character(_shown["id"]))
+		"group":
+			_details.text = _describe_group(world.get_group(_shown["id"]))
+		"opportunity":
+			_details.text = _describe_opportunity(GameState.session.opportunities.get_opportunity(_shown["id"]))
+		"report":
+			_details.text = _describe_report(int(_shown["id"]))
+		_:
+			_details.text = ""
 
 
-func _refresh_intel_bar() -> void:
-	var s: GameSession = GameState.session
-	_investigate_button.disabled = _selected_character_id == "" \
-			or _selected_character_id == s.world.player_character_id \
-			or s.knowledge.is_pending(_selected_character_id)
-	if _selected_character_id != "" and s.knowledge.is_pending(_selected_character_id):
-		var due := s.date_at(int(s.knowledge.pending[_selected_character_id]))
-		_intel_label.text = "Investigation under way. Report due %s." % due.format_long()
-	else:
-		_intel_label.text = ""
+# --- Descriptions ------------------------------------------------------------
+
+func _heading(text: String) -> String:
+	return "[b][font_size=22]%s[/font_size][/b]" % text
 
 
-func _on_investigate_pressed() -> void:
-	if GameState.investigations.start(_selected_character_id):
-		_refresh_intel_bar()
-
-
-func _on_intel_updated(character_id: String) -> void:
-	var c := GameState.session.world.get_character(character_id)
-	_status_label.text = "Report received on %s." % c.display_name()
-	if character_id == _selected_character_id:
-		_refresh_details()
-	else:
-		_refresh_intel_bar()
+func _describe_country(c: Country) -> String:
+	var leader := GameState.session.world.get_character(c.leader_id)
+	var lines: Array[String] = [
+		_heading(c.name),
+		"Capital: %s" % c.capital,
+		"Regime: %s" % Data.get_entry("regime_types", c.regime_type).get("name", c.regime_type),
+		"Bloc: %s" % Data.get_entry("blocs", c.bloc).get("name", c.bloc),
+		"Culture: %s" % Data.get_entry("cultures", c.culture_id).get("name", c.culture_id),
+		"Population: %.1f million" % c.population_millions,
+		"Stability %d · Wealth %d · Counter-intelligence %d" % [c.stability, c.wealth, c.counterintel_strength],
+		"Leader: %s" % (leader.display_name() if leader != null else "—"),
+	]
+	return "\n".join(lines)
 
 
 func _describe_group(g: Group) -> String:
-	var world: World = GameState.session.world
 	var lines: Array[String] = [
-		"[b][font_size=22]%s[/font_size][/b]" % g.name,
+		_heading(g.name),
 		"[i]%s[/i]" % Data.get_entry("groups", g.type_id).get("description", ""),
 		"%d people" % g.size(),
 		"",
 		"[b]COMMANDER[/b]",
-		_describe_character(world.get_character(g.commander_id)),
+		_describe_character(GameState.session.world.get_character(g.commander_id)),
 		"",
 		"[b]Members[/b] [color=#5a554c](background, no dossier)[/color]",
 	]
@@ -262,27 +320,12 @@ func _describe_group(g: Group) -> String:
 	return "\n".join(lines)
 
 
-func _describe_country(c: Country) -> String:
-	var world: World = GameState.session.world
-	var leader := world.get_character(c.leader_id)
-	var lines: Array[String] = [
-		"[b][font_size=22]%s[/font_size][/b]" % c.name,
-		"Capital: %s" % c.capital,
-		"Regime: %s" % Data.get_entry("regime_types", c.regime_type).get("name", c.regime_type),
-		"Bloc: %s" % Data.get_entry("blocs", c.bloc).get("name", c.bloc),
-		"Culture: %s" % Data.get_entry("cultures", c.culture_id).get("name", c.culture_id),
-		"Population: %.1f million" % c.population_millions,
-		"Stability %d · Wealth %d · Counter-intelligence %d" % [c.stability, c.wealth, c.counterintel_strength],
-		"Leader: %s" % (leader.display_name() if leader != null else "—"),
-		"Detail level: %s" % Country.Detail.find_key(c.detail),
-	]
-	return "\n".join(lines)
-
-
 func _describe_character(c: Character) -> String:
 	var world: World = GameState.session.world
+	var knowledge: Knowledge = GameState.session.knowledge
+	var reveal := _reveal_check.button_pressed
 	var lines: Array[String] = [
-		"[b][font_size=22]%s[/font_size][/b]" % c.display_name(),
+		_heading(c.display_name()),
 		"%s, %s" % [Data.get_entry("roles", c.role).get("name", c.role), world.get_country(c.country_id).name],
 		"%s, age %d" % [c.gender.capitalize(), c.age_in(GameState.session.date.year)],
 		"",
@@ -290,23 +333,87 @@ func _describe_character(c: Character) -> String:
 	]
 	for f in c.faction_ids:
 		lines.append("  " + str(Data.get_entry("factions", f).get("name", f)))
+
 	lines.append("")
 	lines.append("[b]Traits[/b]")
 	for t in c.trait_ids:
 		var entry := Data.get_entry("traits", t)
-		lines.append("  %s — [i]%s[/i]" % [entry.get("name", t), entry.get("description", "")])
+		var known := knowledge.knows_trait(c.id, entry)
+		if known or reveal:
+			var line := "  %s — [i]%s[/i]" % [entry.get("name", t), entry.get("description", "")]
+			if not known:
+				line = "[color=#8b1a1a]%s  [hidden][/color]" % line
+			elif entry.get("visibility") == "secret":
+				line += "  [color=#8b1a1a](secret, discovered)[/color]"
+			lines.append(line)
+	if c.id != world.player_character_id:
+		lines.append("  [color=#5a554c]Other secrets may remain undiscovered.[/color]")
+
 	lines.append("")
 	lines.append("[b]Assessment[/b]")
-	var knowledge: Knowledge = GameState.session.knowledge
 	for a in Data.get_all("character_attributes"):
 		var assessment := knowledge.describe(c.id, a)
 		var text := "  %s: %s" % [a["name"], assessment]
 		if assessment == Likelihood.UNKNOWN:
 			text = "[color=#5a554c]%s[/color]" % text
-		if _reveal_check.button_pressed:
+		if reveal:
 			text += "  [color=#8b1a1a][true: %d][/color]" % c.get_attribute(str(a["id"]))
 		lines.append(text)
+
+	var reports := knowledge.reports_on(c.id)
+	if not reports.is_empty():
+		lines.append("")
+		lines.append("[b]Reports[/b]")
+		for r in reports:
+			lines.append("  %s: %s" % [GameState.session.date_at(r["tick"]).format_long(), str(r["body"]).replace("\n", " ")])
 	return "\n".join(lines)
+
+
+func _describe_opportunity(o: Dictionary) -> String:
+	if o.is_empty():
+		return "[i]This opportunity is gone.[/i]"
+	var s: GameSession = GameState.session
+	var template := Data.get_entry("opportunities", o["template"])
+	var lines: Array[String] = [_heading(str(template.get("name", ""))), "", str(o["text"]), ""]
+	if o["status"] == OpportunityBoard.OPEN:
+		lines.append("Takes %d days if accepted." % int(template.get("duration_days", 0)))
+		lines.append("[color=#8b1a1a]Expires %s.[/color]" % s.date_at(int(o["expires"])).format_long())
+	else:
+		lines.append("[color=#8b1a1a]Under way. Report due %s.[/color]" % s.date_at(int(o["completes"])).format_long())
+	return "\n".join(lines)
+
+
+func _describe_report(id: int) -> String:
+	for r in GameState.session.knowledge.reports:
+		if int(r["id"]) == id:
+			var date := GameState.session.date_at(r["tick"]).format_long()
+			return "%s\n%s\n\n%s" % [_heading(str(r["title"])), date, r["body"]]
+	return ""
+
+
+# --- Actions -----------------------------------------------------------------
+
+func _on_accept_pressed() -> void:
+	var o := _selected_opportunity()
+	if not o.is_empty() and GameState.opportunities.accept(int(o["id"])):
+		_status_label.text = "Accepted: %s" % o["title"]
+		_fill_opportunities()
+
+
+func _on_decline_pressed() -> void:
+	var o := _selected_opportunity()
+	if not o.is_empty() and GameState.opportunities.decline(int(o["id"])):
+		_status_label.text = "Declined: %s" % o["title"]
+		_shown = {}
+		_details.text = ""
+		_fill_opportunities()
+
+
+func _on_report_received(report: Dictionary) -> void:
+	_status_label.text = "Report received: %s" % report["title"]
+	_fill_reports()
+	if _shown.get("kind") in ["character", "group"]:
+		_refresh_details()
 
 
 func _on_save_pressed() -> void:

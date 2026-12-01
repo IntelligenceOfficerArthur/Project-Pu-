@@ -1,0 +1,298 @@
+[
+    {
+        "id": "talkative_waiter",
+        "name": "A Talkative Waiter",
+        "targets": "any",
+        "weight": 3,
+        "text": "A waiter at {place} says {target} dines there most evenings and talks freely after a few drinks. The waiter will report what they overhear.",
+        "source": "a waiter at {place}",
+        "places": [
+            "the Hotel Metropol",
+            "the Officers' Club",
+            "the Café Central",
+            "the Grand Hotel bar"
+        ],
+        "observe": [
+            "leak_risk",
+            "honesty",
+            "loyalty_to_regime",
+            "ambition"
+        ],
+        "quality": 0.8,
+        "reveal_traits": [
+            "heavy_drinker",
+            "womanizer",
+            "misogynist",
+            "bigot"
+        ],
+        "reveal_chance": 0.6,
+        "trigger_traits": [
+            "heavy_drinker",
+            "womanizer"
+        ],
+        "duration_days": 10,
+        "expires_days": 7
+    },
+    {
+        "id": "unhappy_driver",
+        "name": "An Unhappy Driver",
+        "targets": "any",
+        "weight": 2,
+        "text": "The driver of {target} is unhappy about the pay and willing to talk about where the car goes, and who gets in.",
+        "source": "the driver of {target}",
+        "places": [],
+        "observe": [
+            "loyalty_to_regime",
+            "ambition",
+            "courage",
+            "wealth"
+        ],
+        "quality": 1.0,
+        "reveal_traits": [
+            "womanizer",
+            "corrupt",
+            "gambler",
+            "addict",
+            "treacherous"
+        ],
+        "reveal_chance": 0.6,
+        "trigger_traits": [
+            "womanizer",
+            "corrupt",
+            "gambler"
+        ],
+        "duration_days": 14,
+        "expires_days": 6
+    },
+    {
+        "id": "bank_clerk",
+        "name": "A Bank Clerk",
+        "targets": "home",
+        "weight": 2,
+        "text": "A clerk at {place} can copy the account statements of {target}.",
+        "source": "a clerk at {place}",
+        "places": [
+            "the National Bank",
+            "the Commercial Bank",
+            "a private bank in the capital"
+        ],
+        "observe": [
+            "wealth",
+            "bribe_susceptibility",
+            "blackmail_vulnerability"
+        ],
+        "quality": 1.2,
+        "reveal_traits": [
+            "corrupt",
+            "greedy",
+            "gambler"
+        ],
+        "reveal_chance": 0.8,
+        "trigger_traits": [
+            "corrupt",
+            "greedy",
+            "gambler"
+        ],
+        "duration_days": 7,
+        "expires_days": 5
+    },
+    {
+        "id": "medical_file",
+        "name": "A Medical File",
+        "targets": "home",
+        "weight": 1,
+        "text": "A nurse at {place} has access to the medical file of {target}.",
+        "source": "a nurse at {place}",
+        "places": [
+            "the Military Hospital",
+            "a private clinic",
+            "the Central Hospital"
+        ],
+        "observe": [
+            "health"
+        ],
+        "quality": 1.5,
+        "reveal_traits": [
+            "chronically_ill",
+            "addict"
+        ],
+        "reveal_chance": 0.9,
+        "trigger_traits": [
+            "chronically_ill",
+            "addict"
+        ],
+        "duration_days": 5,
+        "expires_days": 6
+    },
+    {
+        "id": "old_classmate",
+        "name": "An Old Classmate",
+        "targets": "home",
+        "weight": 2,
+        "text": "One of our officers was at the academy with {target} and could renew the friendship over the coming weeks.",
+        "source": "one of our officers, an old classmate",
+        "places": [],
+        "observe": [
+            "courage",
+            "ambition",
+            "honesty",
+            "competence",
+            "vengefulness"
+        ],
+        "quality": 1.0,
+        "reveal_traits": [
+            "ambitious",
+            "cowardly",
+            "deceitful",
+            "vengeful",
+            "opportunist",
+            "cynical",
+            "treacherous"
+        ],
+        "reveal_chance": 0.5,
+        "trigger_traits": [],
+        "duration_days": 21,
+        "expires_days": 10
+    },
+    {
+        "id": "phone_tap",
+        "name": "A Window for a Phone Tap",
+        "targets": "home",
+        "weight": 1,
+        "text": "Engineers at the telephone exchange can tap the home line of {target} for two weeks without anyone noticing.",
+        "source": "a tap on the home telephone line",
+        "places": [],
+        "observe": [
+            "loyalty_to_regime",
+            "leak_risk",
+            "honesty",
+            "momentum_sensitivity",
+            "willingness_to_use_force"
+        ],
+        "quality": 1.3,
+        "reveal_traits": [
+            "treacherous",
+            "deceitful",
+            "womanizer",
+            "paranoid",
+            "ruthless",
+            "sadistic"
+        ],
+        "reveal_chance": 0.5,
+        "trigger_traits": [
+            "treacherous",
+            "deceitful"
+        ],
+        "duration_days": 14,
+        "expires_days": 4
+    },
+    {
+        "id": "embassy_reception",
+        "name": "An Embassy Reception",
+        "targets": "foreign",
+        "weight": 3,
+        "text": "{target} will attend a reception at {place}. Our officers there can observe and make conversation.",
+        "source": "our officers at a reception at {place}",
+        "places": [
+            "our embassy",
+            "a neutral embassy",
+            "the Foreign Ministry"
+        ],
+        "observe": [
+            "charisma",
+            "public_reputation",
+            "discipline",
+            "piety",
+            "ambition"
+        ],
+        "quality": 0.9,
+        "reveal_traits": [
+            "heavy_drinker",
+            "misogynist",
+            "bigot",
+            "ambitious"
+        ],
+        "reveal_chance": 0.4,
+        "trigger_traits": [
+            "heavy_drinker"
+        ],
+        "duration_days": 2,
+        "expires_days": 5
+    },
+    {
+        "id": "jealous_rival",
+        "name": "A Jealous Rival",
+        "targets": "any",
+        "weight": 2,
+        "text": "A rival of {target} offers to tell us everything they know. The account may be coloured by spite.",
+        "source": "a rival of {target}",
+        "places": [],
+        "observe": [
+            "competence",
+            "honesty",
+            "loyalty_to_regime",
+            "bribe_susceptibility"
+        ],
+        "quality": 0.6,
+        "reveal_traits": [
+            "corrupt",
+            "treacherous",
+            "greedy"
+        ],
+        "reveal_chance": 0.4,
+        "trigger_traits": [],
+        "duration_days": 3,
+        "expires_days": 7
+    },
+    {
+        "id": "press_archive",
+        "name": "The Press Archive",
+        "targets": "any",
+        "weight": 2,
+        "text": "Our analysts can comb the newspaper archives for everything printed about {target}.",
+        "source": "press archives",
+        "places": [],
+        "observe": [
+            "public_reputation",
+            "popularity_with_troops",
+            "charisma",
+            "piety"
+        ],
+        "quality": 1.0,
+        "reveal_traits": [],
+        "reveal_chance": 0.0,
+        "trigger_traits": [],
+        "duration_days": 4,
+        "expires_days": 10
+    },
+    {
+        "id": "housekeeper",
+        "name": "A Worried Housekeeper",
+        "targets": "home",
+        "weight": 1,
+        "text": "The housekeeper of {target} has a son in prison. In exchange for help with his case, she would tell us about the household.",
+        "source": "the housekeeper of {target}",
+        "places": [],
+        "observe": [
+            "honesty",
+            "vengefulness",
+            "wealth",
+            "health"
+        ],
+        "quality": 1.0,
+        "reveal_traits": [
+            "womanizer",
+            "addict",
+            "heavy_drinker",
+            "sadistic"
+        ],
+        "reveal_chance": 0.7,
+        "trigger_traits": [
+            "womanizer",
+            "addict",
+            "sadistic"
+        ],
+        "duration_days": 10,
+        "expires_days": 5
+    }
+]

@@ -10,8 +10,13 @@ extends RefCounted
 
 ## character id -> { attribute id -> [mean, variance] }
 var _estimates: Dictionary = {}
-## character id -> tick when the running investigation reports
-var pending: Dictionary = {}
+## character id -> [trait ids] the service has discovered (secret traits).
+## Public traits (data/traits.json "visibility": "public") are always known.
+var known_traits: Dictionary = {}
+## Intelligence reports received, newest last:
+## {id, tick, character_id, title, body}
+var reports: Array[Dictionary] = []
+var _next_report_id: int = 1
 
 
 ## The prior for an attribute definition (from data/character_attributes.json).
@@ -54,17 +59,46 @@ func describe(character_id: String, attribute: Dictionary) -> String:
 	return Likelihood.describe(e["mean"], e["sd"], float(attribute["min"]), float(attribute["max"]))
 
 
-func is_pending(character_id: String) -> bool:
-	return pending.has(character_id)
+## Is this trait of the character known to the player's service?
+func knows_trait(character_id: String, trait_entry: Dictionary) -> bool:
+	if trait_entry.get("visibility", "public") == "public":
+		return true
+	return known_traits.get(character_id, []).has(trait_entry["id"])
+
+
+func learn_trait(character_id: String, trait_id: String) -> void:
+	if not known_traits.has(character_id):
+		known_traits[character_id] = []
+	if not known_traits[character_id].has(trait_id):
+		known_traits[character_id].append(trait_id)
+
+
+func add_report(tick: int, character_id: String, title: String, body: String) -> Dictionary:
+	var report := {"id": _next_report_id, "tick": tick, "character_id": character_id, "title": title, "body": body}
+	_next_report_id += 1
+	reports.append(report)
+	return report
+
+
+func reports_on(character_id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for r in reports:
+		if r["character_id"] == character_id:
+			result.append(r)
+	return result
 
 
 func to_dict() -> Dictionary:
-	return {"estimates": _estimates.duplicate(true), "pending": pending.duplicate()}
+	return {
+		"estimates": _estimates.duplicate(true),
+		"known_traits": known_traits.duplicate(true),
+		"reports": reports.duplicate(true),
+		"next_report_id": _next_report_id,
+	}
 
 
 func load_dict(data: Dictionary) -> void:
 	_estimates.clear()
-	pending.clear()
 	var estimates: Dictionary = data.get("estimates", {})
 	for char_id in estimates:
 		var table := {}
@@ -72,6 +106,17 @@ func load_dict(data: Dictionary) -> void:
 			var e: Array = estimates[char_id][attr_id]
 			table[str(attr_id)] = [float(e[0]), float(e[1])]
 		_estimates[str(char_id)] = table
-	var p: Dictionary = data.get("pending", {})
-	for char_id in p:
-		pending[str(char_id)] = int(p[char_id])
+	known_traits.clear()
+	var kt: Dictionary = data.get("known_traits", {})
+	for char_id in kt:
+		var ids: Array = []
+		for trait_id in kt[char_id]:
+			ids.append(str(trait_id))
+		known_traits[str(char_id)] = ids
+	reports.clear()
+	for r in data.get("reports", []):
+		reports.append({
+			"id": int(r["id"]), "tick": int(r["tick"]), "character_id": str(r["character_id"]),
+			"title": str(r["title"]), "body": str(r["body"]),
+		})
+	_next_report_id = int(data.get("next_report_id", reports.size() + 1))

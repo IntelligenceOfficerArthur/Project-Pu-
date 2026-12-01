@@ -3,6 +3,7 @@
         "id": "brave",
         "name": "Brave",
         "category": "temperament",
+        "visibility": "public",
         "description": "Will act before the outcome is clear.",
         "modifiers": {
             "courage": 25
@@ -16,6 +17,7 @@
         "id": "cowardly",
         "name": "Cowardly",
         "category": "temperament",
+        "visibility": "secret",
         "description": "Will not risk their neck for anyone.",
         "modifiers": {
             "courage": -25,
@@ -30,6 +32,7 @@
         "id": "cautious",
         "name": "Cautious",
         "category": "temperament",
+        "visibility": "secret",
         "description": "Waits to see which way the wind blows. Rarely leaks, rarely moves first.",
         "modifiers": {
             "leak_risk": -10,
@@ -44,6 +47,7 @@
         "id": "reckless",
         "name": "Reckless",
         "category": "temperament",
+        "visibility": "secret",
         "description": "Acts first and thinks afterwards.",
         "modifiers": {
             "courage": 15,
@@ -59,6 +63,7 @@
         "id": "hot_tempered",
         "name": "Hot-Tempered",
         "category": "temperament",
+        "visibility": "public",
         "description": "Quick to anger, quicker to shout, sometimes to shoot.",
         "modifiers": {
             "discipline": -15,
@@ -73,6 +78,7 @@
         "id": "patient",
         "name": "Patient",
         "category": "temperament",
+        "visibility": "secret",
         "description": "Can wait months for the right moment.",
         "modifiers": {
             "discipline": 10,
@@ -87,6 +93,7 @@
         "id": "calm",
         "name": "Calm Under Pressure",
         "category": "temperament",
+        "visibility": "public",
         "description": "Keeps a steady voice when the radio is full of gunfire.",
         "modifiers": {
             "discipline": 15,
@@ -101,6 +108,7 @@
         "id": "nervous",
         "name": "Nervous",
         "category": "temperament",
+        "visibility": "public",
         "description": "Shaking hands at the press conference.",
         "modifiers": {
             "discipline": -15,
@@ -116,6 +124,7 @@
         "id": "stubborn",
         "name": "Stubborn",
         "category": "temperament",
+        "visibility": "public",
         "description": "Once decided, never changes course.",
         "modifiers": {
             "momentum_sensitivity": -20
@@ -129,6 +138,7 @@
         "id": "melancholic",
         "name": "Melancholic",
         "category": "temperament",
+        "visibility": "public",
         "description": "Prone to dark moods and long silences.",
         "modifiers": {
             "discipline": -5,
@@ -141,6 +151,7 @@
         "id": "ambitious",
         "name": "Ambitious",
         "category": "character",
+        "visibility": "secret",
         "description": "Wants more than a colonel's pension. Useful before the coup, dangerous after it.",
         "modifiers": {
             "ambition": 25,
@@ -155,6 +166,7 @@
         "id": "content",
         "name": "Content",
         "category": "character",
+        "visibility": "public",
         "description": "Happy with their lot. Has no reason to gamble.",
         "modifiers": {
             "ambition": -25,
@@ -169,6 +181,7 @@
         "id": "honest",
         "name": "Honest",
         "category": "character",
+        "visibility": "public",
         "description": "Means what they say.",
         "modifiers": {
             "honesty": 30,
@@ -183,6 +196,7 @@
         "id": "deceitful",
         "name": "Deceitful",
         "category": "character",
+        "visibility": "secret",
         "description": "Lies easily and well.",
         "modifiers": {
             "honesty": -30
@@ -196,6 +210,7 @@
         "id": "ruthless",
         "name": "Ruthless",
         "category": "character",
+        "visibility": "secret",
         "description": "Will give the order to fire.",
         "modifiers": {
             "courage": 10,
@@ -210,6 +225,7 @@
         "id": "merciful",
         "name": "Merciful",
         "category": "character",
+        "visibility": "public",
         "description": "Refuses to harm the defenceless.",
         "modifiers": {
             "willingness_to_use_force": -30,
@@ -225,6 +241,7 @@
         "id": "sadistic",
         "name": "Sadistic",
         "category": "character",
+        "visibility": "secret",
         "description": "Enjoys the suffering of others.",
         "modifiers": {
             "willingness_to_use_force": 40,
@@ -240,6 +257,7 @@
         "id": "vengeful",
         "name": "Vengeful",
         "category": "character",
+        "visibility": "secret",
         "description": "Never forgets an insult.",
         "modifiers": {
             "vengefulness": 35
@@ -253,6 +271,7 @@
         "id": "forgiving",
         "name": "Forgiving",
         "category": "character",
+        "visibility": "secret",
         "description": "Lets old grudges go.",
         "modifiers": {
             "vengefulness": -30
@@ -266,6 +285,7 @@
         "id": "arrogant",
         "name": "Arrogant",
         "category": "character",
+        "visibility": "public",
         "description": "Believes they are the smartest person in any room.",
         "modifiers": {
             "charisma": -5,
@@ -280,6 +300,7 @@
         "id": "humble",
         "name": "Humble",
         "category": "character",
+        "visibility": "public",
         "description": "Lets others take the credit.",
         "modifiers": {
             "popularity_with_troops": 10
@@ -293,6 +314,7 @@
         "id": "idealist",
         "name": "Idealist",
         "category": "character",
+        "visibility": "public",
         "description": "Believes in the cause. Hard to buy, hard to control.",
         "modifiers": {
             "bribe_susceptibility": -25,
@@ -307,6 +329,7 @@
         "id": "cynical",
         "name": "Cynical",
         "category": "character",
+        "visibility": "secret",
         "description": "Believes in nothing but results.",
         "modifiers": {
             "bribe_susceptibility": 10
@@ -320,6 +343,7 @@
         "id": "opportunist",
         "name": "Opportunist",
         "category": "character",
+        "visibility": "secret",
         "description": "Joins whoever is winning. The perfect fence-sitter.",
         "modifiers": {
             "courage": -10,
@@ -334,6 +358,7 @@
         "id": "loyalist",
         "name": "Loyalist",
         "category": "character",
+        "visibility": "public",
         "description": "Owes everything to the regime and knows it.",
         "modifiers": {
             "loyalty_to_regime": 30
@@ -345,6 +370,7 @@
         "id": "treacherous",
         "name": "Treacherous",
         "category": "character",
+        "visibility": "secret",
         "description": "Has betrayed before and will again.",
         "modifiers": {
             "honesty": -15,
@@ -358,6 +384,7 @@
         "id": "disciplined",
         "name": "Disciplined",
         "category": "character",
+        "visibility": "public",
         "description": "Follows plans and orders to the minute.",
         "modifiers": {
             "discipline": 25
@@ -371,6 +398,7 @@
         "id": "lazy",
         "name": "Lazy",
         "category": "character",
+        "visibility": "public",
         "description": "Does the minimum and sometimes less.",
         "modifiers": {
             "discipline": -20,
@@ -385,6 +413,7 @@
         "id": "brilliant",
         "name": "Brilliant",
         "category": "ability",
+        "visibility": "public",
         "description": "A sharp mind; sees three moves ahead.",
         "modifiers": {
             "competence": 25
@@ -398,6 +427,7 @@
         "id": "incompetent",
         "name": "Incompetent",
         "category": "ability",
+        "visibility": "public",
         "description": "Promoted far beyond their ability.",
         "modifiers": {
             "competence": -25
@@ -411,6 +441,7 @@
         "id": "cunning",
         "name": "Cunning",
         "category": "ability",
+        "visibility": "secret",
         "description": "Reads people and situations quickly.",
         "modifiers": {
             "competence": 10,
@@ -425,6 +456,7 @@
         "id": "naive",
         "name": "Naive",
         "category": "ability",
+        "visibility": "secret",
         "description": "Believes what they are told.",
         "modifiers": {
             "leak_risk": 10,
@@ -439,6 +471,7 @@
         "id": "charismatic",
         "name": "Charismatic",
         "category": "ability",
+        "visibility": "public",
         "description": "People want to follow them.",
         "modifiers": {
             "charisma": 30,
@@ -453,6 +486,7 @@
         "id": "withdrawn",
         "name": "Withdrawn",
         "category": "ability",
+        "visibility": "public",
         "description": "Uncomfortable in public, rarely seen.",
         "modifiers": {
             "charisma": -20
@@ -466,6 +500,7 @@
         "id": "orator",
         "name": "Gifted Orator",
         "category": "ability",
+        "visibility": "public",
         "description": "Can move a crowd or a radio audience.",
         "modifiers": {
             "charisma": 20
@@ -477,6 +512,7 @@
         "id": "strategist",
         "name": "Strategist",
         "category": "ability",
+        "visibility": "public",
         "description": "Trained to think in operations and logistics.",
         "modifiers": {
             "competence": 15
@@ -488,6 +524,7 @@
         "id": "administrator",
         "name": "Administrator",
         "category": "ability",
+        "visibility": "public",
         "description": "Knows how to run a ministry.",
         "modifiers": {
             "competence": 10
@@ -499,6 +536,7 @@
         "id": "interrogator",
         "name": "Skilled Interrogator",
         "category": "ability",
+        "visibility": "secret",
         "description": "Gets answers. Rarely asks how.",
         "modifiers": {
             "willingness_to_use_force": 15
@@ -510,6 +548,7 @@
         "id": "linguist",
         "name": "Linguist",
         "category": "ability",
+        "visibility": "public",
         "description": "Speaks several languages, including those of both blocs.",
         "modifiers": {
             "competence": 5
@@ -521,6 +560,7 @@
         "id": "heavy_drinker",
         "name": "Heavy Drinker",
         "category": "vice",
+        "visibility": "secret",
         "description": "Talks too much after the third glass.",
         "modifiers": {
             "leak_risk": 25,
@@ -534,6 +574,7 @@
         "id": "womanizer",
         "name": "Womanizer",
         "category": "vice",
+        "visibility": "secret",
         "description": "Has mistresses in three districts and enemies among their husbands.",
         "modifiers": {
             "blackmail_vulnerability": 25,
@@ -548,6 +589,7 @@
         "id": "misogynist",
         "name": "Misogynist",
         "category": "vice",
+        "visibility": "secret",
         "description": "Holds women in open contempt.",
         "modifiers": {
             "recruit_difficulty": 5
@@ -559,6 +601,7 @@
         "id": "bigot",
         "name": "Bigot",
         "category": "vice",
+        "visibility": "secret",
         "description": "Despises other ethnic and religious groups.",
         "modifiers": {
             "public_reputation": -5
@@ -570,6 +613,7 @@
         "id": "gambler",
         "name": "Gambler",
         "category": "vice",
+        "visibility": "secret",
         "description": "Owes money to the wrong people.",
         "modifiers": {
             "bribe_susceptibility": 20,
@@ -583,6 +627,7 @@
         "id": "addict",
         "name": "Addict",
         "category": "vice",
+        "visibility": "secret",
         "description": "Depends on morphine, heroin or pills.",
         "modifiers": {
             "blackmail_vulnerability": 25,
@@ -596,6 +641,7 @@
         "id": "greedy",
         "name": "Greedy",
         "category": "vice",
+        "visibility": "secret",
         "description": "Loyalty is for sale. So is the conspiracy.",
         "modifiers": {
             "bribe_susceptibility": 30,
@@ -608,6 +654,7 @@
         "id": "corrupt",
         "name": "Corrupt",
         "category": "vice",
+        "visibility": "secret",
         "description": "Has a file in the security service. So does everyone they deal with.",
         "modifiers": {
             "bribe_susceptibility": 20,
@@ -622,6 +669,7 @@
         "id": "vain",
         "name": "Vain",
         "category": "vice",
+        "visibility": "public",
         "description": "Lives for medals, uniforms and flattery.",
         "modifiers": {
             "charisma": 5
@@ -633,6 +681,7 @@
         "id": "glutton",
         "name": "Glutton",
         "category": "vice",
+        "visibility": "public",
         "description": "Fond of long dinners and longer lunches.",
         "modifiers": {
             "health": -10,
@@ -645,6 +694,7 @@
         "id": "paranoid",
         "name": "Paranoid",
         "category": "vice",
+        "visibility": "secret",
         "description": "Trusts no one. Hard to recruit, quick to report suspicions.",
         "modifiers": {
             "leak_risk": -5,
@@ -659,6 +709,7 @@
         "id": "trusting",
         "name": "Trusting",
         "category": "vice",
+        "visibility": "secret",
         "description": "Assumes good intentions.",
         "modifiers": {
             "recruit_difficulty": -10,
@@ -673,6 +724,7 @@
         "id": "incorruptible",
         "name": "Incorruptible",
         "category": "virtue",
+        "visibility": "public",
         "description": "Cannot be bought. Has tried to arrest those who tried.",
         "modifiers": {
             "bribe_susceptibility": -40,
@@ -687,6 +739,7 @@
         "id": "devoted_spouse",
         "name": "Devoted Spouse",
         "category": "virtue",
+        "visibility": "public",
         "description": "Family comes first.",
         "modifiers": {
             "blackmail_vulnerability": -10
@@ -700,6 +753,7 @@
         "id": "pious",
         "name": "Pious",
         "category": "virtue",
+        "visibility": "public",
         "description": "Listens to the clergy. So do the soldiers under them.",
         "modifiers": {
             "piety": 35
@@ -711,6 +765,7 @@
         "id": "ascetic",
         "name": "Ascetic",
         "category": "virtue",
+        "visibility": "public",
         "description": "Lives simply and wants little.",
         "modifiers": {
             "bribe_susceptibility": -20,
@@ -723,6 +778,7 @@
         "id": "war_veteran",
         "name": "War Veteran",
         "category": "background",
+        "visibility": "public",
         "description": "Has seen real fighting.",
         "modifiers": {
             "courage": 10,
@@ -735,6 +791,7 @@
         "id": "war_hero",
         "name": "War Hero",
         "category": "background",
+        "visibility": "public",
         "description": "Decorated and famous for it.",
         "modifiers": {
             "popularity_with_troops": 25,
@@ -747,6 +804,7 @@
         "id": "desk_officer",
         "name": "Desk Officer",
         "category": "background",
+        "visibility": "public",
         "description": "Has commanded nothing but paperwork.",
         "modifiers": {
             "popularity_with_troops": -15,
@@ -759,6 +817,7 @@
         "id": "trained_west",
         "name": "Trained in the West",
         "category": "background",
+        "visibility": "public",
         "description": "Graduated from a Western-bloc military academy.",
         "modifiers": {},
         "opposites": [
@@ -770,6 +829,7 @@
         "id": "trained_east",
         "name": "Trained in the East",
         "category": "background",
+        "visibility": "public",
         "description": "Graduated from an Eastern-bloc military academy.",
         "modifiers": {},
         "opposites": [
@@ -781,6 +841,7 @@
         "id": "old_money",
         "name": "Old Money",
         "category": "background",
+        "visibility": "public",
         "description": "Born into land, titles or capital.",
         "modifiers": {
             "wealth": 30,
@@ -795,6 +856,7 @@
         "id": "self_made",
         "name": "Self-Made",
         "category": "background",
+        "visibility": "public",
         "description": "Rose from nothing by their own effort.",
         "modifiers": {
             "ambition": 10
@@ -808,6 +870,7 @@
         "id": "rural_origin",
         "name": "Rural Origin",
         "category": "background",
+        "visibility": "public",
         "description": "Grew up in a village far from the capital.",
         "modifiers": {
             "popularity_with_troops": 5
@@ -819,6 +882,7 @@
         "id": "minority_origin",
         "name": "Minority Origin",
         "category": "background",
+        "visibility": "public",
         "description": "Belongs to an ethnic or religious minority.",
         "modifiers": {},
         "opposites": [],
@@ -828,6 +892,7 @@
         "id": "well_connected",
         "name": "Well-Connected",
         "category": "background",
+        "visibility": "public",
         "description": "Knows everyone worth knowing.",
         "modifiers": {
             "recruit_difficulty": -10,
@@ -842,6 +907,7 @@
         "id": "loner",
         "name": "Loner",
         "category": "background",
+        "visibility": "public",
         "description": "Has few friends and wants fewer.",
         "modifiers": {
             "leak_risk": -10,
@@ -856,6 +922,7 @@
         "id": "nepotist",
         "name": "Nepotist",
         "category": "background",
+        "visibility": "public",
         "description": "Every relative has a post.",
         "modifiers": {
             "public_reputation": -10
@@ -867,6 +934,7 @@
         "id": "popular_with_troops",
         "name": "Soldier's Officer",
         "category": "background",
+        "visibility": "public",
         "description": "Eats with the ranks; the soldiers would follow them anywhere.",
         "modifiers": {
             "popularity_with_troops": 30
@@ -880,6 +948,7 @@
         "id": "despised_by_troops",
         "name": "Despised by the Ranks",
         "category": "background",
+        "visibility": "public",
         "description": "Soldiers obey only while someone is watching.",
         "modifiers": {
             "popularity_with_troops": -30
@@ -893,6 +962,7 @@
         "id": "chronically_ill",
         "name": "Chronically Ill",
         "category": "health",
+        "visibility": "secret",
         "description": "Visits clinics abroad more than the office.",
         "modifiers": {
             "health": -30
@@ -906,6 +976,7 @@
         "id": "robust",
         "name": "Robust",
         "category": "health",
+        "visibility": "public",
         "description": "Never misses a day.",
         "modifiers": {
             "health": 20
@@ -919,6 +990,7 @@
         "id": "wounded",
         "name": "Old Wound",
         "category": "health",
+        "visibility": "public",
         "description": "Carries shrapnel from an old campaign.",
         "modifiers": {
             "health": -10,

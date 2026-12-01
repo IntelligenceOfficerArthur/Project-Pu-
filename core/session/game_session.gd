@@ -3,7 +3,7 @@ extends RefCounted
 ## All the state of one run. Pure data, no nodes, so it can be tested, saved and
 ## simulated headless. Behaviour lives in Simulation and the systems.
 
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 const START_YEAR := 1978
 const START_MONTH := 1
 const START_DAY := 2          ## Monday, 2 January 1978, 00:00
@@ -22,6 +22,8 @@ var world: World
 var scheduler: Scheduler
 ## What the player's service believes about hidden attributes.
 var knowledge: Knowledge
+## Leads currently open or being worked on.
+var opportunities: OpportunityBoard
 
 
 func _init(p_seed: int = 0) -> void:
@@ -31,6 +33,7 @@ func _init(p_seed: int = 0) -> void:
 	world = World.new()
 	scheduler = Scheduler.new()
 	knowledge = Knowledge.new()
+	opportunities = OpportunityBoard.new()
 
 
 func hour() -> int:
@@ -70,6 +73,7 @@ func to_dict() -> Dictionary:
 		"world": world.to_dict(),
 		"scheduler": scheduler.to_dict(),
 		"knowledge": knowledge.to_dict(),
+		"opportunities": opportunities.to_dict(),
 	}
 
 
@@ -87,4 +91,5 @@ static func from_dict(data: Dictionary) -> GameSession:
 	session.world = World.from_dict(data.get("world", {}))
 	session.scheduler.load_dict(data.get("scheduler", {}))
 	session.knowledge.load_dict(data.get("knowledge", {}))
+	session.opportunities.load_dict(data.get("opportunities", {}))
 	return session

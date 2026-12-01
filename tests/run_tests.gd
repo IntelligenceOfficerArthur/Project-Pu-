@@ -1,15 +1,16 @@
-extends SceneTree
-## Minimal test runner, no plugins needed.
+extends Node
+## Minimal test runner, no plugins needed. Runs as a scene (run_tests.tscn) so
+## that the autoloads exist, like in the real game.
 ##
 ## Run from the project folder:
 ##   godot --headless --import            (once, builds the class cache)
-##   godot --headless --script res://tests/run_tests.gd
+##   godot --headless res://tests/run_tests.tscn
 ## Exit code is 0 when all tests pass, 1 otherwise.
 
 const TEST_DIR := "res://tests/unit"
 
 
-func _init() -> void:
+func _ready() -> void:
 	var total := 0
 	var failed := 0
 	var files := Array(DirAccess.get_files_at(TEST_DIR))
@@ -37,4 +38,4 @@ func _init() -> void:
 				for failure in test.failures:
 					printerr("        " + failure)
 	print("\n%d tests, %d failed" % [total, failed])
-	quit(1 if failed > 0 or total == 0 else 0)
+	get_tree().quit(1 if failed > 0 or total == 0 else 0)

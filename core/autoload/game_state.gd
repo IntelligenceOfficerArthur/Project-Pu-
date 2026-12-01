@@ -16,6 +16,7 @@ const MAX_HOURS_PER_FRAME := 96
 var session: GameSession = null
 var simulation: Simulation = null
 var opportunities: OpportunitySystem = null
+var agenda: AgendaSystem = null
 var speed: int = 1
 var paused: bool = true
 var _hour_accumulator: float = 0.0
@@ -34,6 +35,7 @@ func new_game(seed_value: int = -1) -> void:
 	new_session.world = generator.generate(new_session.date.year, 0, MapData.load_from())
 	_set_session(new_session)
 	StartingKnowledge.apply(session, Data.registry)
+	agenda.start_new_agenda()
 	EventBus.game_started.emit(seed_value)
 
 
@@ -49,6 +51,18 @@ func _set_session(new_session: GameSession) -> void:
 	simulation.add_system(opportunities)
 	opportunities.opportunity_added.connect(func(_o: Dictionary) -> void: EventBus.opportunities_changed.emit())
 	opportunities.opportunity_expired.connect(func(_o: Dictionary) -> void: EventBus.opportunities_changed.emit())
+	opportunities.resources_changed.connect(EventBus.resources_changed.emit)
+	agenda = AgendaSystem.new(simulation, Data.registry)
+	opportunities.agenda = agenda
+	# A new agenda or a review pauses the game so the player can read it.
+	agenda.agenda_set.connect(func(a: Dictionary) -> void:
+		EventBus.agenda_set.emit(a)
+		set_paused(true))
+	agenda.review_completed.connect(func(r: Dictionary) -> void:
+		EventBus.review_completed.emit(r)
+		EventBus.resources_changed.emit()
+		set_paused(true))
+	agenda.dismissed.connect(EventBus.dismissed.emit)
 	opportunities.report_received.connect(func(r: Dictionary) -> void:
 		EventBus.report_received.emit(r)
 		EventBus.opportunities_changed.emit())

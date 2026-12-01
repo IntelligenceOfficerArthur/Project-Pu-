@@ -1,0 +1,64 @@
+[
+    {
+        "id": "regime_security",
+        "name": "Regime Security",
+        "description": "Make sure the army, the police and the security forces stay loyal.",
+        "base_weight": 1,
+        "regime_weights": {"personalist_dictatorship": 3, "military_junta": 3, "one_party_state": 1, "monarchy": 2},
+        "leader_trait_weights": {"paranoid": 3, "cowardly": 2, "vengeful": 1},
+        "objectives": [
+            {"type": "report_on", "count": 3, "roles": ["general", "military_intelligence_chief", "police_chief"],
+             "text": "File reports on {count} different senior military or police commanders"},
+            {"type": "assess", "attribute": "loyalty_to_regime", "roles": ["general"],
+             "text": "Establish how loyal {target} is"},
+            {"type": "uncover_secret", "count": 1, "roles": ["general", "military_intelligence_chief", "police_chief"],
+             "text": "Uncover a secret of a senior military or police commander"}
+        ]
+    },
+    {
+        "id": "counter_intelligence",
+        "name": "Counter-Intelligence",
+        "description": "Find out who in the state could be leaking secrets or working for foreign powers.",
+        "base_weight": 2,
+        "regime_weights": {"established_democracy": 2, "fragile_democracy": 1, "one_party_state": 2},
+        "leader_trait_weights": {"paranoid": 2, "cunning": 1},
+        "objectives": [
+            {"type": "report_on", "count": 3, "roles": ["minister", "intelligence_officer", "military_intelligence_chief"],
+             "text": "File reports on {count} different ministers or security officials"},
+            {"type": "assess", "attribute": "leak_risk", "roles": ["minister"],
+             "text": "Establish whether {target} is a security risk"},
+            {"type": "uncover_secret", "count": 1, "roles": ["minister", "intelligence_officer", "industrialist"],
+             "text": "Uncover a secret that makes an official open to blackmail"}
+        ]
+    },
+    {
+        "id": "political_watch",
+        "name": "Political Watch",
+        "description": "Keep an eye on the opposition, the press, the unions and the clergy.",
+        "base_weight": 1,
+        "regime_weights": {"personalist_dictatorship": 3, "one_party_state": 3, "military_junta": 2, "monarchy": 1},
+        "leader_trait_weights": {"ruthless": 2, "paranoid": 1, "sadistic": 1},
+        "objectives": [
+            {"type": "report_on", "count": 2, "roles": ["opposition_leader", "journalist", "union_leader", "cleric"],
+             "text": "File reports on {count} different opposition, press, union or church leaders"},
+            {"type": "assess", "attribute": "loyalty_to_regime", "roles": ["opposition_leader"],
+             "text": "Establish how hostile {target} is to the government"},
+            {"type": "uncover_secret", "count": 1, "roles": ["opposition_leader", "journalist", "union_leader", "cleric"],
+             "text": "Uncover a secret of an opposition, press, union or church leader"}
+        ]
+    },
+    {
+        "id": "foreign_intelligence",
+        "name": "Foreign Intelligence",
+        "description": "Learn what the leaders of other countries are like and what they want.",
+        "base_weight": 1,
+        "regime_weights": {"established_democracy": 3, "fragile_democracy": 2, "monarchy": 1},
+        "leader_trait_weights": {"ambitious": 2, "linguist": 1},
+        "objectives": [
+            {"type": "report_on", "count": 2, "roles": ["head_of_state", "foreign_intelligence_chief"], "scope": "foreign",
+             "text": "File reports on {count} different foreign leaders or spy chiefs"},
+            {"type": "assess", "attribute": "ambition", "roles": ["head_of_state"], "scope": "foreign",
+             "text": "Establish how ambitious {target} is"}
+        ]
+    }
+]

@@ -113,3 +113,28 @@ func test_opportunity_templates_are_valid() -> void:
 		if str(o.get("text", "")).contains("{place}") or str(o.get("source", "")).contains("{place}"):
 			assert_false(o.get("places", []).is_empty(), "'%s' uses {place} but has no places" % id)
 		assert_true(int(o.get("duration_days", 0)) > 0 and int(o.get("expires_days", 0)) > 0, "'%s' needs durations" % id)
+
+
+func test_agenda_priorities_are_valid() -> void:
+	var roles := registry.get_all("roles").map(func(r: Dictionary) -> String: return r["id"])
+	assert_true(registry.get_all("agenda_priorities").size() >= 2, "need at least two priorities")
+	for p in registry.get_all("agenda_priorities"):
+		for regime_id in p.get("regime_weights", {}):
+			assert_false(registry.get_entry("regime_types", regime_id).is_empty(), "'%s': unknown regime %s" % [p["id"], regime_id])
+		for trait_id in p.get("leader_trait_weights", {}):
+			assert_false(registry.get_entry("traits", trait_id).is_empty(), "'%s': unknown trait %s" % [p["id"], trait_id])
+		for o in p.get("objectives", []):
+			assert_true(["report_on", "assess", "uncover_secret"].has(o.get("type")), "'%s': unknown objective type" % p["id"])
+			for role in o.get("roles", []):
+				assert_true(roles.has(role), "'%s': unknown role %s" % [p["id"], role])
+			if o.get("type") == "assess":
+				assert_false(registry.get_entry("character_attributes", str(o.get("attribute"))).is_empty(), "'%s': bad attribute" % p["id"])
+				assert_true(str(o.get("text")).contains("{target}"), "'%s': assess text needs {target}" % p["id"])
+
+
+func test_opportunities_have_costs_and_regimes_have_red_tape() -> void:
+	for o in registry.get_all("opportunities"):
+		var cost: Dictionary = o.get("cost", {})
+		assert_true(cost.has("money") and cost.has("man_hours") and cost.has("red_tape"), "'%s' needs a full cost" % o["id"])
+	for r in registry.get_all("regime_types"):
+		assert_true(float(r.get("red_tape_multiplier", 0.0)) > 0.0, "'%s' needs red_tape_multiplier" % r["id"])

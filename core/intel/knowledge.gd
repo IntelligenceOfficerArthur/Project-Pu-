@@ -13,8 +13,9 @@ var _estimates: Dictionary = {}
 ## character id -> [trait ids] the service has discovered (secret traits).
 ## Public traits (data/traits.json "visibility": "public") are always known.
 var known_traits: Dictionary = {}
-## Intelligence reports received, newest last:
-## {id, tick, character_id, title, body}
+## Reports received, newest last:
+## {id, tick, character_id, title, body, kind, discovered: [trait ids], observed: [attribute ids]}
+## kind: "intel" (a report on a person) or "review" (the government's review).
 var reports: Array[Dictionary] = []
 var _next_report_id: int = 1
 
@@ -53,6 +54,17 @@ func set_exact(character_id: String, attribute: Dictionary, value: float) -> voi
 	_estimates[character_id][attribute["id"]] = [value, 0.01]
 
 
+## How sure the service is: the probability of the most likely band (0..1).
+## 0.63 or more reads as "probably", 0.87 or more as "almost certainly".
+func confidence(character_id: String, attribute: Dictionary) -> float:
+	var e := get_estimate(character_id, attribute)
+	var probs := Likelihood.band_probabilities(e["mean"], e["sd"], float(attribute["min"]), float(attribute["max"]))
+	var best := 0.0
+	for p in probs:
+		best = maxf(best, p)
+	return best
+
+
 ## Words for the player, e.g. "probably high, perhaps moderate".
 func describe(character_id: String, attribute: Dictionary) -> String:
 	var e := get_estimate(character_id, attribute)
@@ -73,8 +85,12 @@ func learn_trait(character_id: String, trait_id: String) -> void:
 		known_traits[character_id].append(trait_id)
 
 
-func add_report(tick: int, character_id: String, title: String, body: String) -> Dictionary:
-	var report := {"id": _next_report_id, "tick": tick, "character_id": character_id, "title": title, "body": body}
+func add_report(tick: int, character_id: String, title: String, body: String, extra: Dictionary = {}) -> Dictionary:
+	var report := {
+		"id": _next_report_id, "tick": tick, "character_id": character_id, "title": title, "body": body,
+		"kind": "intel", "discovered": [], "observed": [],
+	}
+	report.merge(extra, true)
 	_next_report_id += 1
 	reports.append(report)
 	return report
@@ -117,6 +133,7 @@ func load_dict(data: Dictionary) -> void:
 	for r in data.get("reports", []):
 		reports.append({
 			"id": int(r["id"]), "tick": int(r["tick"]), "character_id": str(r["character_id"]),
-			"title": str(r["title"]), "body": str(r["body"]),
+			"title": str(r["title"]), "body": str(r["body"]), "kind": str(r.get("kind", "intel")),
+			"discovered": Array(r.get("discovered", [])), "observed": Array(r.get("observed", [])),
 		})
 	_next_report_id = int(data.get("next_report_id", reports.size() + 1))

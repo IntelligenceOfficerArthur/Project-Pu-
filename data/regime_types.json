@@ -14,7 +14,8 @@
         "leader_title": {
             "male": "President",
             "female": "President"
-        }
+        },
+        "red_tape_multiplier": 0.5
     },
     {
         "id": "military_junta",
@@ -30,7 +31,8 @@
         "leader_title": {
             "male": "General",
             "female": "General"
-        }
+        },
+        "red_tape_multiplier": 0.5
     },
     {
         "id": "one_party_state",
@@ -46,7 +48,8 @@
         "leader_title": {
             "male": "General Secretary",
             "female": "General Secretary"
-        }
+        },
+        "red_tape_multiplier": 0.75
     },
     {
         "id": "fragile_democracy",
@@ -64,7 +67,8 @@
         "leader_title": {
             "male": "President",
             "female": "President"
-        }
+        },
+        "red_tape_multiplier": 1.25
     },
     {
         "id": "monarchy",
@@ -80,7 +84,8 @@
         "leader_title": {
             "male": "King",
             "female": "Queen"
-        }
+        },
+        "red_tape_multiplier": 0.75
     },
     {
         "id": "established_democracy",
@@ -97,6 +102,7 @@
         "leader_title": {
             "male": "Prime Minister",
             "female": "Prime Minister"
-        }
+        },
+        "red_tape_multiplier": 1.5
     }
 ]

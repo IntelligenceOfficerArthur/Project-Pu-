@@ -108,6 +108,28 @@ The government tells you what to work on. You are judged on it.
   budget and the red tape you are granted. Too little trust and you are **replaced** (the run
   ends). A new government may also simply bring its own Director.
 
+### 2.1a Built (milestone A)
+- **Agenda:** two priorities per agenda, chosen by the regime and the leader's traits, from
+  `data/agenda_priorities.json`: Regime Security, Counter-Intelligence, Political Watch, Foreign
+  Intelligence (Counter-terrorism waits for terrorist actors). Each priority brings two
+  objectives of three kinds: **file reports on N different people** of certain roles,
+  **establish an attribute** of a named person (at least "probably" sure), **uncover N secrets**.
+- **Review every 120 days:** +6 trust per met objective, −6 per missed one, +5 if all are met.
+  New funds = 45k × (0.5 + trust/100); new red tape = trust/20 (at least 1). Below 15 trust the
+  Director is **dismissed** and the run ends. Then a new agenda is set. The game pauses on a new
+  agenda and on a review.
+- **Leads favour the agenda:** people the open objectives are about come up more often as lead
+  targets, because the service looks harder where the government wants it to.
+- **Currencies:** start with 80k funds, 3 red tape, trust 50. Man-hours per week = size of the
+  Intelligence Officers group × 6. Each lead has a cost in `data/opportunities.json`: money and
+  red tape are spent when it is accepted, man-hours stay tied up until it reports. Red tape is
+  scaled by the regime's `red_tape_multiplier` (a junta ×0.5, an established democracy ×1.5);
+  leads about people abroad cost 1.5× the money.
+- **Balance check (simulated year, 5 seeds):** following only relevant leads keeps trust at
+  50–79; accepting everything affordable ends in dismissal in 3 of 5 runs.
+- Code: `core/intel/agenda_system.gd`, `core/intel/service_state.gd`, costs in
+  `core/intel/opportunity_system.gd`; UI text in `ui/common/service_text.gd`.
+
 ### 2.2 Actors: everyone wants something
 The world does not wait for the player. Important characters and organisations are **actors
 with goals**, and they act on them whether or not anyone is watching.
@@ -626,7 +648,7 @@ crises in real time, the end date and the declassified file.
 | # | Milestone | Contents |
 |---|---|---|
 | — | Built so far | Project, engine (real time, scheduler, save/load), world and map, characters with hidden attributes and secret traits, groups, opportunities and reports |
-| A | Agenda and currencies | Government agenda with objectives, reviews, trust, dismissal; money, man-hours and red tape; costs on leads |
+| A | Agenda and currencies | **Done.** Government agenda with objectives, reviews, trust, dismissal; money, man-hours and red tape; costs on leads |
 | B | Actors with goals | Goals from traits and position; plans in steps; three actor types (coup plotter, foreign service, rival in government) |
 | C | Leads as traces | Opportunities generated from actors' steps, noise and plants; follow-ups; risk and mishaps |
 | D | Consequences | Arrest, turn, warn; plans that complete (coup attempt, leak, dismissal); actors reacting to you |

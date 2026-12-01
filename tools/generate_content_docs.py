@@ -171,12 +171,12 @@ def main():
     w("`reveal_chance` (secret traits it can uncover), `trigger_traits` (secrets that make the lead more")
     w("likely to come up about someone), `duration_days`, `expires_days`.")
     w("")
-    w("| Opportunity | Targets | Observes | Can reveal | Duration / expires |")
-    w("|---|---|---|---|---|")
+    w("| Opportunity | Targets | Observes | Can reveal | Duration / expires | Cost (funds / man-hours a week / red tape) |")
+    w("|---|---|---|---|---|---|")
     for o in opportunities:
         obs = ", ".join(attr_names[a] for a in o["observe"]) or "—"
         rev = ", ".join(names[t] for t in o["reveal_traits"]) or "—"
-        w(f"| **{cell(o['name'])}**<br>{cell(o['text'])} | {o['targets']} | {cell(obs)} | {cell(rev)} ({int(o['reveal_chance']*100)}%) | {o['duration_days']} d / {o['expires_days']} d |")
+        w(f"| **{cell(o['name'])}**<br>{cell(o['text'])} | {o['targets']} | {cell(obs)} | {cell(rev)} ({int(o['reveal_chance']*100)}%) | {o['duration_days']} d / {o['expires_days']} d | {o['cost']['money']}k / {o['cost']['man_hours']} / {o['cost']['red_tape']} |")
     w("")
 
     cultures = load("cultures")

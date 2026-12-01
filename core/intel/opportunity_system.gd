@@ -13,18 +13,24 @@ extends RefCounted
 signal opportunity_added(opportunity: Dictionary)
 signal opportunity_expired(opportunity: Dictionary)
 signal report_received(report: Dictionary)
+## Money, red tape or man-hours changed.
+signal resources_changed()
 
 const COMPLETE_EVENT := "opportunity_complete"
-const DAILY_CHANCE := 0.4
-const MAX_OPEN := 6
+const DAILY_CHANCE := 0.5
+const MAX_OPEN := 7
 ## Weight bonus per matching trigger trait when choosing a lead's target.
 const TRIGGER_TRAIT_WEIGHT := 3.0
+## Weight bonus for people the current agenda is about (see AgendaSystem).
+const AGENDA_INTEREST_WEIGHT := 6.0
 ## Noise of one observation, from hard-to-observe to easy-to-observe attributes.
 const WORST_SD := 30.0
 const BEST_SD := 6.0
 
 var sim: Simulation
 var data: DataRegistry
+## Set by GameState; used to steer leads toward the agenda. Optional.
+var agenda: AgendaSystem = null
 
 
 func _init(p_sim: Simulation, p_data: DataRegistry) -> void:
@@ -82,6 +88,7 @@ func create(template_id: String, target_id: String) -> Dictionary:
 		return text.replace("{target}", target.display_name()).replace("{place}", place)
 	var opportunity := sim.session.opportunities.add({
 		"template": template_id,
+		"cost": cost_for(template, target),
 		"target_id": target_id,
 		"title": "%s: %s" % [template["name"], target.display_name()],
 		"text": fill.call(str(template["text"])),
@@ -112,23 +119,75 @@ func _candidates(template: Dictionary) -> Array:
 
 func _target_weight(c: Character, template: Dictionary) -> float:
 	var weight := 1.0
+	if agenda != null and agenda.is_of_interest(c):
+		weight += AGENDA_INTEREST_WEIGHT
 	for trait_id in template.get("trigger_traits", []):
 		if c.has_trait(str(trait_id)):
 			weight += TRIGGER_TRAIT_WEIGHT
 	return weight
 
 
+# --- Costs -------------------------------------------------------------------
+
+## What following this lead costs: {money, man_hours (per week while it runs),
+## red_tape}. Red tape scales with the home regime (a democracy wants warrants
+## for everything); work abroad costs half as much money again.
+func cost_for(template: Dictionary, target: Character) -> Dictionary:
+	var base: Dictionary = template.get("cost", {})
+	var session := sim.session
+	var regime := data.get_entry("regime_types", session.world.home_country().regime_type)
+	var red_tape := int(base.get("red_tape", 0))
+	if red_tape > 0:
+		red_tape = maxi(1, ceili(red_tape * float(regime.get("red_tape_multiplier", 1.0))))
+	var money := int(base.get("money", 0))
+	if target.country_id != session.world.home_country_id:
+		money = ceili(money * 1.5)
+	return {"money": money, "man_hours": int(base.get("man_hours", 0)), "red_tape": red_tape}
+
+
+## Man-hours per week tied up by leads that are under way.
+func man_hours_in_use() -> int:
+	var total := 0
+	for o in sim.session.opportunities.with_status(OpportunityBoard.IN_PROGRESS):
+		total += int(o.get("cost", {}).get("man_hours", 0))
+	return total
+
+
+func man_hours_free() -> int:
+	return ServiceState.man_hours_capacity(sim.session.world) - man_hours_in_use()
+
+
+## Why the service cannot afford this lead, or "" if it can.
+func shortfall(o: Dictionary) -> String:
+	var cost: Dictionary = o.get("cost", {})
+	var service := sim.session.service
+	var missing: Array[String] = []
+	if int(cost.get("money", 0)) > service.money:
+		missing.append("money")
+	if int(cost.get("man_hours", 0)) > man_hours_free():
+		missing.append("man-hours")
+	if int(cost.get("red_tape", 0)) > service.red_tape:
+		missing.append("red tape")
+	return "" if missing.is_empty() else "Not enough " + " and ".join(missing) + "."
+
+
 # --- Player decisions --------------------------------------------------------
 
-## Accepts an open opportunity. Returns false if it is not open.
+## Accepts an open opportunity if the service can afford it: money and red tape
+## are spent now, man-hours stay tied up until the lead reports.
+## Returns false if it is not open or not affordable.
 func accept(id: int) -> bool:
 	var o := sim.session.opportunities.get_opportunity(id)
-	if o.is_empty() or o["status"] != OpportunityBoard.OPEN:
+	if o.is_empty() or o["status"] != OpportunityBoard.OPEN or shortfall(o) != "":
 		return false
+	var cost: Dictionary = o.get("cost", {})
+	sim.session.service.money -= int(cost.get("money", 0))
+	sim.session.service.red_tape -= int(cost.get("red_tape", 0))
 	var hours := int(data.get_entry("opportunities", o["template"]).get("duration_days", 7)) * GameSession.HOURS_PER_DAY
 	o["status"] = OpportunityBoard.IN_PROGRESS
 	o["completes"] = sim.session.tick + hours
 	sim.schedule_in(hours, COMPLETE_EVENT, {"opportunity_id": id})
+	resources_changed.emit()
 	return true
 
 
@@ -154,6 +213,7 @@ func _on_complete(event: Dictionary) -> void:
 	var quality := maxf(float(template.get("quality", 1.0)), 0.1)
 
 	var observed: Array[String] = []
+	var observed_ids: Array = []
 	for attr_id in template.get("observe", []):
 		var attribute := data.get_entry("character_attributes", str(attr_id))
 		if attribute.is_empty():
@@ -162,14 +222,17 @@ func _on_complete(event: Dictionary) -> void:
 		var value := float(target.get_attribute(str(attr_id))) + session.rng.rand_normal(0.0, sd)
 		session.knowledge.observe(target.id, attribute, value, sd)
 		observed.append(str(attribute["name"]))
+		observed_ids.append(str(attr_id))
 
 	var discovered: Array[String] = []
+	var discovered_ids: Array = []
 	for trait_id in template.get("reveal_traits", []):
 		var trait_entry := data.get_entry("traits", str(trait_id))
 		if target.has_trait(str(trait_id)) and not session.knowledge.knows_trait(target.id, trait_entry) \
 				and session.rng.chance(float(template.get("reveal_chance", 0.0))):
 			session.knowledge.learn_trait(target.id, str(trait_id))
 			discovered.append(str(trait_entry["name"]))
+			discovered_ids.append(str(trait_id))
 
 	var body: Array[String] = ["Source: %s." % o["source"]]
 	if not observed.is_empty():
@@ -178,5 +241,7 @@ func _on_complete(event: Dictionary) -> void:
 		body.append("Discovered: %s." % ", ".join(discovered))
 	elif not template.get("reveal_traits", []).is_empty():
 		body.append("Nothing compromising was found.")
-	var report := session.knowledge.add_report(session.tick, target.id, "Report on %s" % target.display_name(), "\n".join(body))
+	var report := session.knowledge.add_report(session.tick, target.id, "Report on %s" % target.display_name(),
+			"\n".join(body), {"discovered": discovered_ids, "observed": observed_ids})
 	report_received.emit(report)
+	resources_changed.emit()   # its man-hours are free again

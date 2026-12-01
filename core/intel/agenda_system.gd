@@ -1,0 +1,228 @@
+class_name AgendaSystem
+extends RefCounted
+## The government's agenda for the service (GDD section 2.1).
+##
+## A new agenda is set when the game starts (later also when a government falls)
+## and after every review. It has a few priorities (data/agenda_priorities.json),
+## chosen to fit the regime and the leader's character, each with objectives the
+## service can actually meet:
+##   report_on       file reports on N different people of certain roles
+##   assess          be at least "probably" sure about one attribute of a person
+##   uncover_secret  discover N secret traits among people of certain roles
+## Every REVIEW_DAYS the government reviews the service: met objectives raise
+## trust, missed ones lower it. Trust sets the next money and red tape. Too
+## little trust and the Director is dismissed, which ends the run.
+
+signal agenda_set(agenda: Dictionary)
+signal review_completed(review: Dictionary)
+signal dismissed(reason: String)
+
+const REVIEW_EVENT := "agenda_review"
+const REVIEW_DAYS := 120
+const PRIORITIES_PER_AGENDA := 2
+const OBJECTIVES_PER_PRIORITY := 2
+## An "assess" objective is met at this confidence ("probably" in Kent's words).
+const CONFIDENT := 0.63
+const TRUST_PER_MET := 6
+const TRUST_PER_MISSED := 6
+const TRUST_ALL_MET_BONUS := 5
+const DISMISSAL_TRUST := 15
+## Money granted at a review at trust 50 (more with more trust, less with less).
+const BASE_BUDGET := 45
+
+var sim: Simulation
+var data: DataRegistry
+
+
+func _init(p_sim: Simulation, p_data: DataRegistry) -> void:
+	sim = p_sim
+	data = p_data
+	sim.register_handler(REVIEW_EVENT, func(_event: Dictionary) -> void: review())
+
+
+# --- Setting the agenda ------------------------------------------------------
+
+func start_new_agenda() -> Dictionary:
+	var session := sim.session
+	var home := session.world.home_country()
+	var leader := session.world.get_character(home.leader_id)
+	var candidates: Array = data.get_all("agenda_priorities")
+	var chosen: Array = []
+	while chosen.size() < PRIORITIES_PER_AGENDA and not candidates.is_empty():
+		var weights: Array = candidates.map(func(p: Dictionary) -> float: return _priority_weight(p, home, leader))
+		var pick: Dictionary = session.rng.weighted_pick(candidates, weights)
+		chosen.append(pick)
+		candidates.erase(pick)
+
+	var objectives: Array = []
+	var next_id := 1
+	for priority in chosen:
+		var pool: Array = priority.get("objectives", []).duplicate()
+		session.rng.shuffle(pool)
+		var taken := 0
+		for spec in pool:
+			if taken >= OBJECTIVES_PER_PRIORITY:
+				break
+			var objective := _make_objective(spec, str(priority["id"]), next_id)
+			if not objective.is_empty():
+				objectives.append(objective)
+				next_id += 1
+				taken += 1
+
+	var agenda := {
+		"started": session.tick,
+		"review": session.tick + REVIEW_DAYS * GameSession.HOURS_PER_DAY,
+		"priorities": chosen.map(func(p: Dictionary) -> String: return p["id"]),
+		"objectives": objectives,
+	}
+	session.service.agenda = agenda
+	sim.schedule_in(REVIEW_DAYS * GameSession.HOURS_PER_DAY, REVIEW_EVENT)
+	agenda_set.emit(agenda)
+	return agenda
+
+
+func _priority_weight(priority: Dictionary, home: Country, leader: Character) -> float:
+	var weight := float(priority.get("base_weight", 1))
+	weight += float(priority.get("regime_weights", {}).get(home.regime_type, 0))
+	if leader != null:
+		var trait_weights: Dictionary = priority.get("leader_trait_weights", {})
+		for trait_id in leader.trait_ids:
+			weight += float(trait_weights.get(trait_id, 0))
+	return weight
+
+
+## Turns an objective spec into a concrete objective, or {} if impossible
+## (e.g. nobody to assess).
+func _make_objective(spec: Dictionary, priority_id: String, id: int) -> Dictionary:
+	var objective := {
+		"id": id, "priority": priority_id, "type": str(spec["type"]),
+		"roles": spec.get("roles", []).duplicate(), "scope": str(spec.get("scope", "home")),
+		"count": int(spec.get("count", 1)), "attribute": str(spec.get("attribute", "")),
+		"target_id": "",
+	}
+	var target_name := ""
+	if objective["type"] == "assess":
+		var people := matching_people(objective)
+		if people.is_empty():
+			return {}
+		var target: Character = sim.session.rng.pick(people)
+		objective["target_id"] = target.id
+		objective["count"] = 1
+		target_name = target.display_name()
+	objective["text"] = str(spec.get("text", "")).replace("{count}", str(objective["count"])).replace("{target}", target_name)
+	return objective
+
+
+## Active people (not the player) who match an objective's roles and scope.
+func matching_people(objective: Dictionary) -> Array:
+	var world := sim.session.world
+	var result: Array = []
+	for c: Character in world.characters.values():
+		if c.id == world.player_character_id or c.status != "active":
+			continue
+		if not objective["roles"].is_empty() and not objective["roles"].has(c.role):
+			continue
+		var is_home := c.country_id == world.home_country_id
+		if (objective["scope"] == "home" and not is_home) or (objective["scope"] == "foreign" and is_home):
+			continue
+		result.append(c)
+	return result
+
+
+# --- Progress ----------------------------------------------------------------
+
+## [achieved, needed] for an objective of the current agenda.
+func progress(objective: Dictionary) -> Array[int]:
+	var session := sim.session
+	var started := int(session.service.agenda.get("started", 0))
+	var needed := int(objective["count"])
+	match objective["type"]:
+		"assess":
+			var attribute := data.get_entry("character_attributes", objective["attribute"])
+			var sure := session.knowledge.confidence(objective["target_id"], attribute) >= CONFIDENT
+			return [1 if sure else 0, 1]
+		"report_on", "uncover_secret":
+			var eligible := {}
+			for c in matching_people(objective):
+				eligible[c.id] = true
+			var people := {}
+			var secrets := 0
+			for r in session.knowledge.reports:
+				if r.get("kind", "intel") != "intel" or int(r["tick"]) < started or not eligible.has(r["character_id"]):
+					continue
+				people[r["character_id"]] = true
+				secrets += r.get("discovered", []).size()
+			var achieved := people.size() if objective["type"] == "report_on" else secrets
+			return [mini(achieved, needed), needed]
+	return [0, needed]
+
+
+## Is this person relevant to an objective of the current agenda that is not
+## met yet? The service looks harder where the government wants it to, so
+## leads about such people come up more often.
+func is_of_interest(c: Character) -> bool:
+	for objective in sim.session.service.agenda.get("objectives", []):
+		if is_met(objective):
+			continue
+		if objective["type"] == "assess":
+			if objective["target_id"] == c.id:
+				return true
+		elif matching_people(objective).has(c):
+			return true
+	return false
+
+
+func is_met(objective: Dictionary) -> bool:
+	var p := progress(objective)
+	return p[0] >= p[1]
+
+
+# --- The review --------------------------------------------------------------
+
+func review() -> Dictionary:
+	var session := sim.session
+	var service := session.service
+	var met: Array[String] = []
+	var missed: Array[String] = []
+	for objective in service.agenda.get("objectives", []):
+		(met if is_met(objective) else missed).append(str(objective["text"]))
+
+	var change := met.size() * TRUST_PER_MET - missed.size() * TRUST_PER_MISSED
+	if missed.is_empty() and not met.is_empty():
+		change += TRUST_ALL_MET_BONUS
+	service.trust = clampi(service.trust + change, 0, 100)
+	var money := roundi(BASE_BUDGET * (0.5 + service.trust / 100.0))
+	var red_tape := maxi(1, roundi(service.trust / 20.0))
+
+	var lines: Array[String] = ["The government has reviewed the service's work."]
+	for text in met:
+		lines.append("Achieved: %s." % text)
+	for text in missed:
+		lines.append("Not achieved: %s." % text)
+	lines.append("Government trust %s by %d, now %d." % ["rises" if change >= 0 else "falls", absi(change), service.trust])
+
+	var dismissed_now := service.trust < DISMISSAL_TRUST
+	if dismissed_now:
+		service.end_reason = "The government has lost confidence in the Director. You have been dismissed."
+		lines.append(service.end_reason)
+	else:
+		service.money += money
+		service.red_tape += red_tape
+		lines.append("New allocation: %d thousand in funds and %d units of red tape." % [money, red_tape])
+
+	var leader_id := session.world.home_country().leader_id
+	session.knowledge.add_report(session.tick, leader_id, "Government review", "\n".join(lines), {"kind": "review"})
+	var review_record := {
+		"tick": session.tick, "met": met.size(), "missed": missed.size(), "trust_change": change,
+		"trust": service.trust, "money": 0 if dismissed_now else money,
+		"red_tape": 0 if dismissed_now else red_tape, "text": "\n".join(lines),
+	}
+	service.reviews.append(review_record)
+	review_completed.emit(review_record)
+
+	if dismissed_now:
+		session.phase = GamePhase.Id.GAME_OVER
+		dismissed.emit(service.end_reason)
+	else:
+		start_new_agenda()
+	return review_record

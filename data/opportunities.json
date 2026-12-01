@@ -31,7 +31,12 @@
             "womanizer"
         ],
         "duration_days": 10,
-        "expires_days": 7
+        "expires_days": 7,
+        "cost": {
+            "money": 4,
+            "man_hours": 15,
+            "red_tape": 0
+        }
     },
     {
         "id": "unhappy_driver",
@@ -62,7 +67,12 @@
             "gambler"
         ],
         "duration_days": 14,
-        "expires_days": 6
+        "expires_days": 6,
+        "cost": {
+            "money": 6,
+            "man_hours": 15,
+            "red_tape": 0
+        }
     },
     {
         "id": "bank_clerk",
@@ -94,7 +104,12 @@
             "gambler"
         ],
         "duration_days": 7,
-        "expires_days": 5
+        "expires_days": 5,
+        "cost": {
+            "money": 8,
+            "man_hours": 10,
+            "red_tape": 1
+        }
     },
     {
         "id": "medical_file",
@@ -122,7 +137,12 @@
             "addict"
         ],
         "duration_days": 5,
-        "expires_days": 6
+        "expires_days": 6,
+        "cost": {
+            "money": 4,
+            "man_hours": 10,
+            "red_tape": 1
+        }
     },
     {
         "id": "old_classmate",
@@ -152,7 +172,12 @@
         "reveal_chance": 0.5,
         "trigger_traits": [],
         "duration_days": 21,
-        "expires_days": 10
+        "expires_days": 10,
+        "cost": {
+            "money": 2,
+            "man_hours": 25,
+            "red_tape": 0
+        }
     },
     {
         "id": "phone_tap",
@@ -184,7 +209,12 @@
             "deceitful"
         ],
         "duration_days": 14,
-        "expires_days": 4
+        "expires_days": 4,
+        "cost": {
+            "money": 6,
+            "man_hours": 30,
+            "red_tape": 2
+        }
     },
     {
         "id": "embassy_reception",
@@ -217,7 +247,12 @@
             "heavy_drinker"
         ],
         "duration_days": 2,
-        "expires_days": 5
+        "expires_days": 5,
+        "cost": {
+            "money": 4,
+            "man_hours": 10,
+            "red_tape": 0
+        }
     },
     {
         "id": "jealous_rival",
@@ -242,7 +277,12 @@
         "reveal_chance": 0.4,
         "trigger_traits": [],
         "duration_days": 3,
-        "expires_days": 7
+        "expires_days": 7,
+        "cost": {
+            "money": 2,
+            "man_hours": 10,
+            "red_tape": 0
+        }
     },
     {
         "id": "press_archive",
@@ -263,7 +303,12 @@
         "reveal_chance": 0.0,
         "trigger_traits": [],
         "duration_days": 4,
-        "expires_days": 10
+        "expires_days": 10,
+        "cost": {
+            "money": 1,
+            "man_hours": 15,
+            "red_tape": 0
+        }
     },
     {
         "id": "housekeeper",
@@ -293,6 +338,11 @@
             "sadistic"
         ],
         "duration_days": 10,
-        "expires_days": 5
+        "expires_days": 5,
+        "cost": {
+            "money": 6,
+            "man_hours": 15,
+            "red_tape": 0
+        }
     }
 ]

@@ -305,18 +305,18 @@ Leads that come to the service over time (GDD §8.0). Fields: `targets` (home / 
 `reveal_chance` (secret traits it can uncover), `trigger_traits` (secrets that make the lead more
 likely to come up about someone), `duration_days`, `expires_days`.
 
-| Opportunity | Targets | Observes | Can reveal | Duration / expires |
-|---|---|---|---|---|
-| **A Talkative Waiter**<br>A waiter at {place} says {target} dines there most evenings and talks freely after a few drinks. The waiter will report what they overhear. | any | Leak Risk, Honesty, Loyalty to Regime, Ambition | Heavy Drinker, Womanizer, Misogynist, Bigot (60%) | 10 d / 7 d |
-| **An Unhappy Driver**<br>The driver of {target} is unhappy about the pay and willing to talk about where the car goes, and who gets in. | any | Loyalty to Regime, Ambition, Courage, Wealth | Womanizer, Corrupt, Gambler, Addict, Treacherous (60%) | 14 d / 6 d |
-| **A Bank Clerk**<br>A clerk at {place} can copy the account statements of {target}. | home | Wealth, Bribe Susceptibility, Blackmail Vulnerability | Corrupt, Greedy, Gambler (80%) | 7 d / 5 d |
-| **A Medical File**<br>A nurse at {place} has access to the medical file of {target}. | home | Health | Chronically Ill, Addict (90%) | 5 d / 6 d |
-| **An Old Classmate**<br>One of our officers was at the academy with {target} and could renew the friendship over the coming weeks. | home | Courage, Ambition, Honesty, Competence, Vengefulness | Ambitious, Cowardly, Deceitful, Vengeful, Opportunist, Cynical, Treacherous (50%) | 21 d / 10 d |
-| **A Window for a Phone Tap**<br>Engineers at the telephone exchange can tap the home line of {target} for two weeks without anyone noticing. | home | Loyalty to Regime, Leak Risk, Honesty, Momentum Sensitivity, Willingness to Use Force | Treacherous, Deceitful, Womanizer, Paranoid, Ruthless, Sadistic (50%) | 14 d / 4 d |
-| **An Embassy Reception**<br>{target} will attend a reception at {place}. Our officers there can observe and make conversation. | foreign | Charisma, Public Reputation, Discipline, Piety, Ambition | Heavy Drinker, Misogynist, Bigot, Ambitious (40%) | 2 d / 5 d |
-| **A Jealous Rival**<br>A rival of {target} offers to tell us everything they know. The account may be coloured by spite. | any | Competence, Honesty, Loyalty to Regime, Bribe Susceptibility | Corrupt, Treacherous, Greedy (40%) | 3 d / 7 d |
-| **The Press Archive**<br>Our analysts can comb the newspaper archives for everything printed about {target}. | any | Public Reputation, Popularity with Troops, Charisma, Piety | — (0%) | 4 d / 10 d |
-| **A Worried Housekeeper**<br>The housekeeper of {target} has a son in prison. In exchange for help with his case, she would tell us about the household. | home | Honesty, Vengefulness, Wealth, Health | Womanizer, Addict, Heavy Drinker, Sadistic (70%) | 10 d / 5 d |
+| Opportunity | Targets | Observes | Can reveal | Duration / expires | Cost (funds / man-hours a week / red tape) |
+|---|---|---|---|---|---|
+| **A Talkative Waiter**<br>A waiter at {place} says {target} dines there most evenings and talks freely after a few drinks. The waiter will report what they overhear. | any | Leak Risk, Honesty, Loyalty to Regime, Ambition | Heavy Drinker, Womanizer, Misogynist, Bigot (60%) | 10 d / 7 d | 4k / 15 / 0 |
+| **An Unhappy Driver**<br>The driver of {target} is unhappy about the pay and willing to talk about where the car goes, and who gets in. | any | Loyalty to Regime, Ambition, Courage, Wealth | Womanizer, Corrupt, Gambler, Addict, Treacherous (60%) | 14 d / 6 d | 6k / 15 / 0 |
+| **A Bank Clerk**<br>A clerk at {place} can copy the account statements of {target}. | home | Wealth, Bribe Susceptibility, Blackmail Vulnerability | Corrupt, Greedy, Gambler (80%) | 7 d / 5 d | 8k / 10 / 1 |
+| **A Medical File**<br>A nurse at {place} has access to the medical file of {target}. | home | Health | Chronically Ill, Addict (90%) | 5 d / 6 d | 4k / 10 / 1 |
+| **An Old Classmate**<br>One of our officers was at the academy with {target} and could renew the friendship over the coming weeks. | home | Courage, Ambition, Honesty, Competence, Vengefulness | Ambitious, Cowardly, Deceitful, Vengeful, Opportunist, Cynical, Treacherous (50%) | 21 d / 10 d | 2k / 25 / 0 |
+| **A Window for a Phone Tap**<br>Engineers at the telephone exchange can tap the home line of {target} for two weeks without anyone noticing. | home | Loyalty to Regime, Leak Risk, Honesty, Momentum Sensitivity, Willingness to Use Force | Treacherous, Deceitful, Womanizer, Paranoid, Ruthless, Sadistic (50%) | 14 d / 4 d | 6k / 30 / 2 |
+| **An Embassy Reception**<br>{target} will attend a reception at {place}. Our officers there can observe and make conversation. | foreign | Charisma, Public Reputation, Discipline, Piety, Ambition | Heavy Drinker, Misogynist, Bigot, Ambitious (40%) | 2 d / 5 d | 4k / 10 / 0 |
+| **A Jealous Rival**<br>A rival of {target} offers to tell us everything they know. The account may be coloured by spite. | any | Competence, Honesty, Loyalty to Regime, Bribe Susceptibility | Corrupt, Treacherous, Greedy (40%) | 3 d / 7 d | 2k / 10 / 0 |
+| **The Press Archive**<br>Our analysts can comb the newspaper archives for everything printed about {target}. | any | Public Reputation, Popularity with Troops, Charisma, Piety | — (0%) | 4 d / 10 d | 1k / 15 / 0 |
+| **A Worried Housekeeper**<br>The housekeeper of {target} has a son in prison. In exchange for help with his case, she would tell us about the household. | home | Honesty, Vengefulness, Wealth, Health | Womanizer, Addict, Heavy Drinker, Sadistic (70%) | 10 d / 5 d | 6k / 15 / 0 |
 
 ## 7. Cultures (7)
 

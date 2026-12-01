@@ -15,6 +15,7 @@ var _decline_button: Button
 var _reveal_check: CheckBox
 var _details: RichTextLabel
 var _status_label: Label
+var _resources_label: Label
 
 var _country_ids: Array[String] = []
 ## Each entry: {"kind": "character" or "group", "id": ...}
@@ -86,12 +87,16 @@ func _ready() -> void:
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
 	EventBus.opportunities_changed.connect(_fill_opportunities)
 	EventBus.report_received.connect(_on_report_received)
+	for sig in [EventBus.resources_changed, EventBus.agenda_set, EventBus.review_completed]:
+		sig.connect(func(_a = null) -> void: _refresh_service())
+	EventBus.dismissed.connect(func(reason: String) -> void: _status_label.text = reason)
 	EventBus.game_ended.connect(func() -> void: _status_label.text = "The game has ended.")
 
 	_fill_countries()
 	_fill_opportunities()
 	_fill_reports()
 	_refresh_clock()
+	_refresh_service()
 	var home_index := _country_ids.find(GameState.session.world.home_country_id)
 	if home_index >= 0:
 		_country_list.select(home_index)
@@ -112,9 +117,12 @@ func _build_top_bar() -> HBoxContainer:
 	for i in range(1, GameState.MAX_SPEED + 1):
 		_speed_buttons.append(_make_button(bar, ">".repeat(i), GameState.set_speed.bind(i)))
 	_make_button(bar, "+1 day", GameState.advance_hours.bind(24))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(spacer)
+	_resources_label = Label.new()
+	_resources_label.add_theme_color_override("font_color", Palette.INK)
+	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar.add_child(_resources_label)
+	_make_button(bar, "Agenda", func() -> void: _show({"kind": "agenda", "id": ""}))
 	_make_button(bar, "Map", func() -> void: get_tree().change_scene_to_file(PhaseManager.MAP_SCENE))
 	_make_button(bar, "Save", _on_save_pressed)
 	_make_button(bar, "Main Menu", PhaseManager.return_to_main_menu)
@@ -161,6 +169,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:
 			return
 	get_viewport().set_input_as_handled()
+
+
+func _refresh_service() -> void:
+	_resources_label.text = ServiceText.resources_line()
+	_fill_reports()
+	_update_opportunity_buttons()
+	if _shown.get("kind") in ["agenda", "opportunity"]:
+		_refresh_details()
 
 
 func _refresh_clock() -> void:
@@ -214,7 +230,7 @@ func _fill_reports() -> void:
 func _update_opportunity_buttons() -> void:
 	var o := _selected_opportunity()
 	var open: bool = not o.is_empty() and o["status"] == OpportunityBoard.OPEN
-	_accept_button.disabled = not open
+	_accept_button.disabled = not open or GameState.opportunities.shortfall(o) != ""
 	_decline_button.disabled = not open
 
 
@@ -280,6 +296,8 @@ func _refresh_details() -> void:
 			_details.text = _describe_opportunity(GameState.session.opportunities.get_opportunity(_shown["id"]))
 		"report":
 			_details.text = _describe_report(int(_shown["id"]))
+		"agenda":
+			_details.text = ServiceText.agenda_bbcode()
 		_:
 			_details.text = ""
 
@@ -376,7 +394,11 @@ func _describe_opportunity(o: Dictionary) -> String:
 	var s: GameSession = GameState.session
 	var template := Data.get_entry("opportunities", o["template"])
 	var lines: Array[String] = [_heading(str(template.get("name", ""))), "", str(o["text"]), ""]
+	lines.append(ServiceText.cost_line(o.get("cost", {})))
 	if o["status"] == OpportunityBoard.OPEN:
+		var missing := GameState.opportunities.shortfall(o)
+		if missing != "":
+			lines.append("[color=#8b1a1a]%s[/color]" % missing)
 		lines.append("Takes %d days if accepted." % int(template.get("duration_days", 0)))
 		lines.append("[color=#8b1a1a]Expires %s.[/color]" % s.date_at(int(o["expires"])).format_long())
 	else:

@@ -32,6 +32,9 @@ var _pause_button: Button
 var _speed_buttons: Array[Button] = []
 var _info: RichTextLabel
 var _legend: Label
+var _resources_label: Label
+var _agenda_text: RichTextLabel
+var _game_over_panel: PanelContainer
 
 var _mode: int = Mode.POLITICAL
 var _focus := Vector3(0.0, 0.0, 0.0)
@@ -64,6 +67,11 @@ func _ready() -> void:
 	EventBus.time_advanced.connect(func(_tick: int) -> void: _refresh_clock())
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
 	EventBus.month_started.connect(func(_date: GameDate) -> void: _refresh_palette())
+	for sig in [EventBus.resources_changed, EventBus.agenda_set, EventBus.review_completed,
+			EventBus.report_received, EventBus.opportunities_changed]:
+		sig.connect(func(_a = null) -> void: _refresh_service())
+	EventBus.dismissed.connect(func(_reason: String) -> void: _refresh_service())
+	_refresh_service()
 	_refresh_clock()
 	_refresh_palette()
 	_select(GameState.session.world.home_country().map_index)
@@ -285,9 +293,11 @@ func _build_overlay() -> void:
 	_pause_button = _make_button(row, "Pause", GameState.toggle_pause)
 	for i in range(1, GameState.MAX_SPEED + 1):
 		_speed_buttons.append(_make_button(row, ">".repeat(i), GameState.set_speed.bind(i)))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
+	_resources_label = Label.new()
+	_resources_label.add_theme_color_override("font_color", Palette.INK)
+	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(_resources_label)
 	_make_button(row, "Political", _set_mode.bind(Mode.POLITICAL))
 	_make_button(row, "Blocs", _set_mode.bind(Mode.BLOCS))
 	_make_button(row, "Stability", _set_mode.bind(Mode.STABILITY))
@@ -312,6 +322,43 @@ func _build_overlay() -> void:
 	_info.custom_minimum_size = Vector2(360, 170)
 	_info.add_theme_color_override("default_color", Palette.INK)
 	box.add_child(_info)
+	# The government's agenda, top right.
+	var agenda_panel := PanelContainer.new()
+	agenda_panel.add_theme_stylebox_override("panel", _paper_style())
+	add_child(agenda_panel)
+	agenda_panel.anchor_left = 1.0
+	agenda_panel.anchor_right = 1.0
+	agenda_panel.offset_left = -440
+	agenda_panel.offset_right = -16
+	agenda_panel.offset_top = 64
+	agenda_panel.offset_bottom = 380
+	_agenda_text = RichTextLabel.new()
+	_agenda_text.bbcode_enabled = true
+	_agenda_text.add_theme_color_override("default_color", Palette.INK)
+	_agenda_text.add_theme_font_size_override("normal_font_size", 14)
+	_agenda_text.add_theme_font_size_override("bold_font_size", 15)
+	_agenda_text.add_theme_font_size_override("italics_font_size", 13)
+	agenda_panel.add_child(_agenda_text)
+
+	# Shown when the Director is dismissed.
+	_game_over_panel = PanelContainer.new()
+	_game_over_panel.add_theme_stylebox_override("panel", _paper_style())
+	_game_over_panel.visible = false
+	add_child(_game_over_panel)
+	_game_over_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_game_over_panel.offset_left = -300
+	_game_over_panel.offset_right = 300
+	_game_over_panel.offset_top = -90
+	_game_over_panel.offset_bottom = 90
+	var over_label := Label.new()
+	over_label.name = "Text"
+	over_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	over_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	over_label.add_theme_font_size_override("font_size", 20)
+	over_label.add_theme_color_override("font_color", Palette.ACCENT)
+	_game_over_panel.add_child(over_label)
+
 	_legend = Label.new()
 	_legend.add_theme_font_size_override("font_size", 12)
 	_legend.add_theme_color_override("font_color", Palette.INK_FADED)
@@ -343,6 +390,14 @@ func _refresh_clock() -> void:
 	_pause_button.text = "Resume" if GameState.paused else "Pause"
 	for i in _speed_buttons.size():
 		_speed_buttons[i].disabled = (i + 1) == GameState.speed
+
+
+func _refresh_service() -> void:
+	_resources_label.text = ServiceText.resources_line()
+	_agenda_text.text = ServiceText.agenda_bbcode()
+	var reason: String = GameState.session.service.end_reason
+	_game_over_panel.visible = reason != ""
+	(_game_over_panel.get_node("Text") as Label).text = reason + "\n\nThe run is over."
 
 
 func _refresh_info() -> void:

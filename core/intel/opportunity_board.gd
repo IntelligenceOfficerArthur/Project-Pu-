@@ -57,4 +57,7 @@ func load_dict(data: Dictionary) -> void:
 		for key in ["id", "created", "expires", "completes"]:
 			if entry.has(key):
 				entry[key] = int(entry[key])
+		var cost: Dictionary = entry.get("cost", {})
+		for key in cost:
+			cost[key] = int(cost[key])
 		entries[entry["id"]] = entry

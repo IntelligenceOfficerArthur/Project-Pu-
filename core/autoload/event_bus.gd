@@ -16,3 +16,11 @@ signal speed_changed(speed: int, paused: bool)
 signal report_received(report: Dictionary)
 ## The list of opportunities changed (new, expired, accepted, declined).
 signal opportunities_changed()
+## Money, man-hours or red tape changed.
+signal resources_changed()
+## The government set a new agenda.
+signal agenda_set(agenda: Dictionary)
+## The government reviewed the service.
+signal review_completed(review: Dictionary)
+## The Director was dismissed: the run is over.
+signal dismissed(reason: String)

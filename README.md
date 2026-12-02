@@ -81,7 +81,8 @@ docs/            Design and research documents
   man-hours, warrants (left/granted this month, for intrusive work at home) and government
   trust; red notes pinned to the map mark recent events (click to open); clicking a country
   shows icons for its government, military, security, companies and people; the panel on the right shows case files waiting
-  for a decision, the latest news and the government's agenda.
+  for a decision and the latest news. **Directive** opens the government's agenda as a
+  dossier (it also opens by itself when a new directive or a review arrives).
 - **Desk:** countries and their people, proposals (Approve/Reject), reports; every file opens
   as a typed document. **Directive** shows the government's agenda. **Map** goes back.
 - **Case files** (desk, middle column): events open cases that need a decision (marked

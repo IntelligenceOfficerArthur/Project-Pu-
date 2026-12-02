@@ -90,6 +90,9 @@ func _ready() -> void:
 	EventBus.dismissed.connect(func(_reason: String) -> void: _refresh_service())
 	EventBus.report_received.connect(func(_r: Dictionary) -> void: _rebuild_markers())
 	EventBus.threads_changed.connect(_rebuild_markers)
+	# A new directive, or a review, opens the dossier.
+	EventBus.agenda_set.connect(func(_a: Dictionary) -> void: _show_directive(true))
+	EventBus.review_completed.connect(func(_r: Dictionary) -> void: _show_directive(true))
 	EventBus.day_started.connect(func(_d: GameDate) -> void: _rebuild_markers())
 	_rebuild_markers()
 	_refresh_service()
@@ -377,6 +380,7 @@ func _build_overlay() -> void:
 	_make_button(row, "Blocs", _set_mode.bind(Mode.BLOCS))
 	_make_button(row, "Stability", _set_mode.bind(Mode.STABILITY))
 	_make_button(row, "Peoples", _set_mode.bind(Mode.PEOPLES))
+	_make_button(row, "Directive", _toggle_directive)
 	_make_button(row, "Desk", func() -> void: get_tree().change_scene_to_file(PhaseManager.DESK_SCENE))
 	_make_button(row, "Save", func() -> void: GameState.save_game())
 	_make_button(row, "Menu", PhaseManager.return_to_main_menu)
@@ -407,7 +411,7 @@ func _build_overlay() -> void:
 	agenda_panel.offset_left = -440
 	agenda_panel.offset_right = -16
 	agenda_panel.offset_top = 64
-	agenda_panel.offset_bottom = 380
+	agenda_panel.offset_bottom = 230
 	_agenda_text = RichTextLabel.new()
 	_agenda_text.bbcode_enabled = true
 	_agenda_text.add_theme_color_override("default_color", Palette.INK)
@@ -473,7 +477,15 @@ func _refresh_clock() -> void:
 func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
 	var pending := ServiceText.pending_bbcode()
-	_agenda_text.text = (pending + "\n\n" if pending != "" else "") + ServiceText.agenda_bbcode()
+	# The agenda itself is a dossier (Directive button); this panel only says
+	# what is waiting and what happened.
+	var short := "[b]DIRECTIVE[/b]: review on %s. [i](Directive button)[/i]" % GameState.session.date_at(int(GameState.session.service.agenda.get("review", 0))).format_long() \
+			if not GameState.session.service.agenda.is_empty() else ""
+	if GameState.session.service.end_reason != "":
+		short = ServiceText.agenda_bbcode()
+	_agenda_text.text = "\n\n".join([pending, short].filter(func(t: String) -> bool: return t != ""))
+	if _directive_view != null and _directive_view.get_parent().visible:
+		_directive_view.show_document(DocumentWriter.agenda())
 	var reason: String = GameState.session.service.end_reason
 	_game_over_panel.visible = reason != ""
 	(_game_over_panel.get_node("Text") as Label).text = reason + "\n\nThe run is over."
@@ -735,3 +747,47 @@ func _toggle_actor_list(category_id: String, country: Country) -> void:
 		b.pressed.connect(func() -> void: PhaseManager.open_desk({"kind": "character", "id": person.id}))
 		_actor_list_box.add_child(b)
 	_actor_list.visible = true
+
+
+# --- The government's directive, as a dossier -----------------------------------
+
+var _directive_view: DocumentView = null
+
+
+func _build_directive() -> void:
+	var frame := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	frame.add_theme_stylebox_override("panel", style)
+	add_child(frame)
+	frame.anchor_left = 0.5
+	frame.anchor_right = 0.5
+	frame.anchor_top = 0.0
+	frame.anchor_bottom = 1.0
+	frame.offset_left = -380
+	frame.offset_right = 380
+	frame.offset_top = 56
+	frame.offset_bottom = -110
+	var box := VBoxContainer.new()
+	frame.add_child(box)
+	_directive_view = DocumentView.new()
+	box.add_child(_directive_view)
+	var close := Button.new()
+	close.text = "Close the directive"
+	close.pressed.connect(func() -> void: frame.visible = false)
+	box.add_child(close)
+	frame.visible = false
+
+
+func _show_directive(on: bool) -> void:
+	if _directive_view == null:
+		_build_directive()
+	var frame := _directive_view.get_parent().get_parent() as Control
+	frame.visible = on
+	if on:
+		_directive_view.show_document(DocumentWriter.agenda())
+
+
+func _toggle_directive() -> void:
+	var open := _directive_view != null and (_directive_view.get_parent().get_parent() as Control).visible
+	_show_directive(not open)

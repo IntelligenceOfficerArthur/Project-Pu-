@@ -91,7 +91,11 @@ static func _position(c: Character) -> String:
 		return "Director of the %s (the agency's chief)" % GameState.session.agency.name
 	for g: Group in GameState.session.world.groups.values():
 		if g.commander_id == c.id:
-			return "%s, commanding the %s" % [role, g.name]
+			var position := str(Data.get_entry("groups", g.type_id).get("commander_position", ""))
+			var country := GameState.session.world.get_country(g.country_id)
+			if position != "":
+				return position.replace("{adj}", country.adjective if country != null else "")
+			return "Head of the %s" % g.name
 	return role
 
 

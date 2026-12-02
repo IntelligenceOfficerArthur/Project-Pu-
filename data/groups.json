@@ -1,6 +1,6 @@
 [
     {
-        "id": "intelligence_officers",
+        "id": "intelligence_officers", "commander_position": "Head of the service's officer corps",
         "name": "Intelligence Officers",
         "scope": "home",
         "description": "Your service's officers. The commander runs day-to-day operations.",
@@ -19,7 +19,7 @@
         ]
     },
     {
-        "id": "army_command",
+        "id": "army_command", "commander_position": "Chief of the General Staff",
         "name": "Army High Command",
         "scope": "home",
         "description": "The senior command of the regular army.",
@@ -38,7 +38,7 @@
         ]
     },
     {
-        "id": "military_intelligence",
+        "id": "military_intelligence", "commander_position": "Chief of Military Intelligence",
         "name": "Military Intelligence",
         "scope": "home",
         "description": "The army's own intelligence branch, your rival at home.",
@@ -57,7 +57,7 @@
         ]
     },
     {
-        "id": "national_police",
+        "id": "national_police", "commander_position": "Commissioner of the National Police",
         "name": "National Police",
         "scope": "home",
         "description": "Urban police and the criminal investigation department.",
@@ -75,7 +75,7 @@
         ]
     },
     {
-        "id": "cabinet",
+        "id": "cabinet", "commander_position": "Senior member of the Council of Ministers",
         "name": "Council of Ministers",
         "scope": "home",
         "description": "The government under the head of state.",
@@ -92,7 +92,7 @@
         ]
     },
     {
-        "id": "industrialists",
+        "id": "industrialists", "commander_position": "President of the Industrialists' Association",
         "name": "Industrialists' Association",
         "scope": "home",
         "description": "Owners of the country's factories, mines and banks.",
@@ -109,7 +109,7 @@
         ]
     },
     {
-        "id": "religious_council",
+        "id": "religious_council", "commander_position": "Head of the Religious Council",
         "name": "Religious Council",
         "scope": "home",
         "description": "The country's senior clergy.",
@@ -127,7 +127,7 @@
         ]
     },
     {
-        "id": "trade_unions",
+        "id": "trade_unions", "commander_position": "General Secretary of the Trade Union Federation",
         "name": "Trade Union Federation",
         "scope": "home",
         "description": "Organised labour in factories, ports and mines.",
@@ -145,7 +145,7 @@
         ]
     },
     {
-        "id": "national_press",
+        "id": "national_press", "commander_position": "Editor of the country's leading newspaper",
         "name": "National Press",
         "scope": "home",
         "description": "Editors and journalists of the main newspapers and radio.",
@@ -164,7 +164,7 @@
         ]
     },
     {
-        "id": "opposition",
+        "id": "opposition", "commander_position": "Leader of the Opposition",
         "name": "Opposition",
         "scope": "home",
         "description": "The leading opposition movement, legal or underground.",
@@ -182,7 +182,7 @@
         ]
     },
     {
-        "id": "foreign_service",
+        "id": "foreign_service", "commander_position": "Head of the {adj} intelligence service",
         "name": "Intelligence Service",
         "scope": "superpower",
         "description": "A superpower's intelligence service, your strongest rival or partner.",

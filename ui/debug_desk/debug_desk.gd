@@ -113,6 +113,9 @@ func _ready() -> void:
 		_country_list.select(home_index)
 		_on_country_selected(home_index)
 	_show({"kind": "agenda", "id": ""})
+	if not PhaseManager.desk_focus.is_empty():
+		_show(PhaseManager.desk_focus)
+		PhaseManager.desk_focus = {}
 
 
 # --- Building blocks ---------------------------------------------------------

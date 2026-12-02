@@ -1,6 +1,6 @@
 [
     {
-        "id": "personalist_dictatorship",
+        "id": "personalist_dictatorship", "warrants_per_month": 8,
         "name": "Personalist Dictatorship",
         "description": "One man, his family and his guard. Everything depends on the leader.",
         "base_coup_proofing": 3,
@@ -18,7 +18,7 @@
         "red_tape_multiplier": 0.5
     },
     {
-        "id": "military_junta",
+        "id": "military_junta", "warrants_per_month": 8,
         "name": "Military Junta",
         "description": "A council of officers. Coups here are internal reshuffles with guns.",
         "base_coup_proofing": 2,
@@ -35,7 +35,7 @@
         "red_tape_multiplier": 0.5
     },
     {
-        "id": "one_party_state",
+        "id": "one_party_state", "warrants_per_month": 8,
         "name": "One-Party State",
         "description": "The party controls the army through commissars and the security service.",
         "base_coup_proofing": 4,
@@ -52,7 +52,7 @@
         "red_tape_multiplier": 0.75
     },
     {
-        "id": "fragile_democracy",
+        "id": "fragile_democracy", "warrants_per_month": 5,
         "name": "Fragile Democracy",
         "description": "Elected, divided and broke. Courts and parliament may resist.",
         "base_coup_proofing": 1,
@@ -71,7 +71,7 @@
         "red_tape_multiplier": 1.25
     },
     {
-        "id": "monarchy",
+        "id": "monarchy", "warrants_per_month": 6,
         "name": "Monarchy",
         "description": "The crown commands loyalty the government does not.",
         "base_coup_proofing": 2,
@@ -88,7 +88,7 @@
         "red_tape_multiplier": 0.75
     },
     {
-        "id": "established_democracy",
+        "id": "established_democracy", "warrants_per_month": 4,
         "name": "Established Democracy",
         "description": "Stable institutions, a free press and parliamentary oversight of the services.",
         "base_coup_proofing": 1,

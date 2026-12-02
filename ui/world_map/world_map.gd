@@ -75,7 +75,9 @@ func _ready() -> void:
 	viewport.msaa_3d = Viewport.MSAA_4X
 	container.add_child(viewport)
 	_build_world(viewport)
+	_build_marker_layer()
 	_build_overlay()
+	_build_actor_bar()
 
 	EventBus.time_advanced.connect(func(_tick: int) -> void: _refresh_clock())
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
@@ -86,6 +88,9 @@ func _ready() -> void:
 	# Coups and crackdowns abroad change the map.
 	EventBus.news.connect(func(_r: Dictionary) -> void: _refresh_palette())
 	EventBus.dismissed.connect(func(_reason: String) -> void: _refresh_service())
+	EventBus.report_received.connect(func(_r: Dictionary) -> void: _rebuild_markers())
+	EventBus.day_started.connect(func(_d: GameDate) -> void: _rebuild_markers())
+	_rebuild_markers()
 	_refresh_service()
 	_refresh_clock()
 	_refresh_palette()
@@ -339,6 +344,7 @@ func _select(index: int) -> void:
 	_selected_index = index
 	_material.set_shader_parameter("selected_owner", _owner_at(index))
 	_refresh_info()
+	_refresh_actor_bar()
 
 
 # --- Overlay UI --------------------------------------------------------------
@@ -507,3 +513,200 @@ func _refresh_info() -> void:
 		"Population: about %d million" % maxi(1, roundi(c.population_millions)),
 		"The country is %s." % DocumentWriter.situation_words(c.stability),
 	])
+
+
+# --- Event markers ------------------------------------------------------------
+# A small note pinned where something happened (a bombing, a coup abroad...).
+# Click it to open the case or the news report on the desk.
+
+const MARKER_DAYS := 30
+const MAX_MARKERS := 8
+var _marker_layer: Control
+## [{"control": Control, "dot": Control, "world": Vector3, "stack": int}]
+var _markers: Array = []
+
+
+func _build_marker_layer() -> void:
+	_marker_layer = Control.new()
+	_marker_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_marker_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_marker_layer)
+
+
+func _rebuild_markers() -> void:
+	for m in _markers:
+		(m["control"] as Control).queue_free()
+		(m["dot"] as Control).queue_free()
+	_markers.clear()
+	var session: GameSession = GameState.session
+	var since := session.tick - MARKER_DAYS * GameSession.HOURS_PER_DAY
+	var recent: Array = session.knowledge.reports.filter(func(r: Dictionary) -> bool:
+		return int(r.get("map_index", 0)) > 0 and int(r["tick"]) >= since and (r.get("kind") == "news" or r.has("thread_id")))
+	recent = recent.slice(maxi(0, recent.size() - MAX_MARKERS))
+	var per_place := {}
+	for r in recent:
+		var index := int(r["map_index"])
+		var region := _map.region(index)
+		if region.is_empty():
+			continue
+		var stack := int(per_place.get(index, 0))
+		per_place[index] = stack + 1
+		var dot := ColorRect.new()
+		dot.color = Palette.ACCENT
+		dot.size = Vector2(10, 10)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_marker_layer.add_child(dot)
+		var note := Button.new()
+		var title := str(r["title"])
+		note.text = title if title.length() <= 34 else title.substr(0, 32) + "..."
+		note.tooltip_text = "%s\n%s\n(click to open)" % [session.date_at(int(r["tick"])).format_long(), r["title"]]
+		note.add_theme_font_size_override("font_size", 12)
+		note.add_theme_color_override("font_color", Palette.INK)
+		note.add_theme_color_override("font_hover_color", Palette.ACCENT)
+		var style := _paper_style()
+		style.border_color = Palette.ACCENT
+		style.set_border_width_all(2)
+		style.set_content_margin_all(4)
+		note.add_theme_stylebox_override("normal", style)
+		note.add_theme_stylebox_override("hover", style)
+		note.add_theme_stylebox_override("pressed", style)
+		var focus := {"kind": "thread", "id": int(r["thread_id"])} if r.has("thread_id") else {"kind": "report", "id": int(r["id"])}
+		note.pressed.connect(func() -> void: PhaseManager.open_desk(focus))
+		_marker_layer.add_child(note)
+		_markers.append({"control": note, "dot": dot, "world": _uv_to_world(region["label"]), "stack": stack})
+	_place_markers()
+
+
+func _process(_delta: float) -> void:
+	_place_markers()
+
+
+func _place_markers() -> void:
+	if _camera == null:
+		return
+	for m in _markers:
+		var note: Control = m["control"]
+		var dot: Control = m["dot"]
+		var world: Vector3 = m["world"]
+		var on_screen := not _camera.is_position_behind(world)
+		note.visible = on_screen
+		dot.visible = on_screen
+		if not on_screen:
+			continue
+		var p := _camera.unproject_position(world)
+		dot.position = p - Vector2(5, 5)
+		var note_size := note.get_combined_minimum_size()
+		note.size = note_size
+		note.position = p - Vector2(note_size.x / 2.0, note_size.y + 10 + int(m["stack"]) * (note_size.y + 4))
+
+
+# --- Who matters in the selected country --------------------------------------
+# A row of icons at the bottom centre: government, military, security,
+# companies and people. Click one to list its people; click a name to open
+# the person's file on the desk.
+
+const ACTOR_CATEGORIES := [
+	{"id": "government", "name": "Government", "roles": ["head_of_state", "minister"]},
+	{"id": "military", "name": "Military", "roles": ["general", "military_intelligence_chief"]},
+	{"id": "security", "name": "Security", "roles": ["police_chief", "intelligence_chief", "intelligence_officer", "foreign_intelligence_chief"]},
+	{"id": "companies", "name": "Companies", "roles": ["industrialist"]},
+	{"id": "people", "name": "People", "roles": ["union_leader", "journalist", "opposition_leader", "cleric"]},
+]
+var _actor_bar: HBoxContainer
+var _actor_list: PanelContainer
+var _actor_list_box: VBoxContainer
+var _actor_open: String = ""
+
+
+func _build_actor_bar() -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _paper_style())
+	add_child(panel)
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.offset_bottom = -16
+	_actor_bar = HBoxContainer.new()
+	_actor_bar.add_theme_constant_override("separation", 6)
+	panel.add_child(_actor_bar)
+	_actor_list = PanelContainer.new()
+	_actor_list.add_theme_stylebox_override("panel", _paper_style())
+	_actor_list.visible = false
+	add_child(_actor_list)
+	_actor_list.anchor_left = 0.5
+	_actor_list.anchor_right = 0.5
+	_actor_list.anchor_top = 1.0
+	_actor_list.anchor_bottom = 1.0
+	_actor_list.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_actor_list.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_actor_list.offset_bottom = -96
+	_actor_list_box = VBoxContainer.new()
+	_actor_list.add_child(_actor_list_box)
+	_refresh_actor_bar()
+
+
+func _people_in(country: Country, roles: Array) -> Array:
+	var world: World = GameState.session.world
+	return world.characters_in(country.id).filter(func(c: Character) -> bool:
+		return c.status == "active" and roles.has(c.role))
+
+
+func _refresh_actor_bar() -> void:
+	if _actor_bar == null:
+		return
+	for child in _actor_bar.get_children():
+		child.queue_free()
+	_actor_list.visible = false
+	_actor_open = ""
+	var country: Country = _country_by_index.get(_selected_index)
+	_actor_bar.get_parent().visible = country != null
+	if country == null:
+		return
+	for cat in ACTOR_CATEGORIES:
+		var people := _people_in(country, cat["roles"])
+		var b := Button.new()
+		b.icon = load("res://assets/icons/%s.png" % cat["id"])
+		b.expand_icon = true
+		b.custom_minimum_size = Vector2(64, 56)
+		b.text = str(people.size())
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_color_override("font_color", Palette.INK)
+		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_stylebox_override("normal", _paper_style())
+		b.tooltip_text = "%s of %s: %d known" % [cat["name"], country.name, people.size()]
+		b.disabled = people.is_empty()
+		b.pressed.connect(_toggle_actor_list.bind(str(cat["id"]), country))
+		_actor_bar.add_child(b)
+
+
+func _toggle_actor_list(category_id: String, country: Country) -> void:
+	if _actor_open == category_id:
+		_actor_list.visible = false
+		_actor_open = ""
+		return
+	_actor_open = category_id
+	for child in _actor_list_box.get_children():
+		child.queue_free()
+	var cat: Dictionary = {}
+	for c in ACTOR_CATEGORIES:
+		if c["id"] == category_id:
+			cat = c
+	var heading := Label.new()
+	heading.text = "%s: %s" % [cat["name"].to_upper(), country.name]
+	heading.add_theme_color_override("font_color", Palette.ACCENT)
+	_actor_list_box.add_child(heading)
+	for person: Character in _people_in(country, cat["roles"]):
+		var b := Button.new()
+		var role := str(Data.get_entry("roles", person.role).get("name", person.role))
+		b.text = "%s  (%s)" % [person.display_name(), role]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.flat = true
+		b.add_theme_color_override("font_color", Palette.INK)
+		b.add_theme_color_override("font_hover_color", Palette.ACCENT)
+		b.pressed.connect(func() -> void: PhaseManager.open_desk({"kind": "character", "id": person.id}))
+		_actor_list_box.add_child(b)
+	_actor_list.visible = true

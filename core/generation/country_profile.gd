@@ -6,7 +6,8 @@ extends RefCounted
 ## are applied to the session (GameSession.profile).
 ##
 ## Effects:
-##   money, red_tape, trust     added at the start
+##   money, trust               added at the start
+##   red_tape                   warrants per month, more or fewer
 ##   officers                   intelligence officers added or removed (man-hours)
 ##   army_grievance             added to the grievance of generals and security chiefs
 ##   plant_mult, recruit_mult   hostile services plant false leads / recruit officials
@@ -145,7 +146,6 @@ static func apply(session: GameSession, data: DataRegistry) -> void:
 	session.profile = {"traits": ids, "mods": mods, "enemy_id": old_enemy(home, world)}
 	var service := session.service
 	service.money = maxi(service.money + int(mods.get("money", 0)), 10)
-	service.red_tape = maxi(service.red_tape + int(mods.get("red_tape", 0)), 0)
 	service.trust = clampi(service.trust + int(mods.get("trust", 0)), 20, 90)
 	var officers := int(mods.get("officers", 0))
 	for g: Group in world.groups_in(home.id):

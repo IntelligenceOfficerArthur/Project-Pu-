@@ -7,7 +7,8 @@ extends RefCounted
 ## - money: funds for sources, bribes and equipment (in thousands);
 ## - man-hours: officers' time per week. Not stored: the capacity comes from the
 ##   size of the Intelligence Officers group, and running leads tie it up;
-## - red tape: authorisations and political goodwill, spent on intrusive leads.
+## - red tape (WARRANTS): the government's signatures for intrusive work at home,
+##   granted each month (OpportunitySystem.warrant_quota); unused ones lapse.
 ## Trust is not spent: it decides the next budget and whether you keep the job.
 
 const START_MONEY := 80

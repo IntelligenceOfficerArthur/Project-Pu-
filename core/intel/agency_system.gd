@@ -16,7 +16,6 @@ signal agency_changed()
 const CANDIDATES := 3
 const NEW_CHIEF_TRUST := 45
 const UPGRADE_MONEY_PER_LEVEL := 25
-const UPGRADE_RED_TAPE := 1
 
 var sim: Simulation
 var data: DataRegistry
@@ -178,7 +177,6 @@ func appoint(character_id: String, first: bool = false) -> bool:
 		service.end_reason = ""
 	var effects: Dictionary = bg.get("effects", {})
 	service.money = maxi(service.money + int(effects.get("money", 0)), 0)
-	service.red_tape = maxi(service.red_tape + int(effects.get("red_tape", 0)), 0)
 	service.trust = clampi(service.trust + int(effects.get("trust", 0)), 15, 95)
 	agency.recompute(data)
 	agency_changed.emit()
@@ -216,7 +214,7 @@ func needs_chief() -> bool:
 # --- Directorates -------------------------------------------------------------
 
 func upgrade_cost(directorate_id: String) -> Dictionary:
-	return {"money": UPGRADE_MONEY_PER_LEVEL * (_agency().level(directorate_id) + 1), "red_tape": UPGRADE_RED_TAPE}
+	return {"money": UPGRADE_MONEY_PER_LEVEL * (_agency().level(directorate_id) + 1)}
 
 
 ## Why a directorate cannot be expanded now, or "".
@@ -226,8 +224,6 @@ func upgrade_blocker(directorate_id: String) -> String:
 	var cost := upgrade_cost(directorate_id)
 	if int(cost["money"]) > sim.session.service.money:
 		return "Not enough money."
-	if int(cost["red_tape"]) > sim.session.service.red_tape:
-		return "Not enough red tape."
 	return ""
 
 
@@ -236,7 +232,6 @@ func upgrade(directorate_id: String) -> bool:
 		return false
 	var cost := upgrade_cost(directorate_id)
 	sim.session.service.money -= int(cost["money"])
-	sim.session.service.red_tape -= int(cost["red_tape"])
 	_agency().levels[directorate_id] = _agency().level(directorate_id) + 1
 	_agency().recompute(data)
 	agency_changed.emit()

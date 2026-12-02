@@ -17,7 +17,7 @@ signal report_received(report: Dictionary)
 signal orders_changed()
 
 const COMPLETE_EVENT := "order_complete"
-## Positions that need extra red tape to arrest.
+## Positions that need extra warrants (red tape) to arrest.
 const SENIOR_ROLES := ["minister", "general", "military_intelligence_chief", "police_chief"]
 
 const TRUST_TRUE_ARREST := 6
@@ -109,9 +109,6 @@ func cost_for(action_id: String, c: Character = null) -> Dictionary:
 	var red_tape := int(base.get("red_tape", 0))
 	if c != null and (SENIOR_ROLES.has(c.role) or _is_commander(c)):
 		red_tape += int(action.get("senior_extra_red_tape", 0))
-	if red_tape > 0:
-		var regime := data.get_entry("regime_types", sim.session.world.home_country().regime_type)
-		red_tape = maxi(1, ceili(red_tape * float(regime.get("red_tape_multiplier", 1.0))))
 	return {"money": int(base.get("money", 0)), "man_hours": int(base.get("man_hours", 0)), "red_tape": red_tape}
 
 
@@ -128,7 +125,7 @@ func shortfall(cost: Dictionary) -> String:
 	if int(cost.get("man_hours", 0)) > ServiceState.man_hours_capacity(sim.session.world, int(sim.session.mod("man_hours"))) - used:
 		missing.append("man-hours")
 	if int(cost.get("red_tape", 0)) > service.red_tape:
-		missing.append("red tape")
+		missing.append("warrants")
 	return "" if missing.is_empty() else "Not enough " + " and ".join(missing) + "."
 
 

@@ -114,6 +114,32 @@ func on_day(_sim: Simulation) -> void:
 
 func on_month(_sim: Simulation) -> void:
 	_plant_leads()
+	refill_warrants()
+
+
+## WARRANTS (red tape): the signatures the government gives the service each
+## month for intrusive work at home: taps, searches, surveillance, arrests.
+## How many depends on the regime (a democracy gives few), the government's
+## confidence, the country and the Director. Unused warrants do not carry
+## over. Work abroad needs none.
+func warrant_quota() -> int:
+	var session := sim.session
+	var regime := data.get_entry("regime_types", session.world.home_country().regime_type)
+	var quota := int(regime.get("warrants_per_month", 4))
+	var trust := session.service.trust
+	if trust >= 80:
+		quota += 2
+	elif trust >= 60:
+		quota += 1
+	elif trust < 25:
+		quota -= 1
+	quota += int(session.mod("red_tape"))
+	return maxi(quota, 2)
+
+
+func refill_warrants() -> void:
+	sim.session.service.red_tape = warrant_quota()
+	resources_changed.emit()
 
 
 func _open_count() -> int:
@@ -295,15 +321,13 @@ func _target_weight(c: Character, template: Dictionary) -> float:
 # --- Costs and risk ----------------------------------------------------------
 
 ## What following this lead costs: {money, man_hours (per week while it runs),
-## red_tape}. Red tape scales with the home regime (a democracy wants warrants
-## for everything); work abroad costs half as much money again.
+## red_tape (warrants, only at home)}. Work abroad costs half as much money again.
 func cost_for(template: Dictionary, target: Character) -> Dictionary:
 	var base: Dictionary = template.get("cost", {})
 	var session := sim.session
 	var regime := data.get_entry("regime_types", session.world.home_country().regime_type)
-	var red_tape := int(base.get("red_tape", 0))
-	if red_tape > 0:
-		red_tape = maxi(1, ceili(red_tape * float(regime.get("red_tape_multiplier", 1.0))))
+	# Warrants are needed only at home; the regime sets how many there are.
+	var red_tape := int(base.get("red_tape", 0)) if target.country_id == session.world.home_country_id else 0
 	var money := int(base.get("money", 0))
 	if target.country_id != session.world.home_country_id:
 		money = ceili(money * 1.5 * session.mod("foreign_cost_mult", 1.0))
@@ -338,7 +362,7 @@ func shortfall(o: Dictionary) -> String:
 	if int(cost.get("man_hours", 0)) > man_hours_free():
 		missing.append("man-hours")
 	if int(cost.get("red_tape", 0)) > service.red_tape:
-		missing.append("red tape")
+		missing.append("warrants")
 	return "" if missing.is_empty() else "Not enough " + " and ".join(missing) + "."
 
 

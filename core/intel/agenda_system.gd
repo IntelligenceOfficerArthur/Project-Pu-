@@ -11,7 +11,7 @@ extends RefCounted
 ##   uncover_secret  discover N secret traits among people of certain roles
 ##   follow_signs    follow up N signs of certain kinds (conspiracy, foreign agent...)
 ## Every REVIEW_DAYS the government reviews the service: met objectives raise
-## trust, missed ones lower it. Trust sets the next money and red tape. Too
+## trust, missed ones lower it. Trust sets the next money and the monthly warrants. Too
 ## little trust and the Director is dismissed, which ends the run.
 
 signal agenda_set(agenda: Dictionary)
@@ -225,7 +225,6 @@ func review() -> Dictionary:
 		change += TRUST_ALL_MET_BONUS
 	service.trust = clampi(service.trust + change, 0, 100)
 	var money := roundi(BASE_BUDGET * (0.5 + service.trust / 100.0))
-	var red_tape := maxi(1, roundi(service.trust / 20.0))
 
 	var lines: Array[String] = ["The government has reviewed the service's work."]
 	for text in met:
@@ -244,15 +243,14 @@ func review() -> Dictionary:
 		lines.append("The government has lost confidence in the Director, who is dismissed.")
 	else:
 		service.money += money
-		service.red_tape += red_tape
-		lines.append("New allocation: %d thousand in funds and %d units of red tape." % [money, red_tape])
+		lines.append("New allocation: %d thousand in funds. Warrants for work at home are granted at the start of each month, more of them the more the government trusts the service." % money)
 
 	var leader_id := session.world.home_country().leader_id
 	session.knowledge.add_report(session.tick, leader_id, "Government review", "\n".join(lines), {"kind": "review"})
 	var review_record := {
 		"tick": session.tick, "met": met.size(), "missed": missed.size(), "trust_change": change,
 		"trust": service.trust, "money": 0 if dismissed_now else money,
-		"red_tape": 0 if dismissed_now else red_tape, "text": "\n".join(lines),
+		"red_tape": 0, "text": "\n".join(lines),
 	}
 	service.reviews.append(review_record)
 	review_completed.emit(review_record)

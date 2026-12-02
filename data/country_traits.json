@@ -11,7 +11,7 @@
   },
   {
     "id": "few_questions", "kind": "strength", "name": "Few questions asked",
-    "text": "No parliament or court checks the service. Authorisations come easily.",
+    "text": "No parliament or court checks the service. More warrants each month.",
     "effects": {"red_tape": 3}
   },
   {
@@ -56,7 +56,7 @@
   },
   {
     "id": "watchful_parliament", "kind": "weakness", "name": "A watchful parliament",
-    "text": "Deputies and judges watch the service closely. Every intrusion needs a warrant.",
+    "text": "Deputies and judges watch the service closely. Fewer warrants each month.",
     "effects": {"red_tape": -1}
   },
   {

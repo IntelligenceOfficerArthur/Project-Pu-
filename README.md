@@ -78,7 +78,9 @@ docs/            Design and research documents
 - **Space**: pause / resume. **1–4**: speed (1, 4, 12 or 48 in-game hours per second).
 - **World map** (opens when a game starts): drag to pan, mouse wheel to zoom, click a country.
   Map modes: Political, Blocs, Stability, Peoples (repressed minorities hatched). **Desk** opens the debug desk. The top bar shows funds,
-  man-hours, red tape and government trust; the panel on the right shows case files waiting
+  man-hours, warrants (left/granted this month, for intrusive work at home) and government
+  trust; red notes pinned to the map mark recent events (click to open); clicking a country
+  shows icons for its government, military, security, companies and people; the panel on the right shows case files waiting
   for a decision, the latest news and the government's agenda.
 - **Desk:** countries and their people, proposals (Approve/Reject), reports; every file opens
   as a typed document. **Directive** shows the government's agenda. **Map** goes back.

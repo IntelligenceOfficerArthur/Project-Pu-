@@ -125,6 +125,7 @@ func _build(seed_value: int, home_history_id: String) -> GameSession:
 func _start(new_session: GameSession) -> void:
 	_set_session(new_session)
 	CountryProfile.apply(session, Data.registry)
+	opportunities.refill_warrants()
 	StartingKnowledge.apply(session, Data.registry)
 	actors.initialize()
 	agenda.start_new_agenda()

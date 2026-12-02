@@ -3,15 +3,16 @@ extends RefCounted
 ## Text for the service's resources and agenda, shared by the map and the desk.
 
 
-## "Funds 80k · Man-hours 40/96 · Red tape 3 · Confidence: firm" (free/total man-hours)
+## "Funds 80k · Man-hours 40/96 · Warrants 2/4 · Confidence: firm" (warrants left / granted this month)
 ## The currencies are numbers (the player budgets with them); the government's
 ## confidence is words: the number behind it stays hidden.
 static func resources_line() -> String:
 	var s: GameSession = GameState.session
 	var capacity := ServiceState.man_hours_capacity(s.world, int(s.mod("man_hours")))
 	var free: int = GameState.opportunities.man_hours_free() if GameState.opportunities != null else capacity
-	return "Funds %dk · Man-hours %d/%d · Red tape %d · Confidence: %s" % [
-		s.service.money, free, capacity, s.service.red_tape, trust_words(s.service.trust)]
+	var quota: int = GameState.opportunities.warrant_quota() if GameState.opportunities != null else s.service.red_tape
+	return "Funds %dk · Man-hours %d/%d · Warrants %d/%d · Confidence: %s" % [
+		s.service.money, free, capacity, s.service.red_tape, quota, trust_words(s.service.trust)]
 
 
 ## The government's confidence in the service, in words.
@@ -64,11 +65,11 @@ static func cost_short(cost: Dictionary) -> String:
 	if int(cost.get("man_hours", 0)) > 0:
 		parts.append("%d h" % int(cost["man_hours"]))
 	if int(cost.get("red_tape", 0)) > 0:
-		parts.append("%d tape" % int(cost["red_tape"]))
+		parts.append("%d warrant%s" % [int(cost["red_tape"]), "" if int(cost["red_tape"]) == 1 else "s"])
 	return " · ".join(parts) if not parts.is_empty() else "free"
 
 
-## "Costs 4k funds · 10 man-hours a week · 1 red tape"
+## "Costs 4k funds · 10 man-hours a week · 1 warrant"
 static func cost_line(cost: Dictionary) -> String:
 	var parts: Array[String] = []
 	if int(cost.get("money", 0)) > 0:
@@ -76,7 +77,7 @@ static func cost_line(cost: Dictionary) -> String:
 	if int(cost.get("man_hours", 0)) > 0:
 		parts.append("%d man-hours a week" % int(cost["man_hours"]))
 	if int(cost.get("red_tape", 0)) > 0:
-		parts.append("%d red tape" % int(cost["red_tape"]))
+		parts.append("%d warrant%s" % [int(cost["red_tape"]), "" if int(cost["red_tape"]) == 1 else "s"])
 	return "Costs " + (" · ".join(parts) if not parts.is_empty() else "nothing")
 
 

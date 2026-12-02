@@ -428,7 +428,8 @@ func _change_trust(amount: int) -> void:
 
 
 func _news(character_id: String, title: String, body: String) -> void:
-	var report := sim.session.knowledge.add_report(sim.session.tick, character_id, title, body, {"kind": "news"})
+	var report := sim.session.knowledge.add_report(sim.session.tick, character_id, title, body,
+			{"kind": "news", "map_index": _world().home_country().map_index})
 	news.emit(report)
 
 

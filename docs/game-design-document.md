@@ -355,6 +355,32 @@ Balance check (10 seeds, 3 years, a player who takes the first affordable decisi
 case and acts on suspicions at "probably"): 1 dismissed, 6 orders against the guilty and 7
 against the innocent.
 
+### 2.4a Warrants (built, replaces the old red tape)
+Red tape is now **warrants**: the signatures the government gives the service each month
+for intrusive work **at home** (taps, searches, surveillance, arrests). They are granted on
+the 1st of every month and unused ones lapse. Work abroad needs none.
+
+| Regime | Warrants a month |
+| --- | --- |
+| Established democracy | 4 |
+| Fragile democracy | 5 |
+| Monarchy | 6 |
+| Junta, one-party state, personalist dictatorship | 8 |
+
+Plus 2 if the government's confidence is strong, 1 if firm, minus 1 if almost gone; plus or
+minus the country's traits ("Few questions asked" +3, "A watchful parliament" -1) and the
+Director's background (party official +2, army officer +1, career officer -1). At least 2.
+Reviews no longer hand out red tape; expanding a directorate costs only money.
+The top bar shows "Warrants 3/5": left this month / granted this month.
+
+### 2.7 On the map (built)
+- **Event markers:** news and case results with a place (a bombing in the capital, a coup
+  abroad, marches in a minority province, an expulsion) appear as small red-bordered notes
+  pinned to the map for 30 days. Clicking one opens its case or report on the desk.
+- **Actor bar:** clicking a country shows five icons at the bottom centre: Government,
+  Military, Security, Companies, People, each with the number of known people. Clicking an
+  icon lists them; clicking a name opens the person's file on the desk.
+
 ### 2.5 What a session feels like (target)
 > January 1978. The new President's first agenda: *regime security* and *uncover foreign
 > agents*, review in April. You have 40 man-hours a week, a modest budget and little red tape.

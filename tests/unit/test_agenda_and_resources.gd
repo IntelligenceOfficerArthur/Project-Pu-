@@ -77,17 +77,31 @@ func test_cannot_accept_without_free_man_hours() -> void:
 	assert_true(system.man_hours_free() >= 0, "never negative")
 
 
-func test_red_tape_depends_on_the_regime() -> void:
+func test_warrants_depend_on_the_regime_and_refill_monthly() -> void:
+	var game := _new_game(5)
+	var session: GameSession = game[0]
+	var system: OpportunitySystem = game[2]
+	session.world.home_country().regime_type = "established_democracy"
+	var democracy := system.warrant_quota()
+	session.world.home_country().regime_type = "military_junta"
+	var junta := system.warrant_quota()
+	assert_true(junta > democracy, "a junta signs more warrants (%d vs %d)" % [junta, democracy])
+	session.service.red_tape = 0
+	system.refill_warrants()
+	assert_eq(session.service.red_tape, junta, "refilled to the monthly quota")
+
+
+func test_work_abroad_needs_no_warrant() -> void:
 	var game := _new_game(5)
 	var session: GameSession = game[0]
 	var system: OpportunitySystem = game[2]
 	var template := registry.get_entry("opportunities", "phone_tap")
-	var target := _leader(session)
-	session.world.home_country().regime_type = "established_democracy"
-	var democracy: int = system.cost_for(template, target)["red_tape"]
-	session.world.home_country().regime_type = "military_junta"
-	var junta: int = system.cost_for(template, target)["red_tape"]
-	assert_true(democracy > junta, "a democracy wants more paperwork (%d vs %d)" % [democracy, junta])
+	var foreigner: Character = null
+	for c: Character in session.world.characters.values():
+		if c.country_id != session.world.home_country_id:
+			foreigner = c
+	assert_eq(int(system.cost_for(template, foreigner)["red_tape"]), 0)
+	assert_true(int(system.cost_for(template, _leader(session))["red_tape"]) > 0, "but at home it does")
 
 
 # --- Agenda ------------------------------------------------------------------

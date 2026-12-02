@@ -10,7 +10,7 @@ extends RefCounted
 ##
 ## CASE FILES (threads, data/threads.json): a small story with a hidden truth
 ## (facts) and stages. Each stage asks the Director to choose: every choice
-## costs money, man-hours or red tape and takes time; its outcome is decided by
+## costs money, man-hours or warrants and takes time; its outcome is decided by
 ## the hidden truth, and may lead to the next stage. A decision not taken by the
 ## deadline is taken by default. Leads about the same suspect are also kept
 ## together in a file ("File: Colonel X"), which only collects notes.
@@ -128,12 +128,28 @@ func fire_event(id: String, roles: Dictionary = {}) -> Dictionary:
 	_apply_effects(e.get("effects", {}), roles, null, {})
 	var main_character := _main_character(roles)
 	var report := sim.session.knowledge.add_report(sim.session.tick, main_character, fill(str(e["title"]), roles),
-			fill(str(e["text"]), roles), {"kind": "news", "event": id})
-	report_received.emit(report)
+			fill(str(e["text"]), roles), {"kind": "news", "event": id, "map_index": place_of(roles, str(e.get("place", "")))})
 	if e.has("thread"):
-		open_thread(str(e["thread"]), roles)
+		var t := open_thread(str(e["thread"]), roles)
+		if not t.is_empty():
+			report["thread_id"] = int(t["id"])
+	report_received.emit(report)
 	resources_changed.emit()
 	return report
+
+
+## Where on the map something happened: a province index (the named role, a
+## province, or a country's capital), else the home capital.
+func place_of(roles: Dictionary, key: String) -> int:
+	var world := _world()
+	if key != "" and roles.has(key):
+		var v: Variant = roles[key]
+		if v is int and int(v) > 0:
+			return int(v)
+		var country := world.get_country(str(v))
+		if country != null and country.map_index > 0:
+			return country.map_index
+	return world.home_country().map_index
 
 
 func _main_character(roles: Dictionary) -> String:
@@ -244,7 +260,7 @@ func shortfall(cost: Dictionary) -> String:
 	if opportunities != null and int(cost.get("man_hours", 0)) > opportunities.man_hours_free():
 		missing.append("man-hours")
 	if int(cost.get("red_tape", 0)) > service.red_tape:
-		missing.append("red tape")
+		missing.append("warrants")
 	return "" if missing.is_empty() else "Not enough " + " and ".join(missing) + "."
 
 
@@ -270,7 +286,7 @@ func _resolve(t: Dictionary) -> void:
 	# An intelligence report like any other: its claims can be re-examined, and
 	# a deception (a planted defector) can be found out that way.
 	var report := sim.session.knowledge.add_report(sim.session.tick, _main_character(t["roles"]), str(t["title"]), text,
-			{"thread_id": t["id"], "planted": bool(outcome.get("planted", false)),
+			{"thread_id": t["id"], "map_index": place_of(t["roles"], "province_index"), "planted": bool(outcome.get("planted", false)),
 			 "planted_by": str(t["roles"].get("foreign", "")) if outcome.get("planted", false) else ""})
 	_note(t, text)
 	_apply_effects(outcome.get("effects", {}), t["roles"], t, report)

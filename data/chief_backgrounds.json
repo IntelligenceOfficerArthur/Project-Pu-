@@ -1,7 +1,7 @@
 [
   {"id": "career_officer", "name": "Career intelligence officer",
    "strength": "Knows the service from the inside; officers trust and work for him.",
-   "weakness": "Has no friends in politics; authorisations come slowly.",
+   "weakness": "Has no friends in politics; one warrant fewer each month.",
    "effects": {"man_hours": 6, "noise_mult": -0.1, "red_tape": -1},
    "traits": ["desk_officer", "linguist", "disciplined"]},
   {"id": "army_officer", "name": "Army officer",
@@ -15,7 +15,7 @@
    "effects": {"money": 50, "foreign_cost_mult": -0.15, "trust": -8},
    "traits": ["self_made", "well_connected", "old_money"]},
   {"id": "party_official", "name": "Party official",
-   "strength": "The government's man; trusted, and doors open for him.",
+   "strength": "The government's man; trusted, and two more warrants each month.",
    "weakness": "A political appointee; officers keep their distance and work less for him.",
    "effects": {"trust": 12, "red_tape": 2, "man_hours": -6},
    "traits": ["well_connected", "orator", "nepotist"]},

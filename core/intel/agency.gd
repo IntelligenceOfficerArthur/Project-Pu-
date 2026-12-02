@@ -40,7 +40,7 @@ func recompute(data: DataRegistry) -> void:
 			_add(key, float(d["per_level"][key]) * steps)
 	var bg := data.get_entry("chief_backgrounds", chief_background)
 	for key in bg.get("effects", {}):
-		if key in ["money", "trust", "red_tape"]:
+		if key in ["money", "trust"]:
 			continue   # applied once, when the chief takes office
 		_add(key, float(bg["effects"][key]))
 

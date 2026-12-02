@@ -10,6 +10,14 @@ const AGENCY_SCENE := "res://scenes/agency_setup.tscn"
 var agency_mode: String = "found"
 ## Why a new chief is needed (succession).
 var succession_reason: String = ""
+## What the desk should open when it next appears ({"kind", "id"}), e.g. after
+## clicking a marker or a person on the map.
+var desk_focus: Dictionary = {}
+
+
+func open_desk(focus: Dictionary) -> void:
+	desk_focus = focus
+	get_tree().change_scene_to_file(DESK_SCENE)
 ## Seed for the country choice screen (-1 = random).
 var pending_seed: int = -1
 ## Modes without their own screen use the debug desk.

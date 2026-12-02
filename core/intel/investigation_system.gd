@@ -253,7 +253,7 @@ func _work(case: Dictionary) -> void:
 	var speed := 1.0
 	if sections != null:
 		speed += sections.ci_cover(sim.session.world.home_country_id)
-	speed *= sim.session.mod("ci_speed_mult", 1.0)
+	speed *= sim.session.mod("ci_speed_mult", 1.0) * Attention.factor(sim.session)
 	case["progress"] = float(case["progress"]) + (WEEKLY_PROGRESS + PROGRESS_PER_AGGRESSION * aggression) * speed
 	# Being watched can be noticed.
 	var alert := ALERT_BASE * pow(aggression, 1.5)

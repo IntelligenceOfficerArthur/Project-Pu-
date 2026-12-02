@@ -63,6 +63,8 @@ var skeletons: Array[Dictionary] = []
 var signal_cooldowns: Dictionary = {}
 ## Country id -> {kind: warning/olive, tick}: their last message to us.
 var signals_in: Dictionary = {}
+## Ids of the deputy's introductory memos already sent (OnboardingSystem).
+var memos_sent: Array = []
 
 
 func new_case_id() -> int:
@@ -128,6 +130,7 @@ func to_dict() -> Dictionary:
 		"sources": sources.duplicate(true), "next_source_id": _next_source_id,
 		"need": need, "personal_contact": personal_contact.duplicate(true), "skeletons": skeletons.duplicate(true),
 		"signal_cooldowns": signal_cooldowns.duplicate(), "signals_in": signals_in.duplicate(true),
+		"memos_sent": memos_sent.duplicate(),
 	}
 
 
@@ -192,6 +195,7 @@ func load_dict(data: Dictionary) -> void:
 	var si: Dictionary = data.get("signals_in", {})
 	for key in si:
 		signals_in[str(key)] = _ints(si[key], ["tick"])
+	memos_sent = Array(data.get("memos_sent", [])).map(func(x: Variant) -> String: return str(x))
 	buried.clear()
 	var b: Dictionary = data.get("buried", {})
 	for key in b:

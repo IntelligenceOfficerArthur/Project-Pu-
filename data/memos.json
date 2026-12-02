@@ -1,0 +1,38 @@
+[
+    {
+        "id": "welcome",
+        "day": 0,
+        "name": "Memo from your deputy: the first days",
+        "text": "Welcome to the building. The government's directive is on your desk: it is what we will be judged on at the review. Our 1st Section is already at work at home on counter-intelligence. The first weeks are usually quiet; use them to learn the house."
+    },
+    {
+        "id": "leads",
+        "day": 7,
+        "name": "Memo from your deputy: proposals and warrants",
+        "text": "Proposals reach us every few days: leads our people have noticed. Approve the ones worth the money and man-hours. Intrusive work at home needs a warrant, and the government grants only a few each month. It can be done without one, but that is illegal, and such things have a way of coming out."
+    },
+    {
+        "id": "sections",
+        "day": 21,
+        "name": "Memo from your deputy: our sections",
+        "text": "Sections are our people in the field. On the map, select one and right-click a province to send it. In the other bloc's countries, or where a service is fighting us, a section needs cover: our embassy if we have a station there, a trade delegation, or false identities, which are slow and dear but hard to spot."
+    },
+    {
+        "id": "counterintel",
+        "day": 40,
+        "name": "Memo from your deputy: counter-intelligence",
+        "text": "When we have grounds to suspect someone, we can open a case with a goal: learn, turn, stop, prepare a trial, or bury it. The Counter-intel page also keeps threat files: sometimes we know that something is going on before we know who, and how. Do not open more than you can follow: your attention is the one thing we cannot buy more of."
+    },
+    {
+        "id": "sources",
+        "day": 70,
+        "name": "Memo from your deputy: sources abroad",
+        "text": "Where we have a station or a section abroad, we can cultivate people: first a contact, then, if the pitch works, a source, later an agent in place. Every source is graded by its record. Some are offered to us by the other side; a barium meal tells. Every source can be brought out, dropped or, in extremity, burned."
+    },
+    {
+        "id": "politics",
+        "day": 100,
+        "name": "Memo from your deputy: politics",
+        "text": "The government pays for a service it feels it needs. Quiet years make it wonder what we are for. You may cultivate one personal contact at a time: a friend in government, or a back channel to another service. And when a foreign service turns on us, a message without words, calm or a warning, sometimes ends it. See the Agency page."
+    }
+]

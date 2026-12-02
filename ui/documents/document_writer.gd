@@ -585,6 +585,8 @@ static func politics_text() -> String:
 	var world := session.world
 	var lines: Array[String] = ["[b]THE DIRECTOR'S POSITION[/b]"]
 	lines.append("Need: %s." % _cap(PoliticsSystem.need_words(session.service.need)))
+	lines.append("Attention: the Director %s (%.0f matters followed personally, %.0f with full care). Cases, sources, orders, sections, a contact being cultivated and case files awaiting a decision all take some." % [
+			Attention.words(session), Attention.used(session), Attention.capacity(session)])
 	var deputy := politics.deputy()
 	if deputy != null:
 		lines.append("Deputy: %s, head of the officer corps. Should the Director fall, the deputy would be offered the post, tainted by the fall." % deputy.display_name())
@@ -647,7 +649,7 @@ static func stations_document() -> Dictionary:
 		lines.append("[i]No sources.[/i]")
 	for src: Dictionary in session.service.active_sources():
 		var person := world.get_character(str(src["character_id"]))
-		lines.append("[b]%s[/b]: %s, %s." % [SourceSystem.codename(src), person.display_name() if person != null else "?", source_line(src)])
+		lines.append("[b]%s[/b]: %s." % [person.display_name() if person != null else "?", source_line(src)])
 		if GameState.debug_reveal and src["dangle"]:
 			lines.append("[color=%s]DEBUG: a dangle of the %s service[/color]" % [DEBUG_COLOR, src["dangle_by"]])
 	return {

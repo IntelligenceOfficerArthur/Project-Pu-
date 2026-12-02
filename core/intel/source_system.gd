@@ -209,7 +209,7 @@ func _monthly(s: Dictionary) -> void:
 			s["loyalty"] = float(s["loyalty"]) - 15.0
 			_log(s, "Unpaid this month.")
 	if s["rank"] == "contact":
-		s["progress"] = float(s["progress"]) + DEVELOP_PER_MONTH * maxf(handler, 0.2)
+		s["progress"] = float(s["progress"]) + DEVELOP_PER_MONTH * maxf(handler, 0.2) * Attention.factor(sim.session)
 		if float(s["progress"]) >= 100.0:
 			_pitch(s, c)
 		return
@@ -229,7 +229,7 @@ func _monthly(s: Dictionary) -> void:
 	if not s["dangle"]:
 		var host := sim.session.world.get_country(s["country_id"])
 		var security := float(host.counterintel_strength) if host != null else 50.0
-		s["exposure"] = float(s["exposure"]) + float(EXPOSURE_PER_MONTH[s["rank"]]) * (security / 50.0) * (1.4 - minf(handler, 1.0))
+		s["exposure"] = float(s["exposure"]) + float(EXPOSURE_PER_MONTH[s["rank"]]) * (security / 50.0) * (1.4 - minf(handler, 1.0)) * (2.0 - Attention.factor(sim.session))
 		if float(s["exposure"]) >= 100.0:
 			_arrested(s, c)
 			return

@@ -1330,3 +1330,43 @@ Agency page offers two messages without words, one every 60 days per service:
 - They signal too: at the start of a fight, 35% of the time they warn us off (open, deliberate
   surveillance of our officers); during a fight, 15% a month they offer an **olive branch**.
   Answering an olive branch with calm always ends the fight.
+
+## 22. Cover, centres of gravity, attention and pacing (built)
+
+**Cover for sections** (`SectionSystem`). A section cannot simply walk into a **hostile**
+country: one of the other bloc (unless either side is non-aligned), our old enemy, or a
+service in a tradecraft fight with us. Each section has a preferred cover, chosen in its panel
+on the map:
+
+| Cover | Arranging | Exposure | If exposed |
+| --- | --- | --- | --- |
+| Diplomatic (our embassy) | no delay, free; needs our station there (else commercial is used) | x1.3: embassies are watched | expelled, -3 trust, a 180-day fight |
+| Commercial (a trade delegation) | +10 days, 0.03M | x1.0 | expelled, -3 trust, a 180-day fight |
+| Illegal (false identities) | +25 days, 0.06M | x0.5 | **the chief is arrested** (the deputy brings the rest home), -5 trust, a year-long fight |
+
+Friendly and neutral countries need no cover. Moving within the same country keeps the cover.
+Hovering a province with a section selected shows the journey, the cover and its cost.
+
+**Centres of gravity.** Outside the capital a section works at x0.55, except where the province
+matters for its mission: a province on the **border with a hostile country** is where agents
+cross, so counter-intelligence there works at x0.9. The hover text says so.
+
+**The Director's attention** (`core/intel/attention.gd`). The one resource money cannot buy.
+Capacity: 6 matters, more or less with the Director's management (about 2 to 10). Each order
+under way, counter-intelligence case and case file awaiting a decision counts 1, each source and
+each section 0.5, and a personal contact being cultivated 1. Leads and stations run on their own.
+Past capacity everything is done with less care (factor = capacity / load, never below 0.4):
+cases advance more slowly, contacts develop more slowly, sources are exposed faster. Doing
+everything at once is never the best play. Shown in the top bar ("Attention 5/7") and in words
+on the Agency page (time to spare, fully occupied, stretched thin, overwhelmed).
+
+**Pacing as onboarding.** The world starts quiet and grows busier: world events at x0.35 for
+the first 45 days and x0.7 until day 100. Meanwhile the deputy's **memos** (`data/memos.json`,
+`OnboardingSystem`) introduce the tools one at a time: the first days (day 0), proposals and
+warrants (7), sections and cover (21), counter-intelligence cases, threat files and attention
+(40), sources (70), politics (100).
+
+**Balance check after sections 19-22** (`tools/balance_sim.gd`, 10 worlds x 3 years; the
+scripted player does not use the new tools): dismissals 1 -> 0, months short of money 110 -> 102,
+accusations guilty/innocent 17/5 -> 13/6, final trust about the same (77 -> 78). Budgets now
+follow need, and quiet starts are quieter, without upsetting the economy.

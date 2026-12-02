@@ -50,6 +50,21 @@ const LEAD_DISCOUNT := 0.5
 const BASE_EXPOSURE := 0.0015
 const TRUST_EXPOSED := -3
 
+## COVER (GDD section 22): a section cannot simply walk into a hostile country.
+## diplomatic: attached to our embassy (needs our station there): no delay, but
+##             the host watches embassies closely; exposed = expelled.
+## commercial: a trade delegation: some days and money to arrange; exposed = expelled.
+## illegal:    false identities: long and dear to arrange, very hard to spot; but
+##             exposed = the chief is arrested and the host turns on us for a year.
+const COVERS := ["diplomatic", "commercial", "illegal"]
+const COVER_DAYS := {"diplomatic": 0, "commercial": 10, "illegal": 25}
+const COVER_COST := {"diplomatic": 0, "commercial": 30, "illegal": 60}
+const COVER_EXPOSURE := {"": 1.0, "diplomatic": 1.3, "commercial": 1.0, "illegal": 0.5}
+const TRUST_ILLEGAL_CAUGHT := -5
+## CENTRES OF GRAVITY: outside the capital, a province on the border with a
+## hostile country is where agents cross, a centre of gravity for counter-intelligence.
+const BORDER_CI_FACTOR := 0.9
+
 var sim: Simulation
 var data: DataRegistry
 var map: MapData
@@ -277,10 +292,21 @@ func order_move(section_id: int, region_index: int) -> int:
 	var from := int(section["region"])
 	if region_index == from and not travelling(section):
 		return 0
-	var days := travel_days(from, region_index)
+	var country_id := country_of_region(region_index)
+	var cover := cover_for(section, country_id)
+	var same_cover: bool = country_id == section["country_id"] and cover == str(section.get("cover", ""))
+	var cost := 0 if same_cover else int(COVER_COST.get(cover, 0))
+	if cost > sim.session.service.money:
+		return -1
+	sim.session.service.money -= cost
+	var days := journey_days(section, region_index)
 	section["destination"] = region_index
 	section["arrives"] = sim.session.tick + days * GameSession.HOURS_PER_DAY
-	_log(section, "Ordered to %s; expected in %d day%s." % [region_name(region_index), days, "" if days == 1 else "s"])
+	section["pending_cover"] = cover
+	_log(section, "Ordered to %s%s; expected in %d day%s." % [region_name(region_index),
+			" under %s cover" % cover if cover != "" else "", days, "" if days == 1 else "s"])
+	if cost > 0:
+		resources_changed.emit()
 	sections_changed.emit()
 	return days
 
@@ -345,10 +371,82 @@ func _arrive(section: Dictionary) -> void:
 	section["familiarity"] = float(section["familiarity"]) * 0.5 if country == section["country_id"] else 0.0
 	section["region"] = to
 	section["country_id"] = country
+	section["cover"] = str(section.get("pending_cover", ""))
+	section.erase("pending_cover")
 	section["destination"] = -1
 	section["since"] = sim.session.tick
 	_log(section, "Arrived in %s." % region_name(to))
 	sections_changed.emit()
+
+
+# --- Cover and centres of gravity -------------------------------------------------
+
+## A country where our people cannot simply turn up: the other bloc, our old
+## enemy, or a service fighting us.
+func is_hostile(country_id: String) -> bool:
+	var world := sim.session.world
+	if country_id == world.home_country_id or country_id == "":
+		return false
+	var c := world.get_country(country_id)
+	var home := world.home_country()
+	if c == null:
+		return false
+	if country_id == str(sim.session.profile.get("enemy_id", "")):
+		return true
+	if opportunities != null and opportunities.in_fight(country_id):
+		return true
+	return c.bloc != home.bloc and c.bloc != "non_aligned" and home.bloc != "non_aligned" and c.bloc != "" and home.bloc != ""
+
+
+## The cover a section would use in a country: "" where none is needed. The
+## section's preferred cover; diplomatic needs our station there, otherwise commercial.
+func cover_for(section: Dictionary, country_id: String) -> String:
+	if not is_hostile(country_id):
+		return ""
+	var preferred := str(section.get("cover_choice", "diplomatic"))
+	if preferred == "diplomatic" and (stations == null or stations.station_in(country_id).is_empty()):
+		return "commercial"
+	return preferred
+
+
+func set_cover_choice(section_id: int, cover: String) -> void:
+	var section := get_section(section_id)
+	if not section.is_empty() and COVERS.has(cover):
+		section["cover_choice"] = cover
+		sections_changed.emit()
+
+
+## Travel plus the time to arrange cover.
+func journey_days(section: Dictionary, region_index: int) -> int:
+	var days := travel_days(int(section["region"]), region_index)
+	var country_id := country_of_region(region_index)
+	var cover := cover_for(section, country_id)
+	if cover != "" and not (country_id == section["country_id"] and cover == str(section.get("cover", ""))):
+		days += int(COVER_DAYS[cover])
+	return days
+
+
+static func cover_words(cover: String) -> String:
+	match cover:
+		"diplomatic":
+			return "diplomatic cover (our embassy)"
+		"commercial":
+			return "commercial cover (a trade delegation)"
+		"illegal":
+			return "false identities"
+	return "no cover needed"
+
+
+## Why this province matters for this mission even though it is not the capital, or "".
+func centre_of_gravity(region_index: int, mission: String) -> String:
+	if map == null or mission != "counter_intelligence":
+		return ""
+	var own := country_of_region(region_index)
+	for n in map.region(region_index).get("neighbours", []):
+		var other := country_of_region(int(n))
+		if other != "" and other != own and is_hostile(other):
+			return "on the border with %s, where agents cross" % sim.session.world.get_country(other).name
+	return ""
 
 
 func _chief(section: Dictionary) -> Character:
@@ -365,6 +463,8 @@ func effectiveness(section: Dictionary, skill: String) -> float:
 	var known := 0.4 + 0.6 * float(section["familiarity"]) / FAMILIARITY_MAX
 	var country := sim.session.world.get_country(section["country_id"])
 	var place := 1.0 if country != null and country.map_index == int(section["region"]) else PROVINCE_FACTOR
+	if place < 1.0 and skill == "analysis" and centre_of_gravity(int(section["region"]), str(section["mission"])) != "":
+		place = BORDER_CI_FACTOR
 	var base := 1.0
 	if stations != null:
 		var st := stations.station_in(section["country_id"])
@@ -504,13 +604,19 @@ func _exposure(section: Dictionary) -> void:
 	var chance := BASE_EXPOSURE * (_host_security(section) / 50.0) * carelessness
 	if section["mission"] == "investigation":
 		chance *= 1.5   # asking questions is noticed
+	chance *= float(COVER_EXPOSURE.get(str(section.get("cover", "")), 1.0))
 	if not session.rng.chance(chance):
 		return
 	var country := session.world.get_country(section["country_id"])
 	var home := session.world.home_country()
-	session.service.trust = clampi(session.service.trust + TRUST_EXPOSED, 0, 100)
+	var illegal := str(section.get("cover", "")) == "illegal"
+	session.service.trust = clampi(session.service.trust + (TRUST_ILLEGAL_CAUGHT if illegal else TRUST_EXPOSED), 0, 100)
 	if opportunities != null:
-		opportunities.start_fight(country.id, 180, "exposing our %s in %s" % [section["name"], country.name])
+		opportunities.start_fight(country.id, 365 if illegal else 180, "exposing our %s in %s" % [section["name"], country.name])
+	if illegal and c != null:
+		c.status = "arrested"
+		section["chief_id"] = ""
+	section["cover"] = ""
 	section["region"] = home.map_index
 	section["country_id"] = home.id
 	section["familiarity"] = 0.0
@@ -518,6 +624,8 @@ func _exposure(section: Dictionary) -> void:
 	section["mission"] = "none"
 	section["target_id"] = ""
 	var text := "%s's security service has exposed our %s. Its officers have been expelled and are on their way home; the government is displeased." % [country.name, section["name"]]
+	if illegal:
+		text = "%s's security service has exposed our %s, which was there under false identities. %s has been arrested; the others escaped home. The government is furious." % [country.name, section["name"], c.display_name() if c != null else "Its chief"]
 	_log(section, text)
 	var report := session.knowledge.add_report(session.tick, c.id if c != null else "", "Our %s exposed in %s" % [section["name"], country.name],
 			text, {"kind": "news", "map_index": country.map_index})
@@ -613,4 +721,6 @@ func status_line(section: Dictionary) -> String:
 	var target := sim.session.world.get_character(str(section["target_id"]))
 	if target != null:
 		what += " of " + target.display_name()
-	return "%s in %s; %s" % [what.capitalize() if what == what.to_lower() else what, where, familiarity_words(float(section["familiarity"]))]
+	var cover := str(section.get("cover", ""))
+	return "%s in %s; %s%s" % [what.capitalize() if what == what.to_lower() else what, where, familiarity_words(float(section["familiarity"])),
+			"; under %s" % cover_words(cover) if cover != "" else ""]

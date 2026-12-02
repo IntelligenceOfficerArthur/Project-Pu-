@@ -3,7 +3,8 @@ extends RefCounted
 ## Text for the service's resources and agenda, shared by the map and the desk.
 
 
-## "Funds 80k · Man-hours 40/96 · Warrants 2/4 · Confidence: firm" (warrants left / granted this month)
+## "0.80M · Hours 40/96 · Warrants 2/4 · Trust firm · Attention 3/7" (warrants left / granted
+## this month; attention: matters the Director follows / can follow with full care)
 ## The currencies are numbers (the player budgets with them); the government's
 ## confidence is words: the number behind it stays hidden.
 static func resources_line() -> String:
@@ -11,8 +12,9 @@ static func resources_line() -> String:
 	var capacity := ServiceState.man_hours_capacity(s.world, int(s.mod("man_hours")))
 	var free: int = GameState.opportunities.man_hours_free() if GameState.opportunities != null else capacity
 	var quota: int = GameState.opportunities.warrant_quota() if GameState.opportunities != null else s.service.red_tape
-	return "Funds %s · Hours %d/%d · Warrants %d/%d · Trust: %s" % [
-		millions(s.service.money), free, capacity, s.service.red_tape, quota, trust_words(s.service.trust)]
+	return "%s · Hours %d/%d · Warrants %d/%d · Trust %s · Attention %.0f/%.0f" % [
+		millions(s.service.money), free, capacity, s.service.red_tape, quota, trust_words(s.service.trust),
+		Attention.used(s), Attention.capacity(s)]
 
 
 ## The government's confidence in the service, in words.

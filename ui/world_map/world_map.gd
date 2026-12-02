@@ -395,6 +395,7 @@ func _build_overlay() -> void:
 	_resources_label.clip_text = true
 	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_resources_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(_resources_label)
 	_make_button(row, "Political", _set_mode.bind(Mode.POLITICAL))
 	_make_button(row, "Blocs", _set_mode.bind(Mode.BLOCS))
@@ -498,6 +499,7 @@ func _refresh_clock() -> void:
 
 func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
+	_resources_label.tooltip_text = _resources_label.text
 	var pending := ServiceText.pending_bbcode()
 	# The agenda itself is a dossier (Directive button); this panel only says
 	# what is waiting and what happened.
@@ -543,9 +545,14 @@ func _refresh_info() -> void:
 	var order_hint := ""
 	var moving := GameState.sections.get_section(_selected_section) if GameState.sections != null else {}
 	if not moving.is_empty() and _hovered_index > 0:
-		var days: int = GameState.sections.travel_days(int(moving["region"]), _hovered_index)
-		order_hint = "\n[color=#1d4a2a][b]Right-click: send the %s to %s (%d day%s).[/b][/color]" % [moving["name"],
-				GameState.sections.region_name(_hovered_index), days, "" if days == 1 else "s"]
+		var sections: SectionSystem = GameState.sections
+		var days: int = sections.journey_days(moving, _hovered_index)
+		var cover: String = sections.cover_for(moving, sections.country_of_region(_hovered_index))
+		var centre: String = sections.centre_of_gravity(_hovered_index, str(moving["mission"]))
+		order_hint = "\n[color=#1d4a2a][b]Right-click: send the %s to %s (%d day%s%s).[/b]%s[/color]" % [moving["name"],
+				sections.region_name(_hovered_index), days, "" if days == 1 else "s",
+				", under %s, %s" % [SectionSystem.cover_words(cover), ServiceText.millions(int(SectionSystem.COVER_COST[cover]))] if cover != "" else "",
+				"\nA centre of gravity: %s." % centre if centre != "" else ""]
 	_info.text = order_hint.strip_edges() + ("\n" if order_hint != "" else "") + "\n".join([
 		"[b][font_size=22]%s[/font_size][/b]%s" % [c.name, tags],
 		"Capital: %s" % c.capital,
@@ -1026,6 +1033,29 @@ func _refresh_section_panel() -> void:
 			sections.set_mission(id, mission)
 			_refresh_section_panel())
 		row.add_child(b)
+	var cover_label := Label.new()
+	cover_label.text = "Cover in hostile countries:"
+	cover_label.add_theme_color_override("font_color", Color("#22201c"))
+	_section_body.add_child(cover_label)
+	var cover_row := HBoxContainer.new()
+	_section_body.add_child(cover_row)
+	for cv in SectionSystem.COVERS:
+		var b := Button.new()
+		var cover: String = cv
+		b.text = cover.capitalize()
+		b.toggle_mode = true
+		b.button_pressed = str(sec.get("cover_choice", "diplomatic")) == cover
+		b.tooltip_text = {
+			"diplomatic": "Attached to our embassy: no delay and no cost, but embassies are watched closely. Needs our station in that country (otherwise commercial cover is used).",
+			"commercial": "A trade delegation: 10 more days and 0.03M to arrange. Exposed: expelled.",
+			"illegal": "False identities: 25 more days and 0.06M, and twice as hard to spot. Exposed: the chief is arrested and their service turns on us for a year.",
+		}[cover]
+		var sid := int(sec["id"])
+		b.pressed.connect(func() -> void:
+			sections.set_cover_choice(sid, cover)
+			_refresh_section_panel()
+			_refresh_info())
+		cover_row.add_child(b)
 	if sections.travelling(sec):
 		var stop := Button.new()
 		stop.text = "Stay where it is"

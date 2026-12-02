@@ -139,6 +139,10 @@ func _build_top_bar() -> HBoxContainer:
 	_resources_label = _heading("")
 	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Shrinks (with an ellipsis) rather than pushing the desk wider than the window.
+	_resources_label.clip_text = true
+	_resources_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_resources_label.custom_minimum_size = Vector2(120, 0)
 	bar.add_child(_resources_label)
 	_make_button(bar, "Agency", func() -> void: _show({"kind": "agency", "id": ""}))
 	_make_button(bar, "Stations", func() -> void: _show({"kind": "stations", "id": ""}))
@@ -219,6 +223,7 @@ func _refresh_clock() -> void:
 
 func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
+	_resources_label.tooltip_text = _resources_label.text
 	_fill_reports()
 	_update_opportunity_buttons()
 	if _shown.get("kind") in ["agenda", "opportunity", "agency"]:

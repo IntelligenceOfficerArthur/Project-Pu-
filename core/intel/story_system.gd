@@ -73,8 +73,19 @@ func on_day(_sim: Simulation) -> void:
 			_state().repeats.erase(r)
 			if _rng().chance(float(r["chance"])):
 				fire_event(str(r["id"]))
-	if _rng().chance(EVENT_DAILY_CHANCE):
+	if _rng().chance(EVENT_DAILY_CHANCE * pacing(tick)):
 		fire_random_event()
+
+
+## PACING: the world starts quiet and grows busier, so a new Director learns the
+## service before the storms come (x0.35 the first 45 days, x0.7 until day 100).
+static func pacing(tick: int) -> float:
+	var day := tick / GameSession.HOURS_PER_DAY
+	if day < 45:
+		return 0.35
+	if day < 100:
+		return 0.7
+	return 1.0
 
 
 ## Stability slowly recovers after a shock, up to where it is normally.

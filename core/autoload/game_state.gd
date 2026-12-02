@@ -229,6 +229,9 @@ func _set_session(new_session: GameSession) -> void:
 		if r.get("kind") == "news":
 			EventBus.news.emit(r)
 		EventBus.report_received.emit(r))
+	var onboarding := OnboardingSystem.new(simulation, Data.registry)
+	simulation.add_system(onboarding)
+	onboarding.report_received.connect(EventBus.report_received.emit)
 	sources = SourceSystem.new(simulation, Data.registry)
 	sources.stations = stations
 	sources.sections = sections

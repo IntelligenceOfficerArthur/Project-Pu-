@@ -89,6 +89,7 @@ func _ready() -> void:
 	EventBus.news.connect(func(_r: Dictionary) -> void: _refresh_palette())
 	EventBus.dismissed.connect(func(_reason: String) -> void: _refresh_service())
 	EventBus.report_received.connect(func(_r: Dictionary) -> void: _rebuild_markers())
+	EventBus.threads_changed.connect(_rebuild_markers)
 	EventBus.day_started.connect(func(_d: GameDate) -> void: _rebuild_markers())
 	_rebuild_markers()
 	_refresh_service()
@@ -512,6 +513,8 @@ func _refresh_info() -> void:
 		"Leader: %s" % (leader.display_name() if leader != null else "unknown"),
 		"Population: about %d million" % maxi(1, roundi(c.population_millions)),
 		"The country is %s." % DocumentWriter.situation_words(c.stability),
+		DocumentWriter.station_line(c) if GameState.stations != null and DocumentWriter.station_line(c) != "" \
+				else "[i]No station of ours here (open one from the country's brief on the Desk).[/i]",
 	])
 
 
@@ -574,6 +577,25 @@ func _rebuild_markers() -> void:
 		note.pressed.connect(func() -> void: PhaseManager.open_desk(focus))
 		_marker_layer.add_child(note)
 		_markers.append({"control": note, "dot": dot, "world": _uv_to_world(region["label"]), "stack": stack})
+	# Our stations: a small dark-blue pin on each country's capital.
+	if GameState.stations != null:
+		for st: Dictionary in GameState.stations.all_stations():
+			var country: Country = session.world.get_country(st["country_id"])
+			var region := _map.region(country.map_index) if country != null else {}
+			if region.is_empty():
+				continue
+			var pin := ColorRect.new()
+			pin.color = Color("#1d3f6e")
+			pin.size = Vector2(12, 12)
+			pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_marker_layer.add_child(pin)
+			var tag := Label.new()
+			tag.text = "Station"
+			tag.add_theme_font_size_override("font_size", 11)
+			tag.add_theme_color_override("font_color", Color("#1d3f6e"))
+			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_marker_layer.add_child(tag)
+			_markers.append({"control": tag, "dot": pin, "world": _uv_to_world(region["label"]) + Vector3(0.05, 0, 0.04), "stack": -1})
 	_place_markers()
 
 
@@ -597,6 +619,9 @@ func _place_markers() -> void:
 		dot.position = p - Vector2(5, 5)
 		var note_size := note.get_combined_minimum_size()
 		note.size = note_size
+		if int(m["stack"]) < 0:   # a station pin: label to the right
+			note.position = p + Vector2(10, -8)
+			continue
 		note.position = p - Vector2(note_size.x / 2.0, note_size.y + 10 + int(m["stack"]) * (note_size.y + 4))
 
 

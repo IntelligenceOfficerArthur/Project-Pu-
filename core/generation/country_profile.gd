@@ -145,7 +145,7 @@ static func apply(session: GameSession, data: DataRegistry) -> void:
 	var mods := effects_of(ids, data)
 	session.profile = {"traits": ids, "mods": mods, "enemy_id": old_enemy(home, world)}
 	var service := session.service
-	service.money = maxi(service.money + int(mods.get("money", 0)), 10)
+	service.money = maxi(service.money + int(mods.get("money", 0)) * ServiceState.MONEY_SCALE, 50)
 	service.trust = clampi(service.trust + int(mods.get("trust", 0)), 20, 90)
 	var officers := int(mods.get("officers", 0))
 	for g: Group in world.groups_in(home.id):

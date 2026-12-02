@@ -92,6 +92,8 @@ var data: DataRegistry
 var agenda: AgendaSystem = null
 ## Set by GameState; signs about a person at home are kept in a case file. Optional.
 var story: StorySystem = null
+## Set by GameState; stations tie up man-hours and help notice signs. Optional.
+var stations: StationSystem = null
 
 
 func _init(p_sim: Simulation, p_data: DataRegistry) -> void:
@@ -182,6 +184,10 @@ func on_trace(trace: Dictionary) -> void:
 	if _open_count() >= MAX_OPEN_WITH_SIGNS:
 		return
 	var chance := visibility * sim.session.mod("notice_mult", 1.0)
+	if stations != null:   # a station at home has informers listening
+		var home_station := stations.station_in(sim.session.world.home_country_id)
+		if not home_station.is_empty():
+			chance *= 1.0 + float(home_station["network"]) / 100.0
 	if agenda != null and agenda.is_of_interest(c):
 		chance *= NOTICE_AGENDA_FACTOR
 	if c.has_trait("cunning") or c.has_trait("cautious"):
@@ -328,7 +334,7 @@ func cost_for(template: Dictionary, target: Character) -> Dictionary:
 	var regime := data.get_entry("regime_types", session.world.home_country().regime_type)
 	# Warrants are needed only at home; the regime sets how many there are.
 	var red_tape := int(base.get("red_tape", 0)) if target.country_id == session.world.home_country_id else 0
-	var money := int(base.get("money", 0))
+	var money := int(base.get("money", 0)) * ServiceState.MONEY_SCALE
 	if target.country_id != session.world.home_country_id:
 		money = ceili(money * 1.5 * session.mod("foreign_cost_mult", 1.0))
 	else:
@@ -345,6 +351,8 @@ func man_hours_in_use() -> int:
 		total += int(order.get("cost", {}).get("man_hours", 0))
 	if story != null:
 		total += story.man_hours_in_use()
+	if stations != null:
+		total += stations.man_hours_in_use()
 	return total
 
 
@@ -371,6 +379,8 @@ func true_risk(o: Dictionary) -> float:
 	var template := data.get_entry("opportunities", o["template"])
 	var target := sim.session.world.get_character(o["target_id"])
 	var risk := float(template.get("risk", 0.0))
+	if o.has("station_id"):
+		risk *= StationSystem.LEAD_RISK_FACTOR
 	if target != null:
 		var abroad := target.country_id != sim.session.world.home_country_id
 		risk *= sim.session.mod("foreign_risk_mult" if abroad else "home_risk_mult", 1.0)

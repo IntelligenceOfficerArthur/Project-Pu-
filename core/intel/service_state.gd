@@ -11,7 +11,11 @@ extends RefCounted
 ##   granted each month (OpportunitySystem.warrant_quota); unused ones lapse.
 ## Trust is not spent: it decides the next budget and whether you keep the job.
 
-const START_MONEY := 80
+## Money is counted in thousands and shown in millions (0.50M = 500).
+## Costs and incomes in data/ are written on the old small scale and multiplied
+## by MONEY_SCALE when used.
+const MONEY_SCALE := 6
+const START_MONEY := 500
 const START_RED_TAPE := 3
 const START_TRUST := 50
 ## Weekly man-hours each officer can give to field work.

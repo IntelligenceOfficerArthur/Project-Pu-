@@ -109,7 +109,7 @@ func cost_for(action_id: String, c: Character = null) -> Dictionary:
 	var red_tape := int(base.get("red_tape", 0))
 	if c != null and (SENIOR_ROLES.has(c.role) or _is_commander(c)):
 		red_tape += int(action.get("senior_extra_red_tape", 0))
-	return {"money": int(base.get("money", 0)), "man_hours": int(base.get("man_hours", 0)), "red_tape": red_tape}
+	return {"money": int(base.get("money", 0)) * ServiceState.MONEY_SCALE, "man_hours": int(base.get("man_hours", 0)), "red_tape": red_tape}
 
 
 func shortfall(cost: Dictionary) -> String:

@@ -181,5 +181,20 @@
             "security_service"
         ],
         "secondary_factions": []
+    },
+    {
+        "id": "section_chief",
+        "name": "Section Chief",
+        "min_age": 34,
+        "max_age": 58,
+        "female_chance": 0.12,
+        "factions": [
+            "security_service"
+        ],
+        "secondary_factions": [
+            "army_officers",
+            "intelligentsia",
+            "ruling_party"
+        ]
     }
 ]

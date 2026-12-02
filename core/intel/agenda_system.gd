@@ -224,7 +224,7 @@ func review() -> Dictionary:
 	if missed.is_empty() and not met.is_empty():
 		change += TRUST_ALL_MET_BONUS
 	service.trust = clampi(service.trust + change, 0, 100)
-	var money := roundi(BASE_BUDGET * (0.5 + service.trust / 100.0))
+	var money := roundi(BASE_BUDGET * ServiceState.MONEY_SCALE * (0.5 + service.trust / 100.0))
 
 	var lines: Array[String] = ["The government has reviewed the service's work."]
 	for text in met:
@@ -243,7 +243,7 @@ func review() -> Dictionary:
 		lines.append("The government has lost confidence in the Director, who is dismissed.")
 	else:
 		service.money += money
-		lines.append("New allocation: %d thousand in funds. Warrants for work at home are granted at the start of each month, more of them the more the government trusts the service." % money)
+		lines.append("New allocation: %.2fM in funds. Warrants for work at home are granted at the start of each month, more of them the more the government trusts the service." % (money / 1000.0))
 
 	var leader_id := session.world.home_country().leader_id
 	session.knowledge.add_report(session.tick, leader_id, "Government review", "\n".join(lines), {"kind": "review"})

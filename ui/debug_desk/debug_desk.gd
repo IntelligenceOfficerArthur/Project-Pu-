@@ -94,6 +94,9 @@ func _ready() -> void:
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
 	EventBus.opportunities_changed.connect(_fill_opportunities)
 	EventBus.threads_changed.connect(_fill_threads)
+	EventBus.threads_changed.connect(func() -> void:
+		if _shown.get("kind") in ["stations", "country"]:
+			_refresh_document())
 	EventBus.report_received.connect(_on_report_received)
 	for sig in [EventBus.resources_changed, EventBus.agenda_set, EventBus.review_completed]:
 		sig.connect(func(_a = null) -> void: _refresh_service())
@@ -135,6 +138,7 @@ func _build_top_bar() -> HBoxContainer:
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar.add_child(_resources_label)
 	_make_button(bar, "Agency", func() -> void: _show({"kind": "agency", "id": ""}))
+	_make_button(bar, "Stations", func() -> void: _show({"kind": "stations", "id": ""}))
 	_make_button(bar, "Directive", func() -> void: _show({"kind": "agenda", "id": ""}))
 	_make_button(bar, "Archives", func() -> void: _show({"kind": "archives", "id": ""}))
 	_plots_button = _make_button(bar, "Plots", func() -> void: _show({"kind": "plots", "id": ""}))
@@ -384,6 +388,8 @@ func _refresh_document() -> void:
 			_doc.show_document(DocumentWriter.case_file(GameState.session.story.get_thread(int(_shown["id"]))))
 		"agency":
 			_doc.show_document(DocumentWriter.agency_document())
+		"stations":
+			_doc.show_document(DocumentWriter.stations_document())
 		_:
 			_doc.show_document({})
 	_refresh_order_bar()
@@ -422,7 +428,7 @@ func _refresh_order_bar() -> void:
 		"thread":
 			var t: Dictionary = GameState.session.story.get_thread(int(_shown["id"]))
 			for c in GameState.story.choices(t):
-				var cost: Dictionary = c.get("cost", {})
+				var cost: Dictionary = GameState.story.choice_cost(c)
 				var button := Button.new()
 				button.text = "%s  (%s)" % [c["label"], ServiceText.cost_short(cost)]
 				var missing: String = GameState.story.shortfall(cost)
@@ -437,6 +443,8 @@ func _refresh_order_bar() -> void:
 			var subject := world.get_character(str(t.get("roles", {}).get("subject", "")))
 			if subject != null:
 				person = subject
+		"country":
+			_station_buttons(world.get_country(_shown["id"]))
 		"character":
 			person = world.get_character(_shown["id"])
 		"group":
@@ -537,3 +545,145 @@ func _on_report_received(report: Dictionary) -> void:
 func _on_save_pressed() -> void:
 	var err: Error = GameState.save_game()
 	_status_label.text = "Saved." if err == OK else "Save failed: %s" % error_string(err)
+
+
+# --- Stations -------------------------------------------------------------------
+
+var _station_panel: PanelContainer = null
+
+
+func _small_button(text: String, callback: Callable, disabled: bool = false, tip: String = "") -> void:
+	var b := Button.new()
+	b.text = text
+	b.disabled = disabled
+	b.tooltip_text = tip
+	b.pressed.connect(callback)
+	_order_bar.add_child(b)
+
+
+## Under a country's brief: open a station there, or run the one we have.
+func _station_buttons(country: Country) -> void:
+	var system: StationSystem = GameState.stations
+	var s := system.station_in(country.id)
+	if s.is_empty():
+		_small_button("Open a station in %s..." % country.name, _open_station_panel.bind(country, -1))
+		return
+	var id := int(s["id"])
+	var size := int(s["size"])
+	var aggr := int(s["aggression"])
+	var redo := func() -> void:
+		_refresh_service()
+		_refresh_document()
+	_small_button("Smaller", func() -> void:
+		system.set_posture(id, size - 1, aggr)
+		redo.call(), size <= 1)
+	_small_button("Larger (%s)" % ServiceText.millions(int(system.open_cost(country.id, mini(size + 1, 3))["money"]) - int(system.open_cost(country.id, size)["money"])), func() -> void:
+		system.set_posture(id, size + 1, aggr)
+		redo.call(), size >= 3)
+	_small_button("Aggressiveness -", func() -> void:
+		system.set_posture(id, size, aggr - 1)
+		redo.call(), aggr <= 1)
+	_small_button("Aggressiveness + (now %d)" % aggr, func() -> void:
+		system.set_posture(id, size, aggr + 1)
+		redo.call(), aggr >= 10)
+	if str(s["chief_id"]) != "":
+		_small_button("Recall the Section Chief", func() -> void:
+			system.recall(id)
+			redo.call())
+	else:
+		_small_button("Send a Section Chief...", _open_station_panel.bind(country, id))
+	_small_button("Close the station", func() -> void:
+		system.close_station(id)
+		redo.call())
+
+
+## Choose a Section Chief (and, for a new station, its size and aggressiveness).
+func _open_station_panel(country: Country, station_id: int) -> void:
+	var system: StationSystem = GameState.stations
+	if system.candidates().is_empty():
+		system.offer_candidates()
+	if _station_panel != null:
+		_station_panel.queue_free()
+	_station_panel = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#efe7d2")
+	style.set_border_width_all(2)
+	style.border_color = Palette.ACCENT
+	style.set_content_margin_all(16)
+	_station_panel.add_theme_stylebox_override("panel", style)
+	add_child(_station_panel)
+	_station_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_station_panel.custom_minimum_size = Vector2(720, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_station_panel.add_child(box)
+	var ink := Color("#22201c")
+	var title := Label.new()
+	title.text = ("A NEW STATION IN %s" if station_id < 0 else "A NEW SECTION CHIEF FOR %s") % country.name.to_upper()
+	title.add_theme_color_override("font_color", Palette.ACCENT)
+	box.add_child(title)
+	var size_state := [2]
+	var aggr_state := [5]
+	var info := Label.new()
+	info.add_theme_color_override("font_color", ink)
+	if station_id < 0:
+		var size_row := HBoxContainer.new()
+		box.add_child(size_row)
+		for n in [1, 2, 3]:
+			var b := Button.new()
+			b.text = "%s (%s, %d h/week)" % [StationSystem.size_words(n), ServiceText.millions(int(system.open_cost(country.id, n)["money"])), StationSystem.MAN_HOURS[n]]
+			b.pressed.connect(func() -> void:
+				size_state[0] = n
+				info.text = "Size: %s · aggressiveness %d of 10" % [StationSystem.size_words(size_state[0]), aggr_state[0]])
+			size_row.add_child(b)
+		var slider := HSlider.new()
+		slider.min_value = 1
+		slider.max_value = 10
+		slider.step = 1
+		slider.value = 5
+		slider.custom_minimum_size = Vector2(300, 24)
+		slider.value_changed.connect(func(v: float) -> void:
+			aggr_state[0] = int(v)
+			info.text = "Size: %s · aggressiveness %d of 10" % [StationSystem.size_words(size_state[0]), aggr_state[0]])
+		box.add_child(slider)
+		info.text = "Size: medium · aggressiveness 5 of 10   (more aggressive: more results, more risk)"
+		box.add_child(info)
+	var hint := Label.new()
+	hint.text = "Choose the Section Chief. He brings his officers; his informers he must build there, in time."
+	hint.add_theme_color_override("font_color", ink)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(hint)
+	for id in system.candidates() + system.reserve():
+		var c := GameState.session.world.get_character(str(id))
+		if c == null:
+			continue
+		var b := Button.new()
+		b.text = system.chief_summary(c)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(680, 0)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var chief_id := str(id)
+		b.pressed.connect(func() -> void:
+			var ok := false
+			if station_id < 0:
+				var why := system.open_blocker(country.id, size_state[0], chief_id)
+				if why != "":
+					_status_label.text = why
+					return
+				ok = not system.open_station(country.id, size_state[0], aggr_state[0], chief_id).is_empty()
+			else:
+				ok = system.send_chief(station_id, chief_id)
+			if ok:
+				_status_label.text = "Done: %s is posted to %s." % [c.display_name(), country.name]
+				_station_panel.queue_free()
+				_station_panel = null
+				_refresh_service()
+				_refresh_document())
+		box.add_child(b)
+	var cancel := Button.new()
+	cancel.text = "Cancel"
+	cancel.pressed.connect(func() -> void:
+		_station_panel.queue_free()
+		_station_panel = null)
+	box.add_child(cancel)
+	_station_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)

@@ -70,6 +70,6 @@ func test_the_profile_is_applied_and_saved() -> void:
 	CountryProfile.apply(session, registry)
 	var traits: Array = session.profile["traits"]
 	assert_false(traits.is_empty(), "the home country has traits")
-	assert_eq(session.service.money, maxi(money_before + int(session.mod("money")), 10), "money effect applied")
+	assert_eq(session.service.money, maxi(money_before + int(session.mod("money")) * ServiceState.MONEY_SCALE, 50), "money effect applied")
 	var loaded := GameSession.from_dict(JSON.parse_string(JSON.stringify(session.to_dict())))
 	assert_eq(loaded.profile["traits"], session.profile["traits"], "saved and loaded")

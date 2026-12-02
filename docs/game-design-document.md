@@ -997,7 +997,7 @@ crises in real time, the end date and the declassified file.
 3. **Number of countries** in the world.
 4. **Speeds:** are 1 / 4 / 12 / 48 in-game hours per real second the right feel? Easy to tune.
 
-## 15. The Intelligence section: Section Chiefs and stations (agreed, not built yet)
+## 15. The Intelligence section: Section Chiefs and stations (built)
 The player does not recruit sources one by one: recruiting is automated. The player hires
 **Section Chiefs**, and each comes with his section of officers, but **no sources**: the
 chief builds his informers and sources himself, over time, the longer he works in the
@@ -1029,3 +1029,28 @@ counter-intelligence). Moving a chief means starting his network again.
   the map, trust lost), more likely when large, aggressive, or led by a careless chief.
 - **UI:** a "Stations" section on the desk (each station's chief, size, posture, recent
   output in words); station pins on the map; the country panel shows our station there.
+
+### 15a. As built
+- `core/intel/station_system.gd`, saved in `GameSession.stations`. Money is counted in
+  thousands and shown in millions; a game starts with 0.50M and all costs and budgets from
+  data are multiplied by `ServiceState.MONEY_SCALE` (6).
+- **Opening** (Desk, any country's brief: "Open a station in X..."): three Section Chief
+  candidates (role `section_chief`, hidden attributes, a short career, public traits only),
+  size small/medium/large (0.05/0.10/0.20M to open, 0.01/0.02/0.04M a month, 6/12/20
+  man-hours a week; Foreign Operations or Internal Security change the money), and
+  aggressiveness 1-10. Afterwards: smaller/larger, aggressiveness -/+, recall the chief (his
+  deputy takes over; he waits at home), send a chief, close.
+- **Network** 0-100 grows monthly with the chief's competence (a deputy is half as good),
+  aggressiveness, size, and against the host's security service; unpaid upkeep loses
+  informers; a new chief inherits 60%, a recall keeps 70%.
+- **Output:** most weeks a lead in that country (half price, 30% less risk); each month a
+  report observing someone there; a station at home helps notice signs of plots.
+- **Exposure** (abroad, monthly): size x aggressiveness x host security x the chief's
+  carelessness; a roll-up closes the station, loses the network, expels (or, if aggressive,
+  arrests) the chief, costs 4 trust and appears on the map.
+- **Chiefs' own lives:** greedy ones may start embezzling (hidden; money quietly goes),
+  disloyal ones posted with a hostile power may defect, force-prone ones at aggressiveness
+  8+ may go rogue (an incident, -5 trust), and long or ambitious postings end in resignation.
+- **UI:** Desk "Stations" page; station buttons under country briefs; dark-blue station
+  pins on the map; the map's country panel says whether we have a station there.
+- Not yet: balance tuning against the reviews, home-station provinces, targets.

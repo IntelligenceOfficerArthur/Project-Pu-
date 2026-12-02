@@ -3,7 +3,7 @@ extends RefCounted
 ## All the state of one run. Pure data, no nodes, so it can be tested, saved and
 ## simulated headless. Behaviour lives in Simulation and the systems.
 
-const SAVE_VERSION := 11
+const SAVE_VERSION := 12
 const START_YEAR := 1978
 const START_MONTH := 1
 const START_DAY := 2          ## Monday, 2 January 1978, 00:00
@@ -35,6 +35,8 @@ var profile: Dictionary = {}
 var story: StoryState
 ## The player's agency: name, directorates, chiefs.
 var agency: Agency
+## Intelligence stations and Section Chiefs (see StationSystem).
+var stations: Dictionary = {}
 
 
 func _init(p_seed: int = 0) -> void:
@@ -103,6 +105,7 @@ func to_dict() -> Dictionary:
 		"profile": profile.duplicate(true),
 		"story": story.to_dict(),
 		"agency": agency.to_dict(),
+		"stations": stations.duplicate(true),
 	}
 
 
@@ -126,4 +129,5 @@ static func from_dict(data: Dictionary) -> GameSession:
 	session.profile = data.get("profile", {})
 	session.story.load_dict(data.get("story", {}))
 	session.agency.load_dict(data.get("agency", {}))
+	session.stations = data.get("stations", {})
 	return session

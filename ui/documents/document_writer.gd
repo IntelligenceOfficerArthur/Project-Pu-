@@ -272,6 +272,8 @@ static func country(c: Country) -> Dictionary:
 		"The country is %s." % situation_words(c.stability),
 		"Its security service is %s." % security_words(c.counterintel_strength),
 	]
+	if GameState.stations != null and DocumentWriter.station_line(c) != "":
+		lines.append(DocumentWriter.station_line(c))
 	if c.id == world.home_country_id:
 		lines.append("This is our own country.")
 		var traits: Array = GameState.session.profile.get("traits", [])
@@ -554,6 +556,48 @@ static func agency_document() -> Dictionary:
 	}
 
 
+# --- Stations ------------------------------------------------------------------
+
+static func stations_document() -> Dictionary:
+	var session: GameSession = GameState.session
+	var system: StationSystem = GameState.stations
+	var world := session.world
+	var lines: Array[String] = []
+	var list := system.all_stations()
+	if list.is_empty():
+		lines.append("[i]The agency has no stations yet. Open one from any country's brief.[/i]")
+	for s: Dictionary in list:
+		var country := world.get_country(s["country_id"])
+		var chief := world.get_character(str(s["chief_id"]))
+		lines.append("[b]%s[/b]: %s station, aggressiveness %d of 10." % [country.name, StationSystem.size_words(int(s["size"])), int(s["aggression"])])
+		lines.append("Led by %s. Network: %s. Upkeep %s a month." % [
+				chief.display_name() if chief != null else "the deputy (no Section Chief)",
+				StationSystem.network_words(float(s["network"])), ServiceText.millions(system.upkeep(s))])
+		if GameState.debug_reveal:
+			lines.append("[color=%s]DEBUG: network %.0f, embezzling %s[/color]" % [DEBUG_COLOR, float(s["network"]), str(s.get("embezzling", false))])
+		lines.append("")
+	if not system.reserve().is_empty():
+		lines.append("[b]SECTION CHIEFS AT HOME, WAITING FOR A POSTING[/b]")
+		for id in system.reserve():
+			var c := world.get_character(str(id))
+			if c != null:
+				lines.append(system.chief_summary(c))
+	return {
+		"classification": "TOP SECRET", "file": "STATIONS", "date": session.date.format_long(),
+		"title": "Our stations", "subject": "Stations and Section Chiefs", "body": "\n".join(lines),
+		"signature": "Foreign Operations Directorate",
+	}
+
+
+static func station_line(c: Country) -> String:
+	var s: Dictionary = GameState.stations.station_in(c.id)
+	if s.is_empty():
+		return ""
+	var chief := GameState.session.world.get_character(str(s["chief_id"]))
+	return "Our station: %s, aggressiveness %d/10, led by %s; network %s." % [StationSystem.size_words(int(s["size"])), int(s["aggression"]),
+			chief.display_name() if chief != null else "the deputy", StationSystem.network_words(float(s["network"]))]
+
+
 # --- Case files --------------------------------------------------------------
 
 ## A case file: its notes so far, and the decision it waits for.
@@ -577,7 +621,7 @@ static func case_file(t: Dictionary) -> Dictionary:
 		lines.append("[b]DECISION NEEDED BY %s[/b]" % session.date_at(int(t["decide_by"])).format_long().to_upper())
 		for c in story.choices(t):
 			var days := int(c.get("days", 7))
-			lines.append("- %s  [i](%s, %s)[/i]" % [c["label"], ServiceText.cost_line(c.get("cost", {})), "a day" if days <= 1 else "about %d days" % days])
+			lines.append("- %s  [i](%s, %s)[/i]" % [c["label"], ServiceText.cost_line(story.choice_cost(c)), "a day" if days <= 1 else "about %d days" % days])
 		var def: Dictionary = story.choice_def(t, str(Data.get_entry("threads", t["type"]).get("stages", {}).get(t["stage"], {}).get("default", "")))
 		if not def.is_empty():
 			lines.append("If no decision is taken: %s." % str(def["label"]).to_lower())

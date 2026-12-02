@@ -235,7 +235,7 @@ func choose(thread_id: int, choice_id: String, forced: bool = false) -> bool:
 		if forced and not t.is_empty():
 			_close(t, "The matter was dropped.")
 		return false
-	var cost: Dictionary = c.get("cost", {})
+	var cost := choice_cost(c)
 	var missing := shortfall(cost)
 	if missing != "" and not forced:
 		return false
@@ -249,6 +249,13 @@ func choose(thread_id: int, choice_id: String, forced: bool = false) -> bool:
 	resources_changed.emit()
 	threads_changed.emit()
 	return true
+
+
+## What a choice costs (money on the game's scale).
+func choice_cost(c: Dictionary) -> Dictionary:
+	var cost: Dictionary = c.get("cost", {}).duplicate()
+	cost["money"] = int(cost.get("money", 0)) * ServiceState.MONEY_SCALE
+	return cost
 
 
 ## Why the service cannot pay this cost, or "".
@@ -360,7 +367,7 @@ func _apply_effects(effects: Dictionary, roles: Dictionary, thread: Variant, rep
 			"trust":
 				session.service.trust = clampi(session.service.trust + int(v), 0, 100)
 			"money":
-				session.service.money = maxi(session.service.money + int(v), 0)
+				session.service.money = maxi(session.service.money + int(v) * ServiceState.MONEY_SCALE, 0)
 			"red_tape":
 				session.service.red_tape = maxi(session.service.red_tape + int(v), 0)
 			"stability":

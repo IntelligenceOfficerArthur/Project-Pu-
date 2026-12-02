@@ -15,7 +15,7 @@ signal agency_changed()
 
 const CANDIDATES := 3
 const NEW_CHIEF_TRUST := 45
-const UPGRADE_MONEY_PER_LEVEL := 25
+const UPGRADE_MONEY_PER_LEVEL := 25 * ServiceState.MONEY_SCALE
 
 var sim: Simulation
 var data: DataRegistry
@@ -176,7 +176,7 @@ func appoint(character_id: String, first: bool = false) -> bool:
 		service.trust = NEW_CHIEF_TRUST
 		service.end_reason = ""
 	var effects: Dictionary = bg.get("effects", {})
-	service.money = maxi(service.money + int(effects.get("money", 0)), 0)
+	service.money = maxi(service.money + int(effects.get("money", 0)) * ServiceState.MONEY_SCALE, 0)
 	service.trust = clampi(service.trust + int(effects.get("trust", 0)), 15, 95)
 	agency.recompute(data)
 	agency_changed.emit()

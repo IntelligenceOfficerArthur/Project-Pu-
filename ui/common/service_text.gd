@@ -11,8 +11,8 @@ static func resources_line() -> String:
 	var capacity := ServiceState.man_hours_capacity(s.world, int(s.mod("man_hours")))
 	var free: int = GameState.opportunities.man_hours_free() if GameState.opportunities != null else capacity
 	var quota: int = GameState.opportunities.warrant_quota() if GameState.opportunities != null else s.service.red_tape
-	return "Funds %dk · Man-hours %d/%d · Warrants %d/%d · Confidence: %s" % [
-		s.service.money, free, capacity, s.service.red_tape, quota, trust_words(s.service.trust)]
+	return "Funds %s · Man-hours %d/%d · Warrants %d/%d · Confidence: %s" % [
+		millions(s.service.money), free, capacity, s.service.red_tape, quota, trust_words(s.service.trust)]
 
 
 ## The government's confidence in the service, in words.
@@ -61,7 +61,7 @@ static func agenda_bbcode() -> String:
 static func cost_short(cost: Dictionary) -> String:
 	var parts: Array[String] = []
 	if int(cost.get("money", 0)) > 0:
-		parts.append("%dk" % int(cost["money"]))
+		parts.append(millions(int(cost["money"])))
 	if int(cost.get("man_hours", 0)) > 0:
 		parts.append("%d h" % int(cost["man_hours"]))
 	if int(cost.get("red_tape", 0)) > 0:
@@ -73,7 +73,7 @@ static func cost_short(cost: Dictionary) -> String:
 static func cost_line(cost: Dictionary) -> String:
 	var parts: Array[String] = []
 	if int(cost.get("money", 0)) > 0:
-		parts.append("%dk funds" % int(cost["money"]))
+		parts.append(millions(int(cost["money"])))
 	if int(cost.get("man_hours", 0)) > 0:
 		parts.append("%d man-hours a week" % int(cost["man_hours"]))
 	if int(cost.get("red_tape", 0)) > 0:
@@ -98,3 +98,8 @@ static func pending_bbcode() -> String:
 		for r in news.slice(maxi(0, news.size() - 3)):
 			lines.append("%s: %s" % [session.date_at(int(r["tick"])).format_iso(), r["title"]])
 	return "\n".join(lines)
+
+
+## 500 -> "0.50M" (money is counted in thousands).
+static func millions(thousands: int) -> String:
+	return "%.2fM" % (thousands / 1000.0)

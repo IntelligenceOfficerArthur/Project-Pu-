@@ -21,6 +21,7 @@ var actors: ActorSystem = null
 var actions: ActionSystem = null
 var story: StorySystem = null
 var agency: AgencySystem = null
+var stations: StationSystem = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
 ## Toggled with F12 in debug builds only; never shown to players otherwise.
 var debug_reveal: bool = false
@@ -157,6 +158,16 @@ func _set_session(new_session: GameSession) -> void:
 		EventBus.review_completed.emit(r)
 		EventBus.resources_changed.emit()
 		set_paused(true))
+	stations = StationSystem.new(simulation, Data.registry)
+	simulation.add_system(stations)
+	stations.opportunities = opportunities
+	opportunities.stations = stations
+	stations.stations_changed.connect(EventBus.threads_changed.emit)
+	stations.resources_changed.connect(EventBus.resources_changed.emit)
+	stations.report_received.connect(func(r: Dictionary) -> void:
+		if r.get("kind") == "news":
+			EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
 	agency = AgencySystem.new(simulation, Data.registry)
 	agency.chief_needed.connect(func(reason: String) -> void:
 		set_paused(true)

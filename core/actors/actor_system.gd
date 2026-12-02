@@ -168,7 +168,9 @@ func _maybe_start_foreign_recruitment() -> void:
 			continue
 		var running := _state().active_plans("recruit_official").filter(
 				func(p: Dictionary) -> bool: return p["sponsor_id"] == service_country.id)
-		if running.size() >= MAX_AGENTS_PER_SERVICE or not sim.session.rng.chance(FOREIGN_START_CHANCE * sim.session.mod("recruit_mult", 1.0)):
+		var spymaster := world.get_character(g.commander_id)
+		var craft := 0.5 + (spymaster.get_attribute("tradecraft") / 100.0 if spymaster != null else 0.5)
+		if running.size() >= MAX_AGENTS_PER_SERVICE or not sim.session.rng.chance(FOREIGN_START_CHANCE * craft * sim.session.mod("recruit_mult", 1.0)):
 			continue
 		var candidates: Array = []
 		var weights: Array = []

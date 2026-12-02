@@ -16,6 +16,8 @@ static func apply(session: GameSession, data: DataRegistry) -> void:
 	for c: Character in world.characters.values():
 		var is_player := c.id == world.player_character_id
 		for a in attributes:
+			if not c.has_attribute(str(a["id"])):
+				continue
 			if is_player:
 				session.knowledge.set_exact(c.id, a, c.get_attribute(str(a["id"])))
 			elif c.country_id == world.home_country_id or float(a.get("observability", 0.0)) >= PUBLIC_OBSERVABILITY:

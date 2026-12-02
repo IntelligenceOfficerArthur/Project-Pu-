@@ -32,8 +32,14 @@ func level(directorate_id: String) -> int:
 
 ## Recomputes the effects. A directorate at the starting level is "normal";
 ## each level above or below changes its effects (data: per_level).
-func recompute(data: DataRegistry) -> void:
+## chief: the Director; his own skills shape the whole agency.
+func recompute(data: DataRegistry, chief: Character = null) -> void:
 	mods.clear()
+	if chief != null and chief.has_attribute("analysis"):
+		_add("noise_mult", -(chief.get_attribute("analysis") - 50) / 250.0)
+		_add("home_risk_mult", -(chief.get_attribute("tradecraft") - 50) / 300.0)
+		_add("foreign_risk_mult", -(chief.get_attribute("tradecraft") - 50) / 300.0)
+		_add("man_hours", (chief.get_attribute("management") - 50) / 5.0)
 	for d in data.get_all("directorates"):
 		var steps := level(str(d["id"])) - START_LEVEL
 		for key in d.get("per_level", {}):

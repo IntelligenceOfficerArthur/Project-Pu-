@@ -85,12 +85,17 @@ func _conflicts(c: Character, t: Dictionary) -> bool:
 func _assign_attributes(c: Character) -> void:
 	var definitions := data.get_all("character_attributes")
 	for a in definitions:
+		var only: Array = a.get("roles", [])
+		if not only.is_empty() and not only.has(c.role):
+			continue   # e.g. the intelligence skills
 		var value := rng.rand_int(-30, 30) if int(a["min"]) < 0 else rng.rand_int(25, 60)
 		c.attributes[str(a["id"])] = value
 	for trait_id in c.trait_ids:
 		var modifiers: Dictionary = data.get_entry("traits", trait_id).get("modifiers", {})
 		for key in modifiers:
-			c.attributes[str(key)] = int(c.attributes.get(str(key), 0)) + int(modifiers[key])
+			if c.attributes.has(str(key)):
+				c.attributes[str(key)] = int(c.attributes[str(key)]) + int(modifiers[key])
 	for a in definitions:
 		var key := str(a["id"])
-		c.attributes[key] = clampi(int(c.attributes[key]), int(a["min"]), int(a["max"]))
+		if c.attributes.has(key):
+			c.attributes[key] = clampi(int(c.attributes[key]), int(a["min"]), int(a["max"]))

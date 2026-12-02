@@ -45,9 +45,8 @@ const BEST_SD := 6.0
 const NOTICE_AGENDA_FACTOR := 1.5
 const NOTICE_CAREFUL_FACTOR := 0.5     ## the person is Cunning or Cautious
 const NOTICE_ALERTED_FACTOR := 0.3     ## the person knows they are watched
-## Each hostile service's monthly chance to plant a false lead.
-const PLANT_CHANCE := 0.1
-## While retaliating (after we take one of their agents), much more often.
+## During a tradecraft fight, the hostile service's monthly chance to plant a
+## false lead (none at all outside a fight).
 const RETALIATION_PLANT_CHANCE := 0.4
 
 ## Following up a sign: how likely a real sign is confirmed (x quality).
@@ -215,7 +214,32 @@ func _sign_template_for(kind: String, c: Character) -> Dictionary:
 	return picked if picked != null else {}
 
 
-## Hostile services plant false leads pointing at loyal, important people.
+## A TRADECRAFT FIGHT: when we hurt a foreign service (took its agent, ran an
+## aggressive station in its country) or it hurt us (rolled up our station), it
+## turns on us for a while, and only then does it plant false leads. Planting
+## is a weapon of such fights, not an everyday occurrence.
+## (State: ActorState.retaliation, country id -> tick the fight ends.)
+func start_fight(country_id: String, days: int, reason: String) -> void:
+	var session := sim.session
+	var country := session.world.get_country(country_id)
+	if country == null or country_id == session.world.home_country_id:
+		return
+	var was := in_fight(country_id)
+	session.actors.retaliation[country_id] = maxi(int(session.actors.retaliation.get(country_id, 0)),
+			session.tick + days * GameSession.HOURS_PER_DAY)
+	if not was:
+		var report := session.knowledge.add_report(session.tick, "", "The %s service moves against us" % country.adjective,
+				"Counter-intelligence assessment: after %s, the %s service has turned its attention to us. Expect provocations and false trails for some months; treat new signs with care." % [reason, country.adjective],
+				{"kind": "order", "stamp": "WARNING"})
+		report_received.emit(report)
+
+
+func in_fight(country_id: String) -> bool:
+	return int(sim.session.actors.retaliation.get(country_id, -1)) > sim.session.tick
+
+
+## Services in a tradecraft fight with us plant false leads pointing at loyal,
+## important people.
 func _plant_leads() -> void:
 	var world := sim.session.world
 	var home := world.home_country()
@@ -224,11 +248,12 @@ func _plant_leads() -> void:
 	if sign_templates.is_empty():
 		return
 	for country: Country in world.countries.values():
-		var retaliating := int(sim.session.actors.retaliation.get(country.id, -1)) > sim.session.tick
-		var chance := (RETALIATION_PLANT_CHANCE if retaliating else PLANT_CHANCE) * sim.session.mod("plant_mult", 1.0)
+		if not in_fight(country.id):
+			continue
+		var chance := RETALIATION_PLANT_CHANCE * sim.session.mod("plant_mult", 1.0)
 		if sim.session.story.tension_until > sim.session.tick:
 			chance *= 1.5
-		if not country.is_superpower or country.bloc == home.bloc or not sim.session.rng.chance(chance):
+		if not sim.session.rng.chance(chance):
 			continue
 		var candidates: Array = []
 		var weights: Array = []
@@ -591,7 +616,7 @@ func _resolve_investigation(o: Dictionary, template: Dictionary, target: Charact
 	var observed: Array[String] = []
 	for attr_id in o.get("observe", template.get("observe", [])):
 		var attribute := data.get_entry("character_attributes", str(attr_id))
-		if attribute.is_empty():
+		if attribute.is_empty() or not target.has_attribute(str(attr_id)):
 			continue
 		var sd := noise_sd(attribute) / quality * session.mod("noise_mult", 1.0)
 		var value := float(target.get_attribute(str(attr_id))) + session.rng.rand_normal(0.0, sd)

@@ -184,6 +184,10 @@ func open_thread(type: String, roles: Dictionary = {}) -> Dictionary:
 			facts[fact_name] = _rng().chance(float(spec))
 	for key in roles:
 		facts["has_" + str(key)] = str(roles[key]) != ""
+	# A false defector is a move in a tradecraft fight; outside one, walk-ins are
+	# almost always genuine.
+	if type == "walk_in" and opportunities != null:
+		facts["genuine"] = _rng().chance(0.5 if opportunities.in_fight(str(roles.get("foreign", ""))) else 0.9)
 	var tick := sim.session.tick
 	var thread := {
 		"id": _state().next_thread_id, "type": type, "title": fill(str(def["title"]), roles),

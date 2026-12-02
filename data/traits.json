@@ -6,7 +6,8 @@
         "visibility": "public",
         "description": "Will act before the outcome is clear.",
         "modifiers": {
-            "courage": 25
+            "courage": 25,
+            "nerve": 15
         },
         "opposites": [
             "cowardly"
@@ -20,8 +21,7 @@
         "visibility": "secret",
         "description": "Will not risk their neck for anyone.",
         "modifiers": {
-            "courage": -25,
-            "momentum_sensitivity": 15
+            "courage": -25
         },
         "opposites": [
             "brave"
@@ -36,7 +36,8 @@
         "description": "Waits to see which way the wind blows. Rarely leaks, rarely moves first.",
         "modifiers": {
             "leak_risk": -10,
-            "courage": -15
+            "courage": -15,
+            "tradecraft": 5
         },
         "opposites": [
             "reckless"
@@ -52,7 +53,9 @@
         "modifiers": {
             "courage": 15,
             "leak_risk": 15,
-            "discipline": -15
+            "discipline": -15,
+            "tradecraft": -10,
+            "nerve": 5
         },
         "opposites": [
             "cautious"
@@ -97,7 +100,8 @@
         "description": "Keeps a steady voice when the radio is full of gunfire.",
         "modifiers": {
             "discipline": 15,
-            "courage": 5
+            "courage": 5,
+            "nerve": 10
         },
         "opposites": [
             "nervous"
@@ -113,7 +117,7 @@
         "modifiers": {
             "discipline": -15,
             "courage": -10,
-            "charisma": -10
+            "nerve": -20
         },
         "opposites": [
             "calm"
@@ -126,9 +130,7 @@
         "category": "temperament",
         "visibility": "public",
         "description": "Once decided, never changes course.",
-        "modifiers": {
-            "momentum_sensitivity": -20
-        },
+        "modifiers": {},
         "opposites": [
             "opportunist"
         ],
@@ -141,8 +143,7 @@
         "visibility": "public",
         "description": "Prone to dark moods and long silences.",
         "modifiers": {
-            "discipline": -5,
-            "charisma": -10
+            "discipline": -5
         },
         "opposites": [],
         "gameplay": "May become inactive for some turns."
@@ -228,8 +229,7 @@
         "visibility": "public",
         "description": "Refuses to harm the defenceless.",
         "modifiers": {
-            "willingness_to_use_force": -30,
-            "public_reputation": 10
+            "willingness_to_use_force": -30
         },
         "opposites": [
             "ruthless",
@@ -245,7 +245,6 @@
         "description": "Enjoys the suffering of others.",
         "modifiers": {
             "willingness_to_use_force": 40,
-            "public_reputation": -20,
             "popularity_with_troops": -10
         },
         "opposites": [
@@ -288,7 +287,6 @@
         "visibility": "public",
         "description": "Believes they are the smartest person in any room.",
         "modifiers": {
-            "charisma": -5,
             "recruit_difficulty": 10
         },
         "opposites": [
@@ -332,7 +330,8 @@
         "visibility": "secret",
         "description": "Believes in nothing but results.",
         "modifiers": {
-            "bribe_susceptibility": 10
+            "bribe_susceptibility": 10,
+            "analysis": 5
         },
         "opposites": [
             "idealist"
@@ -346,8 +345,7 @@
         "visibility": "secret",
         "description": "Joins whoever is winning. The perfect fence-sitter.",
         "modifiers": {
-            "courage": -10,
-            "momentum_sensitivity": 25
+            "courage": -10
         },
         "opposites": [
             "stubborn"
@@ -387,7 +385,8 @@
         "visibility": "public",
         "description": "Follows plans and orders to the minute.",
         "modifiers": {
-            "discipline": 25
+            "discipline": 25,
+            "management": 5
         },
         "opposites": [
             "lazy"
@@ -402,7 +401,8 @@
         "description": "Does the minimum and sometimes less.",
         "modifiers": {
             "discipline": -20,
-            "competence": -10
+            "competence": -10,
+            "management": -15
         },
         "opposites": [
             "disciplined"
@@ -416,7 +416,8 @@
         "visibility": "public",
         "description": "A sharp mind; sees three moves ahead.",
         "modifiers": {
-            "competence": 25
+            "competence": 25,
+            "analysis": 20
         },
         "opposites": [
             "incompetent"
@@ -430,7 +431,10 @@
         "visibility": "public",
         "description": "Promoted far beyond their ability.",
         "modifiers": {
-            "competence": -25
+            "competence": -25,
+            "analysis": -15,
+            "tradecraft": -15,
+            "management": -15
         },
         "opposites": [
             "brilliant"
@@ -445,7 +449,8 @@
         "description": "Reads people and situations quickly.",
         "modifiers": {
             "competence": 10,
-            "leak_risk": -10
+            "leak_risk": -10,
+            "tradecraft": 15
         },
         "opposites": [
             "naive"
@@ -460,7 +465,8 @@
         "description": "Believes what they are told.",
         "modifiers": {
             "leak_risk": 10,
-            "honesty": 5
+            "honesty": 5,
+            "analysis": -10
         },
         "opposites": [
             "cunning"
@@ -473,10 +479,7 @@
         "category": "ability",
         "visibility": "public",
         "description": "People want to follow them.",
-        "modifiers": {
-            "charisma": 30,
-            "public_reputation": 10
-        },
+        "modifiers": {},
         "opposites": [
             "withdrawn"
         ],
@@ -488,9 +491,7 @@
         "category": "ability",
         "visibility": "public",
         "description": "Uncomfortable in public, rarely seen.",
-        "modifiers": {
-            "charisma": -20
-        },
+        "modifiers": {},
         "opposites": [
             "charismatic"
         ],
@@ -502,9 +503,7 @@
         "category": "ability",
         "visibility": "public",
         "description": "Can move a crowd or a radio audience.",
-        "modifiers": {
-            "charisma": 20
-        },
+        "modifiers": {},
         "opposites": [],
         "gameplay": "Strong broadcasts on coup night and at trial."
     },
@@ -515,7 +514,8 @@
         "visibility": "public",
         "description": "Trained to think in operations and logistics.",
         "modifiers": {
-            "competence": 15
+            "competence": 15,
+            "analysis": 10
         },
         "opposites": [],
         "gameplay": "Better coup plans; fewer delays."
@@ -527,7 +527,8 @@
         "visibility": "public",
         "description": "Knows how to run a ministry.",
         "modifiers": {
-            "competence": 10
+            "competence": 10,
+            "management": 20
         },
         "opposites": [],
         "gameplay": "Valuable in the Rule phase."
@@ -539,7 +540,8 @@
         "visibility": "secret",
         "description": "Gets answers. Rarely asks how.",
         "modifiers": {
-            "willingness_to_use_force": 15
+            "willingness_to_use_force": 15,
+            "tradecraft": 10
         },
         "opposites": [],
         "gameplay": "Extracts names from captured conspirators."
@@ -551,7 +553,8 @@
         "visibility": "public",
         "description": "Speaks several languages, including those of both blocs.",
         "modifiers": {
-            "competence": 5
+            "competence": 5,
+            "tradecraft": 5
         },
         "opposites": [],
         "gameplay": "Useful for contacts with foreign agents and embassies."
@@ -565,7 +568,8 @@
         "modifiers": {
             "leak_risk": 25,
             "competence": -10,
-            "health": -10
+            "health": -10,
+            "tradecraft": -10
         },
         "opposites": [],
         "gameplay": "Leaks; may be drunk on coup night."
@@ -603,9 +607,7 @@
         "category": "vice",
         "visibility": "secret",
         "description": "Despises other ethnic and religious groups.",
-        "modifiers": {
-            "public_reputation": -5
-        },
+        "modifiers": {},
         "opposites": [],
         "gameplay": "Friction with minority characters and factions; may provoke communal violence."
     },
@@ -671,9 +673,7 @@
         "category": "vice",
         "visibility": "public",
         "description": "Lives for medals, uniforms and flattery.",
-        "modifiers": {
-            "charisma": 5
-        },
+        "modifiers": {},
         "opposites": [],
         "gameplay": "Can be won over with titles and honours."
     },
@@ -698,7 +698,8 @@
         "description": "Trusts no one. Hard to recruit, quick to report suspicions.",
         "modifiers": {
             "leak_risk": -5,
-            "recruit_difficulty": 20
+            "recruit_difficulty": 20,
+            "tradecraft": 5
         },
         "opposites": [
             "trusting"
@@ -755,9 +756,7 @@
         "category": "virtue",
         "visibility": "public",
         "description": "Listens to the clergy. So do the soldiers under them.",
-        "modifiers": {
-            "piety": 35
-        },
+        "modifiers": {},
         "opposites": [],
         "gameplay": "Linked to the clergy; responds to religious appeals."
     },
@@ -782,7 +781,8 @@
         "description": "Has seen real fighting.",
         "modifiers": {
             "courage": 10,
-            "popularity_with_troops": 15
+            "popularity_with_troops": 15,
+            "nerve": 10
         },
         "opposites": [],
         "gameplay": "Respected by soldiers; steadier under fire."
@@ -794,8 +794,7 @@
         "visibility": "public",
         "description": "Decorated and famous for it.",
         "modifiers": {
-            "popularity_with_troops": 25,
-            "public_reputation": 20
+            "popularity_with_troops": 25
         },
         "opposites": [],
         "gameplay": "Strong figurehead; dangerous rival."
@@ -808,7 +807,9 @@
         "description": "Has commanded nothing but paperwork.",
         "modifiers": {
             "popularity_with_troops": -15,
-            "competence": 5
+            "competence": 5,
+            "analysis": 10,
+            "tradecraft": -10
         },
         "opposites": [],
         "gameplay": "Good planner, weak field commander."
@@ -911,7 +912,7 @@
         "description": "Has few friends and wants fewer.",
         "modifiers": {
             "leak_risk": -10,
-            "charisma": -5
+            "management": -10
         },
         "opposites": [
             "well_connected"
@@ -925,7 +926,7 @@
         "visibility": "public",
         "description": "Every relative has a post.",
         "modifiers": {
-            "public_reputation": -10
+            "management": -10
         },
         "opposites": [],
         "gameplay": "Family network can be used or exposed."

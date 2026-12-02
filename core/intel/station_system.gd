@@ -134,8 +134,11 @@ func open_cost(country_id: String, size: int) -> Dictionary:
 	return {"money": money}
 
 
+## A good manager runs the station for less.
 func upkeep(station: Dictionary) -> int:
-	return ceili(int(UPKEEP[int(station["size"])]) * _cost_mult(station["country_id"]))
+	var c := sim.session.world.get_character(str(station["chief_id"]))
+	var thrift := 1.0 if c == null else 1.2 - c.get_attribute("management") / 250.0
+	return ceili(int(UPKEEP[int(station["size"])]) * _cost_mult(station["country_id"]) * thrift)
 
 
 func _cost_mult(country_id: String) -> float:
@@ -275,7 +278,8 @@ func _skill(station: Dictionary) -> float:
 	var c := _chief(station)
 	if c == null:
 		return 0.5 * DEPUTY_FACTOR + 0.1
-	return 0.3 + c.get_attribute("competence") / 140.0
+	# Fieldcraft and running people: tradecraft counts most, then management.
+	return 0.3 + (0.65 * c.get_attribute("tradecraft") + 0.35 * c.get_attribute("management")) / 140.0
 
 
 func _host_security(station: Dictionary) -> float:
@@ -329,12 +333,27 @@ func _monthly(station: Dictionary) -> void:
 	_file_report(station)
 	# Exposure.
 	var exposure := BASE_EXPOSURE * int(station["size"]) * (0.4 + int(station["aggression"]) / 5.0) \
-			* (_host_security(station) / 50.0) * (1.2 if c == null else 0.7 + c.get_attribute("leak_risk") / 100.0)
+			* (_host_security(station) / 50.0) * (1.2 if c == null else 1.3 - c.get_attribute("tradecraft") / 100.0)
 	if station["country_id"] != session.world.home_country_id and rng.chance(exposure):
 		_roll_up(station)
 		return
+	# An aggressive station provokes the host's service into a fight.
+	if int(station["aggression"]) >= 7 and station["country_id"] != session.world.home_country_id and opportunities != null \
+			and rng.chance(0.06 * (int(station["aggression"]) - 6)):
+		var host := session.world.get_country(station["country_id"])
+		opportunities.start_fight(host.id, 180, "our station's activity in %s" % host.name)
 	if c != null:
+		_learn_about_chief(c)
 		_chief_life(station, c)
+
+
+## The agency learns what its Section Chief is worth from his results: each
+## month, a rough reading of his skills.
+func _learn_about_chief(c: Character) -> void:
+	for id in ["tradecraft", "management", "analysis", "nerve"]:
+		var a := data.get_entry("character_attributes", id)
+		if not a.is_empty() and c.has_attribute(id):
+			sim.session.knowledge.observe(c.id, a, c.get_attribute(id) + sim.session.rng.rand_normal(0.0, 22.0), 22.0)
 
 
 func _file_report(station: Dictionary) -> void:
@@ -345,9 +364,11 @@ func _file_report(station: Dictionary) -> void:
 	if people.is_empty() or float(station["network"]) < 10.0:
 		return
 	var target: Character = rng.pick(people)
-	var attrs := data.get_all("character_attributes")
+	var attrs := data.get_all("character_attributes").filter(func(a: Dictionary) -> bool: return target.has_attribute(str(a["id"])))
 	var observed: Array[String] = []
-	var quality := 0.4 + float(station["network"]) / 100.0 * _skill(station)
+	var chief := _chief(station)
+	var judgement := 0.6 + (chief.get_attribute("analysis") / 125.0 if chief != null else 0.2)
+	var quality := (0.4 + float(station["network"]) / 100.0 * _skill(station)) * judgement
 	for attribute in [rng.pick(attrs), rng.pick(attrs)]:
 		var sd := OpportunitySystem.noise_sd(attribute) / quality * session.mod("noise_mult", 1.0)
 		session.knowledge.observe(target.id, attribute, float(target.get_attribute(str(attribute["id"]))) + rng.rand_normal(0.0, sd), sd)
@@ -372,6 +393,8 @@ func _roll_up(station: Dictionary) -> void:
 		else:
 			reserve().append(c.id)
 	session.service.trust = clampi(session.service.trust + TRUST_ROLLED_UP, 0, 100)
+	if opportunities != null:
+		opportunities.start_fight(country.id, 365, "breaking up our station in %s" % country.name)
 	_s()["stations"].erase(str(int(station["id"])))
 	var who := c.display_name() if c != null else "Our deputy station chief"
 	var report := session.knowledge.add_report(session.tick, c.id if c != null else "", "Our station in %s rolled up" % country.name,

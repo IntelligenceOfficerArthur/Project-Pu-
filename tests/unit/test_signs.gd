@@ -77,7 +77,7 @@ func test_a_real_conspiracy_is_confirmed() -> void:
 	_no_risk(["night_drives"])
 	var plotter := _home(session, "general")
 	(game[3] as ActorSystem).start_plan("coup_plot", plotter.id)
-	for i in 4:
+	for i in 6:   # each confirms with ~70%; two confirmations are enough
 		_run(game, system.create("night_drives", plotter.id))
 	assert_true(session.knowledge.suspicion(plotter.id, "conspiracy") >= 0.63, "probably conspiring after a few confirmations")
 
@@ -197,3 +197,23 @@ func test_suspicions_and_alerts_survive_save_and_load() -> void:
 	var loaded := GameSession.from_dict(JSON.parse_string(JSON.stringify(session.to_dict())))
 	assert_true(absf(loaded.knowledge.suspicion(c.id, "conspiracy") - 0.5) < 0.001, "suspicion kept")
 	assert_true(loaded.actors.is_alerted(c.id, 10), "alert kept")
+
+
+func test_no_planted_leads_outside_a_tradecraft_fight() -> void:
+	var game := _new_game(5)
+	var session: GameSession = game[0]
+	var system: OpportunitySystem = game[2]
+	for i in 24:
+		system._plant_leads()
+	var planted := session.opportunities.entries.values().filter(func(o: Dictionary) -> bool: return o.get("planted", false))
+	assert_eq(planted.size(), 0, "no fight, no plants")
+	var hostile: Country = null
+	for c: Country in session.world.countries.values():
+		if c.id != session.world.home_country_id:
+			hostile = c
+	system.start_fight(hostile.id, 365, "a test")
+	assert_true(system.in_fight(hostile.id))
+	for i in 24:
+		system._plant_leads()
+	planted = session.opportunities.entries.values().filter(func(o: Dictionary) -> bool: return o.get("planted", false))
+	assert_true(planted.size() > 0, "in a fight, the other side plants false trails")

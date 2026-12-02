@@ -51,6 +51,8 @@ const DOUBLE_TIP_WEIGHT := 0.6
 var sim: Simulation
 var data: DataRegistry
 var actors: ActorSystem
+## Set by GameState (to start tradecraft fights). Optional.
+var opportunities: OpportunitySystem = null
 
 
 func _init(p_sim: Simulation, p_data: DataRegistry, p_actors: ActorSystem) -> void:
@@ -252,7 +254,10 @@ func _break_network(agent: Character, employer: String) -> void:
 	for p in sim.session.actors.active_plans("recruit_official"):
 		if p["target_id"] == agent.id:
 			p["status"] = "stopped"
-	sim.session.actors.retaliation[employer] = sim.session.tick + RETALIATION_DAYS * GameSession.HOURS_PER_DAY
+	if opportunities != null:
+		opportunities.start_fight(employer, RETALIATION_DAYS, "we took one of its agents")
+	else:
+		sim.session.actors.retaliation[employer] = sim.session.tick + RETALIATION_DAYS * GameSession.HOURS_PER_DAY
 	sim.session.service.double_agents.erase(agent.id)
 
 

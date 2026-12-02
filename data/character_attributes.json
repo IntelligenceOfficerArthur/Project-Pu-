@@ -32,14 +32,6 @@
         "observability": 0.6
     },
     {
-        "id": "charisma",
-        "name": "Charisma",
-        "min": 0,
-        "max": 100,
-        "description": "Ability to persuade and inspire. Affects recruitment, broadcasts, negotiation and crowds.",
-        "observability": 0.8
-    },
-    {
         "id": "discipline",
         "name": "Discipline",
         "min": 0,
@@ -88,36 +80,12 @@
         "observability": 0.4
     },
     {
-        "id": "momentum_sensitivity",
-        "name": "Momentum Sensitivity",
-        "min": 0,
-        "max": 100,
-        "description": "How strongly the character's choices follow who appears to be winning.",
-        "observability": 0.3
-    },
-    {
         "id": "popularity_with_troops",
         "name": "Popularity with Troops",
         "min": -100,
         "max": 100,
         "description": "Whether soldiers follow this commander willingly. Low values risk units splitting or refusing orders.",
         "observability": 0.7
-    },
-    {
-        "id": "public_reputation",
-        "name": "Public Reputation",
-        "min": -100,
-        "max": 100,
-        "description": "How the public and the press see the character. Matters for figureheads and trials.",
-        "observability": 0.9
-    },
-    {
-        "id": "piety",
-        "name": "Piety",
-        "min": 0,
-        "max": 100,
-        "description": "Religious devotion. Links the character to the clergy and religious crowds.",
-        "observability": 0.8
     },
     {
         "id": "health",
@@ -150,5 +118,65 @@
         "max": 100,
         "description": "Truthfulness. Low values make reports from this character unreliable and promises worthless.",
         "observability": 0.3
+    },
+    {
+        "id": "analysis",
+        "name": "Analysis",
+        "min": 0,
+        "max": 100,
+        "observability": 0.4,
+        "roles": [
+            "intelligence_chief",
+            "intelligence_officer",
+            "section_chief",
+            "foreign_intelligence_chief",
+            "military_intelligence_chief"
+        ],
+        "description": "Intelligence work: judging information, seeing through deception, writing sound assessments."
+    },
+    {
+        "id": "tradecraft",
+        "name": "Tradecraft",
+        "min": 0,
+        "max": 100,
+        "observability": 0.3,
+        "roles": [
+            "intelligence_chief",
+            "intelligence_officer",
+            "section_chief",
+            "foreign_intelligence_chief",
+            "military_intelligence_chief"
+        ],
+        "description": "Intelligence work: fieldcraft, cover, running informers without being caught."
+    },
+    {
+        "id": "management",
+        "name": "Management",
+        "min": 0,
+        "max": 100,
+        "observability": 0.5,
+        "roles": [
+            "intelligence_chief",
+            "intelligence_officer",
+            "section_chief",
+            "foreign_intelligence_chief",
+            "military_intelligence_chief"
+        ],
+        "description": "Intelligence work: running officers, money and stations; getting work done without waste."
+    },
+    {
+        "id": "nerve",
+        "name": "Nerve",
+        "min": 0,
+        "max": 100,
+        "observability": 0.3,
+        "roles": [
+            "intelligence_chief",
+            "intelligence_officer",
+            "section_chief",
+            "foreign_intelligence_chief",
+            "military_intelligence_chief"
+        ],
+        "description": "Intelligence work: holding steady under pressure, in interrogation, crises and blown operations."
     }
 ]

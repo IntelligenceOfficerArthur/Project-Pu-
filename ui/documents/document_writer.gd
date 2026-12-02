@@ -105,6 +105,8 @@ static func assessment(c: Character) -> String:
 	var knowledge: Knowledge = GameState.session.knowledge
 	var by_word := {"almost certainly": [], "probably": [], "possibly": []}
 	for entry in Data.get_all("attribute_phrases"):
+		if not c.has_attribute(str(entry["id"])):
+			continue
 		var attribute := Data.get_entry("character_attributes", entry["id"])
 		var e := knowledge.get_estimate(c.id, attribute)
 		var probs := Likelihood.band_probabilities(e["mean"], e["sd"], float(attribute["min"]), float(attribute["max"]))
@@ -134,6 +136,8 @@ static func unknowns(c: Character) -> String:
 	var knowledge: Knowledge = GameState.session.knowledge
 	var topics: Array[String] = []
 	for entry in Data.get_all("attribute_phrases"):
+		if not c.has_attribute(str(entry["id"])):
+			continue
 		var attribute := Data.get_entry("character_attributes", entry["id"])
 		if knowledge.describe(c.id, attribute) == Likelihood.UNKNOWN:
 			topics.append(str(entry["topic"]))
@@ -225,6 +229,8 @@ static func _debug_person(c: Character) -> String:
 		lines.append("Learned: %s" % ", ".join(learned))
 	var attrs: Array[String] = []
 	for a in Data.get_all("character_attributes"):
+		if not c.has_attribute(str(a["id"])):
+			continue
 		attrs.append("%s %d" % [a["name"], c.get_attribute(str(a["id"]))])
 	lines.append(", ".join(attrs))
 	lines.append("[/color]")

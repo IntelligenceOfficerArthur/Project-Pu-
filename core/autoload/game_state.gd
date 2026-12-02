@@ -180,6 +180,7 @@ func _set_session(new_session: GameSession) -> void:
 	actors.service_changed.connect(EventBus.resources_changed.emit)
 	actors.trace_left.connect(opportunities.on_trace)
 	actions = ActionSystem.new(simulation, Data.registry, actors)
+	actions.opportunities = opportunities
 	simulation.add_system(actions)
 	actions.resources_changed.connect(EventBus.resources_changed.emit)
 	actions.orders_changed.connect(EventBus.opportunities_changed.emit)

@@ -1107,3 +1107,31 @@ only 3 of 600 months), and an eligible plotter starts a plot 30% of the time (wa
 grievance and courage gates are unchanged. Over 100 world-years: 3 plots started (2
 exposed, 1 launched and failed): roughly one plot per country every 30 years, an actual
 attempt far rarer, more in countries with "A tradition of coups".
+
+## 17. Intelligence skills and tradecraft fights (built)
+**Skills.** Charisma, momentum sensitivity, public reputation and piety are gone. Intelligence
+people (Director, officers, Section Chiefs, military intelligence and foreign spy chiefs)
+have four hidden skills; nobody else has them:
+
+| Skill | Effect |
+| --- | --- |
+| Analysis | Director: sharper observations for the whole agency. Section Chief: better station reports. |
+| Tradecraft | Director: safer operations. Section Chief: faster networks, more leads, less exposure. Foreign spy chief: better at recruiting our officials. |
+| Management | Director: more man-hours. Section Chief: cheaper upkeep. |
+| Nerve | Holding steady under pressure (for crises and interrogations to come). |
+
+Traits shape them (brilliant +20 analysis, administrator +20 management, cunning +15
+tradecraft, nervous -20 nerve, heavy drinker -10 tradecraft...). The agency learns its
+Section Chiefs' skills slowly from their results (a rough reading each month), shown in
+their files as words.
+
+**Tradecraft fights.** Planted false leads are no longer an everyday thing. A foreign
+service plants them only while it is in a fight with us: after we take one of its agents
+(6 months), after it breaks up our station (a year), or when our station in its country runs
+at aggressiveness 7+ (it may provoke a 6-month fight). A counter-intelligence warning arrives
+when a fight starts. False walk-ins are also a fight move: outside a fight 90% of defectors
+are genuine, in one 50%.
+
+Balance (10 worlds x 5 years): innocent people accused fell from 18 to 9 (guilty 9); no
+Director dismissed. The remaining false accusations are mostly ambitious officials lobbying
+for promotion, which looks like intrigue.

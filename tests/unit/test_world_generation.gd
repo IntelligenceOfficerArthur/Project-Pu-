@@ -181,3 +181,11 @@ func test_neighbours_on_a_continent_tend_to_share_a_culture() -> void:
 			pairs += 1
 			same += 1 if culture_at[r["index"]] == culture_at[n] else 0
 	assert_true(pairs > 0 and same > pairs / 3, "%d of %d neighbouring pairs share a culture" % [same, pairs])
+
+
+func test_only_intelligence_people_have_intelligence_skills() -> void:
+	var w := _generate(21)
+	for c: Character in w.characters.values():
+		var intel := c.role in ["intelligence_chief", "intelligence_officer", "section_chief", "foreign_intelligence_chief", "military_intelligence_chief"]
+		assert_eq(c.has_attribute("tradecraft"), intel, "%s (%s)" % [c.display_name(), c.role])
+		assert_false(c.has_attribute("charisma"), "charisma is gone")

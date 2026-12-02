@@ -44,6 +44,12 @@ func in_faction(faction_id: String) -> bool:
 	return faction_ids.has(faction_id)
 
 
+## False for attributes this person does not have (the intelligence skills belong
+## only to intelligence people).
+func has_attribute(attribute_id: String) -> bool:
+	return attributes.has(attribute_id)
+
+
 func get_attribute(attribute_id: String, default_value: int = 0) -> int:
 	return int(attributes.get(attribute_id, default_value))
 

@@ -108,18 +108,6 @@
         ]
     },
     {
-        "id": "momentum_sensitivity",
-        "name": "Momentum Sensitivity",
-        "topic": "steadiness",
-        "bands": [
-            "unmoved by which way the wind blows",
-            "steady in allegiances",
-            "inclined at times to follow the winning side",
-            "a follower of the winning side",
-            "a pure opportunist"
-        ]
-    },
-    {
         "id": "recruit_difficulty",
         "name": "Recruitment Difficulty",
         "topic": "approachability",
@@ -141,18 +129,6 @@
             "as resentful as anyone",
             "vengeful",
             "implacably vengeful"
-        ]
-    },
-    {
-        "id": "charisma",
-        "name": "Charisma",
-        "topic": "presence",
-        "bands": [
-            "colourless in company",
-            "unimpressive in public",
-            "an ordinary speaker",
-            "a persuasive personality",
-            "a magnetic personality"
         ]
     },
     {
@@ -180,30 +156,6 @@
         ]
     },
     {
-        "id": "public_reputation",
-        "name": "Public Reputation",
-        "topic": "public standing",
-        "bands": [
-            "widely despised",
-            "poorly regarded by the public",
-            "little known to the public",
-            "well regarded by the public",
-            "a public hero"
-        ]
-    },
-    {
-        "id": "piety",
-        "name": "Piety",
-        "topic": "faith",
-        "bands": [
-            "openly irreligious",
-            "indifferent to religion",
-            "conventionally religious",
-            "devout",
-            "deeply devout"
-        ]
-    },
-    {
         "id": "health",
         "name": "Health",
         "topic": "health",
@@ -225,6 +177,54 @@
             "comfortably off",
             "wealthy",
             "very rich"
+        ]
+    },
+    {
+        "id": "analysis",
+        "name": "Analysis",
+        "topic": "judgement of information",
+        "bands": [
+            "easily fooled by bad information",
+            "a poor judge of information",
+            "an ordinary analyst",
+            "a sharp analyst",
+            "a brilliant analyst"
+        ]
+    },
+    {
+        "id": "tradecraft",
+        "name": "Tradecraft",
+        "topic": "fieldcraft",
+        "bands": [
+            "clumsy in the field",
+            "careless in the field",
+            "competent in the field",
+            "a skilled field officer",
+            "a master of tradecraft"
+        ]
+    },
+    {
+        "id": "management",
+        "name": "Management",
+        "topic": "running people and money",
+        "bands": [
+            "a disastrous manager",
+            "a poor manager",
+            "an ordinary manager",
+            "a good manager",
+            "an excellent manager"
+        ]
+    },
+    {
+        "id": "nerve",
+        "name": "Nerve",
+        "topic": "nerve under pressure",
+        "bands": [
+            "likely to break under pressure",
+            "nervous under pressure",
+            "steady enough",
+            "cool under pressure",
+            "ice-cold under pressure"
         ]
     }
 ]

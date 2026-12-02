@@ -178,7 +178,7 @@ func appoint(character_id: String, first: bool = false) -> bool:
 	var effects: Dictionary = bg.get("effects", {})
 	service.money = maxi(service.money + int(effects.get("money", 0)) * ServiceState.MONEY_SCALE, 0)
 	service.trust = clampi(service.trust + int(effects.get("trust", 0)), 15, 95)
-	agency.recompute(data)
+	agency.recompute(data, sim.session.world.get_character(sim.session.world.player_character_id))
 	agency_changed.emit()
 	return true
 
@@ -233,7 +233,7 @@ func upgrade(directorate_id: String) -> bool:
 	var cost := upgrade_cost(directorate_id)
 	sim.session.service.money -= int(cost["money"])
 	_agency().levels[directorate_id] = _agency().level(directorate_id) + 1
-	_agency().recompute(data)
+	_agency().recompute(data, sim.session.world.get_character(sim.session.world.player_character_id))
 	agency_changed.emit()
 	return true
 
@@ -250,7 +250,7 @@ func found(agency_name: String, extra: Dictionary) -> void:
 		points = mini(points, Agency.FOUNDING_POINTS - spent)
 		spent += points
 		agency.levels[str(d["id"])] = Agency.START_LEVEL + points
-	agency.recompute(data)
+	agency.recompute(data, sim.session.world.get_character(sim.session.world.player_character_id))
 
 
 func default_name() -> String:

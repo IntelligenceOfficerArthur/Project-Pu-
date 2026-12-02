@@ -27,49 +27,84 @@ TARGET_PROVINCES = 112
 MIN_PROVINCE_SHARE = 0.0022
 LABEL_DOWNSAMPLE = 8
 
-# Continents: soft blobs (centre x, centre y, radius x, radius y) as shares of the map.
+# The land is drawn with STROKES: lines of points (u, v as shares of the map) with
+# a radius, like brush strokes. Each continent is a set of strokes; SEAS cut
+# water back out (inland seas, gulfs). The strokes are then warped and roughened
+# with fractal noise so coasts look natural: bays, peninsulas, small islands.
 CONTINENTS = [
-    {"name": "the Occident", "blobs": [(0.17, 0.30, 0.10, 0.15), (0.10, 0.22, 0.05, 0.08), (0.24, 0.40, 0.07, 0.10),
-                                       (0.20, 0.17, 0.06, 0.07), (0.30, 0.28, 0.04, 0.09)]},
-    {"name": "the Great Plain", "blobs": [(0.66, 0.26, 0.20, 0.14), (0.52, 0.30, 0.09, 0.11), (0.80, 0.20, 0.10, 0.10),
-                                          (0.86, 0.34, 0.07, 0.10), (0.60, 0.40, 0.08, 0.07), (0.45, 0.22, 0.05, 0.07)]},
-    {"name": "the Middle Lands", "blobs": [(0.49, 0.62, 0.10, 0.12), (0.42, 0.57, 0.05, 0.07), (0.57, 0.70, 0.06, 0.09),
-                                           (0.50, 0.52, 0.06, 0.05)]},
-    {"name": "Kwenda", "blobs": [(0.21, 0.75, 0.08, 0.15), (0.15, 0.68, 0.05, 0.08), (0.27, 0.84, 0.05, 0.08),
-                                 (0.25, 0.64, 0.04, 0.05)]},
-    {"name": "the Eastern Isles", "blobs": [(0.80, 0.68, 0.07, 0.10), (0.89, 0.62, 0.04, 0.07), (0.73, 0.78, 0.05, 0.06),
-                                            (0.86, 0.80, 0.04, 0.05)]},
+    {"name": "the Occident", "strokes": [
+        ([(0.10, 0.30), (0.17, 0.27), (0.25, 0.29), (0.31, 0.31)], 0.055),      # the main body
+        ([(0.08, 0.36), (0.07, 0.41), (0.11, 0.43)], 0.035),                     # the western peninsula
+        ([(0.24, 0.36), (0.26, 0.42), (0.28, 0.47)], 0.016),                     # the southern boot
+        ([(0.19, 0.36), (0.18, 0.41)], 0.022),                                    # a second southern peninsula
+        ([(0.26, 0.24), (0.24, 0.17), (0.27, 0.10), (0.33, 0.08)], 0.028),       # the northern peninsula
+        ([(0.14, 0.22), (0.20, 0.20)], 0.035),                                    # the northern lowlands
+        ([(0.05, 0.19), (0.07, 0.24)], 0.020), ([(0.03, 0.17)], 0.012),          # the western islands
+    ]},
+    {"name": "the Great Plain", "strokes": [
+        ([(0.35, 0.27), (0.45, 0.24), (0.58, 0.20), (0.72, 0.18), (0.86, 0.20)], 0.075),  # the great plain
+        ([(0.40, 0.33), (0.50, 0.34), (0.62, 0.34)], 0.055),                     # the southern steppe
+        ([(0.44, 0.37), (0.46, 0.43)], 0.025),                                    # the south-western peninsula
+        ([(0.70, 0.36), (0.71, 0.44), (0.70, 0.51)], 0.032),                     # the great southern peninsula
+        ([(0.80, 0.30), (0.86, 0.36), (0.84, 0.42)], 0.030),                     # the south-eastern peninsula
+        ([(0.90, 0.20), (0.95, 0.26)], 0.030),                                    # the far east
+        ([(0.60, 0.10), (0.70, 0.08), (0.80, 0.10)], 0.035),                     # the northern tundra
+        ([(0.93, 0.36)], 0.014), ([(0.96, 0.31)], 0.010),                         # eastern islands
+    ]},
+    {"name": "the Middle Lands", "strokes": [
+        ([(0.30, 0.55), (0.40, 0.54), (0.50, 0.55), (0.58, 0.56)], 0.050),      # the desert coast
+        ([(0.42, 0.60), (0.52, 0.62)], 0.050),                                    # the interior
+        ([(0.59, 0.53), (0.61, 0.50)], 0.022),                                    # the land bridge to the north
+        ([(0.62, 0.57), (0.66, 0.60)], 0.030),                                    # the eastern peninsula
+        ([(0.36, 0.50)], 0.012), ([(0.47, 0.49)], 0.010),                         # islands of the Middle Sea
+    ]},
+    {"name": "Kwenda", "strokes": [
+        ([(0.38, 0.68), (0.44, 0.72), (0.48, 0.80), (0.46, 0.88)], 0.055),      # the long south
+        ([(0.33, 0.70), (0.36, 0.76)], 0.035),                                    # the western bulge
+        ([(0.53, 0.76)], 0.020),                                                  # the eastern horn
+        ([(0.57, 0.83), (0.58, 0.88)], 0.016),                                    # the great island
+    ]},
+    {"name": "the Eastern Isles", "strokes": [
+        ([(0.74, 0.60), (0.79, 0.63)], 0.022), ([(0.83, 0.58), (0.86, 0.62)], 0.018),
+        ([(0.76, 0.69), (0.82, 0.70), (0.88, 0.68)], 0.016), ([(0.91, 0.55), (0.93, 0.60)], 0.014),
+        ([(0.80, 0.80), (0.88, 0.79), (0.92, 0.84)], 0.048),                     # the southern continent-island
+        ([(0.72, 0.75)], 0.012), ([(0.95, 0.73)], 0.010),
+    ]},
 ]
-# Small island chains: (x, y, radius, continent they belong to)
-ISLANDS = [(0.03, 0.40, 0.012, 0), (0.33, 0.12, 0.010, 0), (0.37, 0.47, 0.012, 2), (0.65, 0.53, 0.012, 2),
-           (0.95, 0.47, 0.010, 1), (0.92, 0.72, 0.012, 4), (0.33, 0.70, 0.010, 3), (0.68, 0.62, 0.010, 4)]
+SEAS = [
+    ([(0.12, 0.48), (0.22, 0.48), (0.34, 0.47), (0.44, 0.46), (0.54, 0.47)], 0.024),  # the Middle Sea
+    ([(0.29, 0.20), (0.31, 0.26)], 0.018),                                      # the northern inland sea
+    ([(0.52, 0.38), (0.56, 0.38)], 0.018),                                      # an inland sea of the steppe
+    ([(0.64, 0.47), (0.66, 0.52)], 0.012),                                      # a gulf
+    ([(0.13, 0.24)], 0.010), ([(0.77, 0.26)], 0.012),                           # bays
+]
 
 # Peoples: each has a homeland centre on its continent; a province belongs to the
 # people whose centre is nearest (with some noise, so borders are irregular).
 PEOPLES = [
-    {"id": "albrians", "name": "the Albrians", "adjective": "Albrian", "culture": "anglo", "continent": 0, "at": (0.10, 0.26), "pull": 1.25},
-    {"id": "calderians", "name": "the Calderians", "adjective": "Calderian", "culture": "anglo", "continent": 0, "at": (0.20, 0.15), "pull": 0.8},
-    {"id": "valerians", "name": "the Valerians", "adjective": "Valerian", "culture": "franco", "continent": 0, "at": (0.21, 0.40), "pull": 1.0},
-    {"id": "lusians", "name": "the Lusians", "adjective": "Lusian", "culture": "franco", "continent": 0, "at": (0.27, 0.47), "pull": 0.7},
-    {"id": "hallanders", "name": "the Hallanders", "adjective": "Hallish", "culture": "germanic", "continent": 0, "at": (0.27, 0.27), "pull": 1.0},
-    {"id": "norrlanders", "name": "the Norrlanders", "adjective": "Norrish", "culture": "germanic", "continent": 0, "at": (0.31, 0.19), "pull": 0.7},
-    {"id": "rusovians", "name": "the Rusovians", "adjective": "Rusovian", "culture": "slavic", "continent": 1, "at": (0.78, 0.22), "pull": 1.4},
-    {"id": "dravians", "name": "the Dravians", "adjective": "Dravian", "culture": "slavic", "continent": 1, "at": (0.53, 0.25), "pull": 1.0},
-    {"id": "polinians", "name": "the Polinians", "adjective": "Polinian", "culture": "slavic", "continent": 1, "at": (0.62, 0.17), "pull": 0.9},
-    {"id": "varnians", "name": "the Varnians", "adjective": "Varnian", "culture": "balkan", "continent": 1, "at": (0.57, 0.38), "pull": 0.9},
-    {"id": "teutans", "name": "the Teutans", "adjective": "Teutan", "culture": "germanic", "continent": 1, "at": (0.45, 0.23), "pull": 0.8},
-    {"id": "kazars", "name": "the Kazars", "adjective": "Kazar", "culture": "sarric", "continent": 1, "at": (0.80, 0.37), "pull": 1.0},
-    {"id": "aquians", "name": "the Aquians", "adjective": "Aquian", "culture": "balkan", "continent": 2, "at": (0.48, 0.52), "pull": 0.9},
-    {"id": "jazari", "name": "the Jazari", "adjective": "Jazari", "culture": "sarric", "continent": 2, "at": (0.47, 0.64), "pull": 1.2},
-    {"id": "amaziri", "name": "the Amaziri", "adjective": "Amaziri", "culture": "sarric", "continent": 2, "at": (0.57, 0.73), "pull": 0.9},
-    {"id": "kwe", "name": "the Kwe", "adjective": "Kwe", "culture": "kwendan", "continent": 3, "at": (0.16, 0.68), "pull": 1.0},
-    {"id": "mbaru", "name": "the Mbaru", "adjective": "Mbaru", "culture": "kwendan", "continent": 3, "at": (0.22, 0.78), "pull": 1.1},
-    {"id": "ndari", "name": "the Ndari", "adjective": "Ndari", "culture": "kwendan", "continent": 3, "at": (0.27, 0.87), "pull": 0.8},
-    {"id": "sindari", "name": "the Sindari", "adjective": "Sindari", "culture": "sarric", "continent": 4, "at": (0.79, 0.63), "pull": 1.0},
-    {"id": "malu", "name": "the Malu", "adjective": "Malu", "culture": "kwendan", "continent": 4, "at": (0.76, 0.77), "pull": 1.0},
-    {"id": "ostrans", "name": "the Ostrans", "adjective": "Ostran", "culture": "franco", "continent": 4, "at": (0.89, 0.66), "pull": 0.7},
+    {"id": "albrians", "name": "the Albrians", "adjective": "Albrian", "culture": "anglo", "continent": 0, "at": (0.15, 0.28), "pull": 1.7},
+    {"id": "calderians", "name": "the Calderians", "adjective": "Calderian", "culture": "anglo", "continent": 0, "at": (0.05, 0.20), "pull": 1.0},
+    {"id": "valerians", "name": "the Valerians", "adjective": "Valerian", "culture": "franco", "continent": 0, "at": (0.09, 0.39), "pull": 1.0},
+    {"id": "lusians", "name": "the Lusians", "adjective": "Lusian", "culture": "franco", "continent": 0, "at": (0.25, 0.43), "pull": 1.0},
+    {"id": "hallanders", "name": "the Hallanders", "adjective": "Hallish", "culture": "germanic", "continent": 0, "at": (0.24, 0.29), "pull": 1.0},
+    {"id": "norrlanders", "name": "the Norrlanders", "adjective": "Norrish", "culture": "germanic", "continent": 0, "at": (0.27, 0.12), "pull": 1.0},
+    {"id": "rusovians", "name": "the Rusovians", "adjective": "Rusovian", "culture": "slavic", "continent": 1, "at": (0.72, 0.17), "pull": 1.15},
+    {"id": "dravians", "name": "the Dravians", "adjective": "Dravian", "culture": "slavic", "continent": 1, "at": (0.47, 0.25), "pull": 1.0},
+    {"id": "polinians", "name": "the Polinians", "adjective": "Polinian", "culture": "slavic", "continent": 1, "at": (0.40, 0.22), "pull": 0.9},
+    {"id": "varnians", "name": "the Varnians", "adjective": "Varnian", "culture": "balkan", "continent": 1, "at": (0.45, 0.39), "pull": 1.0},
+    {"id": "teutans", "name": "the Teutans", "adjective": "Teutan", "culture": "germanic", "continent": 1, "at": (0.36, 0.30), "pull": 0.8},
+    {"id": "kazars", "name": "the Kazars", "adjective": "Kazar", "culture": "sarric", "continent": 1, "at": (0.60, 0.33), "pull": 1.0},
+    {"id": "sindari", "name": "the Sindari", "adjective": "Sindari", "culture": "sarric", "continent": 1, "at": (0.71, 0.45), "pull": 1.0},
+    {"id": "aquians", "name": "the Aquians", "adjective": "Aquian", "culture": "balkan", "continent": 2, "at": (0.36, 0.53), "pull": 1.0},
+    {"id": "jazari", "name": "the Jazari", "adjective": "Jazari", "culture": "sarric", "continent": 2, "at": (0.47, 0.59), "pull": 1.2},
+    {"id": "amaziri", "name": "the Amaziri", "adjective": "Amaziri", "culture": "sarric", "continent": 2, "at": (0.61, 0.56), "pull": 1.0},
+    {"id": "kwe", "name": "the Kwe", "adjective": "Kwe", "culture": "kwendan", "continent": 3, "at": (0.36, 0.72), "pull": 1.0},
+    {"id": "mbaru", "name": "the Mbaru", "adjective": "Mbaru", "culture": "kwendan", "continent": 3, "at": (0.47, 0.77), "pull": 1.1},
+    {"id": "ndari", "name": "the Ndari", "adjective": "Ndari", "culture": "kwendan", "continent": 3, "at": (0.46, 0.87), "pull": 1.0},
+    {"id": "malu", "name": "the Malu", "adjective": "Malu", "culture": "kwendan", "continent": 4, "at": (0.80, 0.66), "pull": 1.0},
+    {"id": "ostrans", "name": "the Ostrans", "adjective": "Ostran", "culture": "franco", "continent": 4, "at": (0.86, 0.81), "pull": 1.0},
 ]
-ANCHORS = {"western_superpower": "albrians", "eastern_superpower": "rusovians"}
+ANCHORS = {"western_superpower": ["albrians", "calderians"], "eastern_superpower": ["rusovians"]}
 
 
 def fbm(rng, octaves, base_x, base_y, persistence=0.5):
@@ -138,34 +173,60 @@ def main():
     cultures = {c["id"]: c for c in json.loads((ROOT / "data" / "cultures.json").read_text())}
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
 
-    # --- Land ---------------------------------------------------------------
-    fields = []
+    # --- Land: strokes, warped and roughened -----------------------------------
+    lw, lh = W // 4, H // 4                       # stroke fields at quarter size
+    gy, gx = np.mgrid[0:lh, 0:lw].astype(np.float32)
+    small_noise = lambda octaves, bx, by: np.asarray(Image.fromarray(fbm(rng, octaves, bx, by), mode="F").resize((lw, lh), Image.BILINEAR))
+    warp_x = (small_noise(5, 8, 4) - 0.5) * lw * 0.09 + (small_noise(4, 24, 12) - 0.5) * lw * 0.025
+    warp_y = (small_noise(5, 8, 4) - 0.5) * lh * 0.15 + (small_noise(4, 24, 12) - 0.5) * lh * 0.05
+    px, py = gx + warp_x, gy + warp_y
+
+    def stroke_field(points, radius):
+        r = radius * lw
+        f = np.zeros((lh, lw), np.float32)
+        pts = [(u * lw, v * lh) for u, v in points]
+        if len(pts) == 1:
+            pts = pts * 2
+        for (ax, ay), (bx, by) in zip(pts[:-1], pts[1:]):
+            dx, dy = bx - ax, by - ay
+            seg = dx * dx + dy * dy
+            t = np.clip(((px - ax) * dx + (py - ay) * dy) / seg, 0, 1) if seg > 0 else np.zeros_like(px)
+            d2 = (px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2
+            f = np.maximum(f, np.exp(-d2 / (r * r)))
+        return f
+
+    small_fields = []
     for cont in CONTINENTS:
-        f = np.zeros((H, W), np.float32)
-        for (cx, cy, rx, ry) in cont["blobs"]:
-            f = np.maximum(f, np.exp(-(((xs - cx * W) / (rx * W)) ** 2 + ((ys - cy * H) / (ry * H)) ** 2)))
-        fields.append(f)
-    for (ix, iy, r, c) in ISLANDS:
-        fields[c] = np.maximum(fields[c], 0.85 * np.exp(-(((xs - ix * W) / (r * W)) ** 2 + ((ys - iy * H) / (r * W * 0.6)) ** 2)))
+        f = np.zeros((lh, lw), np.float32)
+        for pts, r in cont["strokes"]:
+            f = np.maximum(f, stroke_field(pts, r))
+        small_fields.append(f)
+    sea = np.zeros((lh, lw), np.float32)
+    for pts, r in SEAS:
+        sea = np.maximum(sea, stroke_field(pts, r))
+    up = lambda a: np.asarray(Image.fromarray(a, mode="F").resize((W, H), Image.BICUBIC))
+    fields = [up(f) for f in small_fields]
     stack = np.stack(fields)
     blobs = stack.max(axis=0)
     continent_of = stack.argmax(axis=0)
-    del stack
-    noise = fbm(rng, 5, 8, 4) - 0.5
-    coast = fbm(rng, 6, 32, 16, 0.55) - 0.5
-    elev = blobs * 0.9 + noise * 0.55 + coast * 0.3
+    del stack, small_fields, gx, gy, px, py
+    blobs = blobs - 1.3 * up(sea)
+    detail = fbm(rng, 8, 20, 10, 0.66) - 0.5       # fractal coasts: bays, capes, islets
+    elev = blobs * 1.0 + detail * 1.45
     edge = np.minimum.reduce([xs / W, 1 - xs / W, ys / H, 1 - ys / H])
-    elev -= np.clip(1 - edge / 0.05, 0, 1) * 2.0
-    land = elev > 0.42
+    elev -= np.clip(1 - edge / 0.03, 0, 1) * 2.0
+    land = elev > 0.40
     land_fraction = float(land.mean())
 
-    ridges = 1 - np.abs(fbm(rng, 6, 20, 10) * 2 - 1)
-    mountains = np.clip((fbm(rng, 3, 8, 4) - 0.45) * 3, 0, 1)
-    relief = (elev - 0.42) * 0.6 + (ridges ** 4) * mountains * 0.6 + fbm(rng, 4, 96, 48) * 0.04
+    # Mountains: ridged noise, strongest inland.
+    inland = np.clip((blobs - 0.4) * 2.5, 0, 1)
+    ridges = 1 - np.abs(fbm(rng, 6, 24, 12) * 2 - 1)
+    chains = np.clip((fbm(rng, 3, 6, 3) - 0.48) * 4, 0, 1)
+    relief = (elev - 0.40) * 0.5 + (ridges ** 3) * chains * inland * 0.8 + fbm(rng, 4, 96, 48) * 0.05
     height = np.where(land, 0.45 + 0.55 * np.clip(relief / max(float(relief[land].max()), 1e-6), 0, 1),
-                      0.45 * np.clip(1 + (elev - 0.42) / (0.42 - float(elev.min())), 0, 1))
+                      0.45 * np.clip(1 + (elev - 0.40) / (0.40 - float(elev.min())), 0, 1))
     height_img = (np.clip(height, 0, 1) * 255).astype(np.uint8)
-    del relief, ridges, mountains, noise, coast, blobs, elev
+    del relief, ridges, chains, detail, blobs, elev, inland, fields
 
     # --- Provinces: warped Voronoi within each continent ----------------------
     total_land = int(land.sum())
@@ -212,6 +273,9 @@ def main():
     for new, old in enumerate(remaining, start=1):
         ids[owner == old] = new
     del owner
+    # Specks of land too small to be a province become shallow sea.
+    orphan = land & (ids == 0)
+    height_img[orphan] = 110
 
     # --- Province data, peoples and names -------------------------------------
     used_names = set()
@@ -232,7 +296,7 @@ def main():
         })
     used_peoples = {r["people"] for r in regions}
     peoples = [{k: p[k] for k in ("id", "name", "adjective", "culture")} for p in PEOPLES if p["id"] in used_peoples]
-    anchors = {role: [r["index"] for r in regions if r["people"] == pid] for role, pid in ANCHORS.items()}
+    anchors = {role: [r["index"] for r in regions if r["people"] in pids] for role, pids in ANCHORS.items()}
     continents = []
     for c, cont in enumerate(CONTINENTS):
         mask = land & (continent_of == c)

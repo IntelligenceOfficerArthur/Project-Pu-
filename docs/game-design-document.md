@@ -1147,6 +1147,9 @@ for promotion, which looks like intrigue.
 | Kwenda (south-west) | Kwe, Mbaru, Ndari (kwendan) |
 | The Eastern Isles (south-east) | Sindari (sarric), Malu (kwendan), Ostrans (franco) |
 
-110 provinces with names in their people's style; peoples' homelands overlap at their edges,
+The land is drawn as brush strokes (continent bodies, peninsulas, islands) and seas cut
+back out (the Middle Sea between north and south, a northern inland sea, gulfs and bays),
+then warped and roughened with fractal noise for natural coasts. Western heartland:
+Albrians and Calderians; eastern: Rusovians. About 110 provinces with names in their people's style; peoples' homelands overlap at their edges,
 so minorities arise where history draws borders across them. Each game's history still decides
 the states, borders, regimes, superpowers' names and everything else.

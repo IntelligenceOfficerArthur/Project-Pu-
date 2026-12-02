@@ -1370,3 +1370,31 @@ warrants (7), sections and cover (21), counter-intelligence cases, threat files 
 scripted player does not use the new tools): dismissals 1 -> 0, months short of money 110 -> 102,
 accusations guilty/innocent 17/5 -> 13/6, final trust about the same (77 -> 78). Budgets now
 follow need, and quiet starts are quieter, without upsetting the economy.
+
+## 23. Captured spies (built)
+
+People are taken on both sides, and what happens to them is a decision, not a footnote
+(`core/intel/captive_system.gd`, state in `ServiceState.captives` and `held_abroad`).
+
+**Ours to decide.** Arresting someone who really works for a foreign service now takes a
+**prisoner**. Their personal file shows "In our custody" and the arrest order bar is replaced by
+the prisoner's choices (all on the Counter-intel page under PRISONERS):
+
+| Choice | Effect |
+| --- | --- |
+| Interrogate (0.01M, 8 h for 14 days) | 55%: names another agent of the same service (suspicion +0.6), else exposes one of their planted reports (struck off), else only methods. Up to 3 rounds. |
+| Harsh interrogation (same cost) | x1.6 yield, but 30% the broken prisoner names an innocent (+0.45 false suspicion). A grey act; **illegal** in a democracy (a skeleton). |
+| Put on trial | +4 trust, their service's fight lasts 90 days longer. |
+| Offer a way out (turn) | turn chance +0.15: back in place as our double agent. Refused: nothing more to get out of them. |
+| Exchange | needs one of ours held by that country. Ours comes home (a source is resettled); the fight ends. +2 trust. |
+| Release quietly | if we are in a fight with their service, 60% it ends. 20% the government hears of it (-1 trust). |
+| Execute | barred in a democracy. +3 trust in a dictatorship, -4 elsewhere; a year-long fight; 50% they execute one of ours they hold. |
+
+Questioning ties up officers as a short "holder" case (not worked weekly, not listed as a case,
+but counted in man-hours and attention).
+
+**Theirs to decide.** Our people taken abroad are recorded as **held**: an arrested source, a
+section chief caught under illegal cover (and, with operations, a team caught in an ambush).
+They are listed under OURS HELD ABROAD and can be bought back by exchange. Held by a
+dictatorship, junta or one-party state they are executed at 3% a month (-2 trust, "the
+government asks why nothing was done").

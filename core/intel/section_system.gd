@@ -615,6 +615,7 @@ func _exposure(section: Dictionary) -> void:
 		opportunities.start_fight(country.id, 365 if illegal else 180, "exposing our %s in %s" % [section["name"], country.name])
 	if illegal and c != null:
 		c.status = "arrested"
+		CaptiveSystem.lost_abroad(session.service, c.id, country.id, session.tick, "officer")
 		section["chief_id"] = ""
 	section["cover"] = ""
 	section["region"] = home.map_index

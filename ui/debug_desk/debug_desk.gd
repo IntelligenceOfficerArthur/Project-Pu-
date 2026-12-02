@@ -475,6 +475,9 @@ func _refresh_order_bar() -> void:
 								func() -> void: _give_order(actions.reexamine(r), "Re-examine the source"))
 	if person == null or person.id == world.player_character_id:
 		return
+	if not GameState.captives.captive_of(person.id).is_empty():
+		_captive_buttons(person)
+		return
 	_investigate_buttons(person)
 	_contact_button(person)
 	if person.country_id != world.home_country_id:
@@ -644,6 +647,38 @@ func _open_case_panel(person: Character) -> void:
 		row.add_child(b)
 		box.add_child(row)
 	_close_panel_button(box)
+
+
+## A foreign agent in our hands: what to do with them.
+func _captive_buttons(person: Character) -> void:
+	var cap: CaptiveSystem = GameState.captives
+	var captive := cap.captive_of(person.id)
+	var id := person.id
+	var done := func(ok: bool, text: String) -> void:
+		if ok:
+			_status_label.text = text
+		_refresh_service()
+		_refresh_document()
+	var cost := ServiceText.cost_short(cap.interrogate_cost())
+	var choices := [
+		["interrogate", "Interrogate  (%s)" % cost, "Two weeks of questioning: names, handlers, planted reports.",
+				func() -> void: done.call(cap.interrogate(id), "The questioning of %s begins." % person.display_name())],
+		["harsh", "Harsh interrogation  (%s)" % cost, "Yields more. A grey act; illegal in a democracy. A broken prisoner may name an innocent.",
+				func() -> void: done.call(cap.interrogate(id, true), "The questioning of %s begins. Harshly." % person.display_name())],
+		["trial", "Put on trial", "A public trial: the government's confidence grows; their service stays angry longer.",
+				func() -> void: done.call(cap.trial(id), "")],
+		["turn", "Offer a way out (turn)", "Released as if for lack of evidence, as our double agent. They may refuse.",
+				func() -> void: done.call(cap.turn(id), "")],
+		["exchange", "Exchange", "For one of ours they hold.",
+				func() -> void: done.call(cap.exchange(id), "")],
+		["release", "Release quietly", "A gesture to their service: it may end a quarrel.",
+				func() -> void: done.call(cap.release(id), "")],
+		["execute", "Execute", "A long, bitter fight with their service follows; they may answer in kind.",
+				func() -> void: done.call(cap.execute(id), "")],
+	]
+	for choice in choices:
+		var why := cap.blocker(captive, str(choice[0]))
+		_small_button(str(choice[1]), choice[3], why != "", str(choice[2]) + ("\n" + why if why != "" else ""))
 
 
 ## On the counter-intelligence page: look into indications nobody is named in yet.

@@ -65,6 +65,10 @@ var signal_cooldowns: Dictionary = {}
 var signals_in: Dictionary = {}
 ## Ids of the deputy's introductory memos already sent (OnboardingSystem).
 var memos_sent: Array = []
+## Foreign agents we hold (CaptiveSystem): {character_id, employer, since, rounds, status, busy}.
+var captives: Array[Dictionary] = []
+## Our people held abroad: {character_id, country_id, since, what, status}.
+var held_abroad: Array[Dictionary] = []
 
 
 func new_case_id() -> int:
@@ -131,6 +135,7 @@ func to_dict() -> Dictionary:
 		"need": need, "personal_contact": personal_contact.duplicate(true), "skeletons": skeletons.duplicate(true),
 		"signal_cooldowns": signal_cooldowns.duplicate(), "signals_in": signals_in.duplicate(true),
 		"memos_sent": memos_sent.duplicate(),
+		"captives": captives.duplicate(true), "held_abroad": held_abroad.duplicate(true),
 	}
 
 
@@ -196,6 +201,12 @@ func load_dict(data: Dictionary) -> void:
 	for key in si:
 		signals_in[str(key)] = _ints(si[key], ["tick"])
 	memos_sent = Array(data.get("memos_sent", [])).map(func(x: Variant) -> String: return str(x))
+	captives.clear()
+	for c in data.get("captives", []):
+		captives.append(_ints(c, ["since", "rounds"]))
+	held_abroad.clear()
+	for c in data.get("held_abroad", []):
+		held_abroad.append(_ints(c, ["since"]))
 	buried.clear()
 	var b: Dictionary = data.get("buried", {})
 	for key in b:

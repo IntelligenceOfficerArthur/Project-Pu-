@@ -59,6 +59,11 @@ static func person_body(c: Character) -> String:
 		if not case.is_empty():
 			lines.append("[b]Under investigation:[/b] case %d, goal: %s, %s." % [int(case["id"]),
 					GameState.investigations.goal_name(str(case["goal"])).to_lower(), GameState.investigations.progress_words(case)])
+	if GameState.captives != null:
+		var captive: Dictionary = GameState.captives.captive_of(c.id)
+		if not captive.is_empty():
+			lines.append("[b]In our custody[/b] since %s. Questioned %d time(s)%s." % [GameState.session.date_at(int(captive["since"])).format_long(),
+					int(captive["rounds"]), ", being questioned now" if captive.get("busy", false) else ""])
 
 	lines.append("")
 	lines.append("[b]ASSESSMENT[/b]")
@@ -701,7 +706,7 @@ static func counter_intelligence() -> Dictionary:
 	var any := false
 	for case: Dictionary in session.service.open_cases():
 		var c := world.get_character(str(case["character_id"]))
-		if c == null:
+		if c == null or InvestigationSystem.is_holder(case):
 			continue
 		any = true
 		lines.append("[b]Case %d: %s[/b]. Goal: %s; working %s; %s. Officers: %d h a week." % [int(case["id"]), c.display_name(),
@@ -711,6 +716,26 @@ static func counter_intelligence() -> Dictionary:
 			lines.append("   %s. %s" % [session.date_at(int(entry["tick"])).format_long(), entry["text"]])
 	if not any:
 		lines.append("[i]No cases open.[/i]")
+	lines.append("")
+	lines.append("[b]PRISONERS[/b]  [i](decide from their personal file)[/i]")
+	var held: Array = session.service.captives.filter(func(x: Dictionary) -> bool: return x["status"] == "held")
+	for captive: Dictionary in held:
+		var c := world.get_character(str(captive["character_id"]))
+		var employer := world.get_country(str(captive["employer"]))
+		lines.append("[b]%s[/b], %s agent, held since %s%s." % [c.display_name(), employer.adjective if employer != null else "foreign",
+				session.date_at(int(captive["since"])).format_long(), " (being questioned)" if captive.get("busy", false) else ""])
+	if held.is_empty():
+		lines.append("[i]None.[/i]")
+	lines.append("")
+	lines.append("[b]OURS HELD ABROAD[/b]")
+	var ours: Array = session.service.held_abroad.filter(func(x: Dictionary) -> bool: return x["status"] == "held")
+	for entry: Dictionary in ours:
+		var c := world.get_character(str(entry["character_id"]))
+		var where := world.get_country(str(entry["country_id"]))
+		lines.append("%s, our %s, held in %s since %s." % [c.display_name() if c != null else "Unknown", "source" if entry["what"] == "source" else "officer",
+				where.name if where != null else "?", session.date_at(int(entry["since"])).format_long()])
+	if ours.is_empty():
+		lines.append("[i]None.[/i]")
 	return {
 		"classification": "TOP SECRET", "file": "CI", "date": session.date.format_long(),
 		"title": "Counter-intelligence", "subject": "Threats at home and the cases against them", "body": "\n".join(lines),

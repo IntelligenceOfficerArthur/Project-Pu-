@@ -237,6 +237,9 @@ func _arrest(c: Character) -> Dictionary:
 		_break_network(c, employer)
 	sim.session.knowledge.add_suspicion(c.id, "conspiracy" if not plot.is_empty() else "foreign_agent", CONFESSION_WEIGHT, report["id"], employer)
 	_take_into_custody(c)
+	if employer != "":
+		CaptiveSystem.hold(sim.session.service, c.id, employer, sim.session.tick)
+		lines.append("%s is in our custody. What happens to them now is the Director's decision." % c.display_name())
 	_change_trust(change)
 	lines.append("The government's confidence in the service has grown.")
 	report["body"] = "\n".join(lines)

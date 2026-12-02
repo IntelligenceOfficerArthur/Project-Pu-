@@ -376,6 +376,7 @@ func _quits(s: Dictionary, c: Character) -> void:
 func _arrested(s: Dictionary, c: Character) -> void:
 	var country := sim.session.world.get_country(c.country_id)
 	c.status = "arrested"
+	CaptiveSystem.lost_abroad(sim.session.service, c.id, c.country_id, sim.session.tick, "source")
 	_change_trust(TRUST_LOST)
 	if opportunities != null:
 		opportunities.start_fight(c.country_id, 180, "catching our source %s" % c.display_name())

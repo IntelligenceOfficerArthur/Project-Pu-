@@ -79,9 +79,18 @@ func _service() -> ServiceState:
 
 func case_on(character_id: String) -> Dictionary:
 	for c in _service().open_cases():
-		if c["character_id"] == character_id:
+		if c["character_id"] == character_id and not is_holder(c):
 			return c
 	return {}
+
+
+## Cases that only hold officers' time for another job (looking into an
+## indication, questioning a prisoner); they are not worked weekly.
+const HOLDER_GOALS := ["look_into", "interrogation"]
+
+
+static func is_holder(case: Dictionary) -> bool:
+	return str(case["goal"]) in HOLDER_GOALS
 
 
 func get_case(case_id: int) -> Dictionary:
@@ -238,7 +247,8 @@ func progress_words(case: Dictionary) -> String:
 func on_day(_sim: Simulation) -> void:
 	if sim.session.weekday() == 0:
 		for case in _service().open_cases():
-			_work(case)
+			if not is_holder(case):
+				_work(case)
 	_update_threat_files()
 
 

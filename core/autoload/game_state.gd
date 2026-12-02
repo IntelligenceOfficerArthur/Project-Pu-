@@ -26,6 +26,7 @@ var sections: SectionSystem = null
 var investigations: InvestigationSystem = null
 var sources: SourceSystem = null
 var politics: PoliticsSystem = null
+var captives: CaptiveSystem = null
 ## The world map (provinces, distances), loaded once.
 var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
@@ -241,6 +242,16 @@ func _set_session(new_session: GameSession) -> void:
 	sources.resources_changed.connect(EventBus.resources_changed.emit)
 	sources.sources_changed.connect(EventBus.threads_changed.emit)
 	sources.report_received.connect(func(r: Dictionary) -> void:
+		if r.get("kind") == "news":
+			EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
+	captives = CaptiveSystem.new(simulation, Data.registry)
+	captives.actions = actions
+	captives.opportunities = opportunities
+	simulation.add_system(captives)
+	captives.resources_changed.connect(EventBus.resources_changed.emit)
+	captives.captives_changed.connect(EventBus.threads_changed.emit)
+	captives.report_received.connect(func(r: Dictionary) -> void:
 		if r.get("kind") == "news":
 			EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

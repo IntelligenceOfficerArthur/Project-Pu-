@@ -31,21 +31,63 @@ func has_session() -> bool:
 	return session != null
 
 
-## Starts a new run. A negative seed picks a random one.
-func new_game(seed_value: int = -1) -> void:
+## Starts a new run. A negative seed picks a random one. home_history_id
+## chooses the country (see prepare_new_game); "" = the first candidate.
+func new_game(seed_value: int = -1, home_history_id: String = "") -> void:
 	if seed_value < 0:
 		seed_value = randi()  # the only use of the global RNG: choosing a seed
+	_start(_build(seed_value, home_history_id))
+
+
+## A world being prepared: generated, but the player has not chosen a country yet.
+var _prepared: GameSession = null
+
+
+## Generates a new world and returns the countries the player may serve:
+## [{history_id, country (Country), dossier (document)}]. Call start_prepared next.
+func prepare_new_game(seed_value: int = -1) -> Array[Dictionary]:
+	if seed_value < 0:
+		seed_value = randi()
+	_prepared = _build(seed_value, "")
+	var world := _prepared.world
+	var result: Array[Dictionary] = []
+	for id in world.home_candidates:
+		var c := world.get_country(id)
+		result.append({"history_id": c.history_id, "country": c,
+				"dossier": CountryProfile.dossier(c, world, Data.registry)})
+	return result
+
+
+## Starts the prepared world, serving the chosen country.
+func start_prepared(home_history_id: String) -> void:
+	if _prepared == null:
+		new_game(-1, home_history_id)
+		return
+	var chosen := _prepared
+	if chosen.world.home_country().history_id != home_history_id:
+		# Same seed, so the same history and countries; only the home differs.
+		chosen = _build(_prepared.seed_value, home_history_id)
+	_prepared = null
+	_start(chosen)
+
+
+func _build(seed_value: int, home_history_id: String) -> GameSession:
 	var new_session := GameSession.new(seed_value)
 	# 500 years of history first; the world of 1978 is what survives of it.
 	var map := MapData.load_from()
 	var history := HistoryGenerator.new(new_session.rng, Data.registry, map).generate()
 	var generator := WorldGenerator.new(new_session.rng, Data.registry)
-	new_session.world = generator.generate(new_session.date.year, 0, map, history)
+	new_session.world = generator.generate(new_session.date.year, 0, map, history, home_history_id)
+	return new_session
+
+
+func _start(new_session: GameSession) -> void:
 	_set_session(new_session)
+	CountryProfile.apply(session, Data.registry)
 	StartingKnowledge.apply(session, Data.registry)
 	actors.initialize()
 	agenda.start_new_agenda()
-	EventBus.game_started.emit(seed_value)
+	EventBus.game_started.emit(session.seed_value)
 
 
 func _set_session(new_session: GameSession) -> void:

@@ -16,6 +16,8 @@ extends RefCounted
 ## culture of their own bloc's group.
 
 const DEFAULT_COUNTRY_COUNT := 12   ## including home country and superpowers
+## How many countries the player can choose from at the start.
+const HOME_CANDIDATES := 4
 const MAX_NAME_ATTEMPTS := 30
 
 var rng: GameRandom
@@ -31,9 +33,12 @@ func _init(p_rng: GameRandom, p_data: DataRegistry) -> void:
 	characters = CharacterGenerator.new(p_rng, p_data)
 
 
-func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT, map: MapData = null, history: History = null) -> World:
+## home_history_id: the history polity the player chose to serve (see
+## home_candidates); "" = the first candidate.
+func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT, map: MapData = null, history: History = null,
+		home_history_id: String = "") -> World:
 	if history != null and map != null:
-		return _generate_from_history(year, map, history)
+		return _generate_from_history(year, map, history, home_history_id)
 	var slots: Array[int] = []
 	var slot_cultures: Array[String] = []
 	if map != null:
@@ -111,9 +116,10 @@ func _make_group(world: World, country: Country, group_type: Dictionary, year: i
 ## Every polity still alive in the history becomes a country, with its name,
 ## provinces, people and government. The superpowers are the history's; the home
 ## country is a small or mid-sized state. Leaders are the history's last rulers.
-func _generate_from_history(year: int, map: MapData, history: History) -> World:
+func _generate_from_history(year: int, map: MapData, history: History, home_history_id: String = "") -> World:
 	var world := World.new()
 	world.history = history
+	world.map = map
 	var polity_of := {}
 	for p in history.alive_polities():
 		var c := Country.new()
@@ -144,7 +150,13 @@ func _generate_from_history(year: int, map: MapData, history: History) -> World:
 		world.add_country(c)
 		polity_of[c.id] = p
 
-	var home := _pick_home(world, map)
+	# Countries the player may choose to serve. Everything above is the same
+	# whichever is chosen, so the choice can be made after seeing them.
+	world.home_candidates = _home_candidates(world, map)
+	var home := world.get_country(world.home_candidates[0])
+	for c: Country in world.countries.values():
+		if home_history_id != "" and c.history_id == home_history_id and not c.is_superpower:
+			home = c
 	home.detail = Country.Detail.FULL
 	world.home_country_id = home.id
 
@@ -266,6 +278,41 @@ func _stability_from_history(p: Dictionary, c: Country, history: History = null)
 	if c.regime_type == "established_democracy":
 		s += 12
 	return clampi(s, 10, 90)
+
+
+## Up to HOME_CANDIDATES small or mid-sized states that are not superpowers,
+## as different from each other as possible (government and alignment).
+func _home_candidates(world: World, map: MapData) -> Array[String]:
+	var pool: Array = []
+	for c: Country in world.countries.values():
+		if not c.is_superpower and c.map_indices.size() <= 3:
+			pool.append(c)
+	if pool.size() < HOME_CANDIDATES:
+		for c: Country in world.countries.values():
+			if not c.is_superpower and not pool.has(c):
+				pool.append(c)
+	rng.shuffle(pool)
+	# One offer, if possible, is a country with minorities: a different game.
+	for c: Country in pool:
+		if not CountryProfile.minority_provinces(c, world).is_empty():
+			pool.erase(c)
+			pool.push_front(c)
+			break
+	var chosen: Array[String] = []
+	var seen := {}
+	for strict in [true, false]:
+		for c: Country in pool:
+			if chosen.size() >= HOME_CANDIDATES or chosen.has(c.id):
+				continue
+			var key := c.regime_type + "/" + c.bloc
+			if strict and (seen.has(c.regime_type) or seen.has(key)):
+				continue
+			seen[c.regime_type] = true
+			seen[key] = true
+			chosen.append(c.id)
+	if chosen.is_empty():
+		chosen.append(_pick_home(world, map).id)
+	return chosen
 
 
 ## A small or mid-sized state that is not a superpower.

@@ -4,6 +4,9 @@ extends Node
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 const DESK_SCENE := "res://scenes/debug_desk.tscn"
 const MAP_SCENE := "res://scenes/world_map.tscn"
+const COUNTRY_CHOICE_SCENE := "res://scenes/country_choice.tscn"
+## Seed for the country choice screen (-1 = random).
+var pending_seed: int = -1
 ## Modes without their own screen use the debug desk.
 const PLACEHOLDER_SCENE := DESK_SCENE
 const PHASE_SCENES := {GamePhase.Id.CAMPAIGN: MAP_SCENE}
@@ -15,6 +18,18 @@ func scene_for(phase: int) -> String:
 
 func start_new_game(seed_value: int = -1) -> void:
 	GameState.new_game(seed_value)
+	enter_phase(GamePhase.Id.CAMPAIGN)
+
+
+## Shows the countries the player may serve; the choice screen then calls
+## start_with_country.
+func choose_country(seed_value: int = -1) -> void:
+	pending_seed = seed_value
+	get_tree().change_scene_to_file(COUNTRY_CHOICE_SCENE)
+
+
+func start_with_country(home_history_id: String) -> void:
+	GameState.start_prepared(home_history_id)
 	enter_phase(GamePhase.Id.CAMPAIGN)
 
 

@@ -80,11 +80,20 @@ func _world() -> World:
 ## Sets everyone's starting grievance. Call once for a new game.
 func initialize() -> void:
 	for c in _home_people():
-		_state().grievance[c.id] = clampf(Motives.grievance_baseline(c) + sim.session.rng.rand_normal(0.0, 8.0), 0.0, 100.0)
+		_state().grievance[c.id] = clampf(baseline(c) + sim.session.rng.rand_normal(0.0, 8.0), 0.0, 100.0)
 
 
 func grievance_of(c: Character) -> float:
-	return float(_state().grievance.get(c.id, Motives.grievance_baseline(c)))
+	return float(_state().grievance.get(c.id, baseline(c)))
+
+
+## Where a person's grievance settles: their own nature, plus the country's
+## habits (an army that has seized power before is quicker to resent).
+func baseline(c: Character) -> float:
+	var g := Motives.grievance_baseline(c)
+	if MILITARY_ROLES.has(c.role):
+		g += sim.session.mod("army_grievance", 0.0)
+	return g
 
 
 # --- Simulation hooks --------------------------------------------------------
@@ -119,7 +128,7 @@ func _update_grievances() -> void:
 	var rng := sim.session.rng
 	for c in _home_people():
 		var g := grievance_of(c)
-		g += (Motives.grievance_baseline(c) - g) * GRIEVANCE_DRIFT + rng.rand_normal(0.0, GRIEVANCE_NOISE)
+		g += (baseline(c) - g) * GRIEVANCE_DRIFT + rng.rand_normal(0.0, GRIEVANCE_NOISE)
 		if rng.chance(SETBACK_CHANCE):
 			g += SETBACK_GRIEVANCE
 			_trace(0, c.id, "passed_over")
@@ -177,7 +186,7 @@ func _maybe_start_foreign_recruitment() -> void:
 			continue
 		var running := _state().active_plans("recruit_official").filter(
 				func(p: Dictionary) -> bool: return p["sponsor_id"] == service_country.id)
-		if running.size() >= MAX_AGENTS_PER_SERVICE or not sim.session.rng.chance(FOREIGN_START_CHANCE):
+		if running.size() >= MAX_AGENTS_PER_SERVICE or not sim.session.rng.chance(FOREIGN_START_CHANCE * sim.session.mod("recruit_mult", 1.0)):
 			continue
 		var candidates: Array = []
 		var weights: Array = []
@@ -426,7 +435,7 @@ func _replace_commander(c: Character) -> void:
 		var successor := characters.generate(world, world.get_country(g.country_id), str(group_type["commander_role"]), sim.session.date.year)
 		successor.title = str(sim.session.rng.pick(group_type.get("commander_titles", [""])))
 		g.commander_id = successor.id
-		_state().grievance[successor.id] = Motives.grievance_baseline(successor)
+		_state().grievance[successor.id] = baseline(successor)
 
 
 func _change_trust(amount: int) -> void:

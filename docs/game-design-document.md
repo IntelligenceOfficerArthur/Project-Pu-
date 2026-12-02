@@ -407,6 +407,37 @@ key people (see `characters-traits-factions.md`). It determines:
 - Your rivals at home: military intelligence, the police, the party security organs.
 - Your country's bloc alignment, and so who your allies and enemies are.
 
+### 3.3a Choosing your country (built)
+A new game generates the world, then **four governments offer you the post of Director**.
+Each offer is a dossier (`CountryProfile.dossier`): government, alignment, population, head
+of state, background, and the country's **strengths and weaknesses** in words
+(`data/country_traits.json`). The offers are chosen to differ in government and alignment,
+and one has minorities if any small country does. Choosing another offer regenerates the
+same seed with a different home, so the world is the same whichever you pick.
+
+| Trait | Kind | When | Effect |
+| --- | --- | --- | --- |
+| A generous treasury | strength | 90 million people or more | +40 funds |
+| A superpower patron | strength | in the Western or Eastern bloc | +20 funds |
+| Few questions asked | strength | dictatorship, junta, one-party state or monarchy | +3 red tape |
+| Old institutions | strength | a state since 1800, never colonised | +3 officers |
+| A loyal army | strength | no coups, no revolution since 1946 | officers' grievance -8 |
+| The government's confidence | strength | established democracy or stable | +10 trust |
+| Courted by both camps | strength | non-aligned | false leads x0.5, recruitment x0.7 |
+| One people | strength | no minorities | unrest x0.2 |
+| A tradition of coups | weakness | a coup in its history | officers' grievance +10 |
+| Restless minorities | weakness | repressed minorities | unrest x2 |
+| A young state | weakness | independent since 1945 | -2 officers |
+| A watchful parliament | weakness | democracy | -1 red tape |
+| A thin budget | weakness | 30 million people or fewer | -25 funds |
+| On the front line | weakness | aligned, bordering the other camp | false leads x2, recruitment x1.5 |
+| A shaky government | weakness | unstable | -8 trust |
+| An old enemy next door | weakness | fought a neighbour since 1900 | border incidents, sabotage |
+
+"Officers' grievance" applies to generals and security chiefs, so it changes how likely a
+coup plot is. The chosen country's traits are saved (`GameSession.profile`) and listed in
+its country brief under "Our position".
+
 ### 3.4 Characters
 **Commanders and background members.** Not everyone is a full character. Each body of people
 (your intelligence officers, the army command, the cabinet, the press, a superpower's service...)

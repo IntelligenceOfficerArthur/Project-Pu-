@@ -190,7 +190,7 @@ func _plant_leads() -> void:
 		return
 	for country: Country in world.countries.values():
 		var retaliating := int(sim.session.actors.retaliation.get(country.id, -1)) > sim.session.tick
-		var chance := RETALIATION_PLANT_CHANCE if retaliating else PLANT_CHANCE
+		var chance := (RETALIATION_PLANT_CHANCE if retaliating else PLANT_CHANCE) * sim.session.mod("plant_mult", 1.0)
 		if not country.is_superpower or country.bloc == home.bloc or not sim.session.rng.chance(chance):
 			continue
 		var candidates: Array = []

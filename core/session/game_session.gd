@@ -3,7 +3,7 @@ extends RefCounted
 ## All the state of one run. Pure data, no nodes, so it can be tested, saved and
 ## simulated headless. Behaviour lives in Simulation and the systems.
 
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9
 const START_YEAR := 1978
 const START_MONTH := 1
 const START_DAY := 2          ## Monday, 2 January 1978, 00:00
@@ -28,6 +28,9 @@ var opportunities: OpportunityBoard
 var service: ServiceState
 ## Hidden: actors' grievances, plans and traces.
 var actors: ActorState
+## The home country's strengths and weaknesses (CountryProfile):
+## {"traits": [ids], "mods": {effect: value}, "enemy_id": country id or ""}
+var profile: Dictionary = {}
 
 
 func _init(p_seed: int = 0) -> void:
@@ -40,6 +43,11 @@ func _init(p_seed: int = 0) -> void:
 	opportunities = OpportunityBoard.new()
 	service = ServiceState.new()
 	actors = ActorState.new()
+
+
+## A profile effect: a multiplier (default 1) or an addition (default 0).
+func mod(key: String, default: float = 0.0) -> float:
+	return float(profile.get("mods", {}).get(key, default))
 
 
 func hour() -> int:
@@ -82,6 +90,7 @@ func to_dict() -> Dictionary:
 		"opportunities": opportunities.to_dict(),
 		"service": service.to_dict(),
 		"actors": actors.to_dict(),
+		"profile": profile.duplicate(true),
 	}
 
 
@@ -102,4 +111,5 @@ static func from_dict(data: Dictionary) -> GameSession:
 	session.opportunities.load_dict(data.get("opportunities", {}))
 	session.service.load_dict(data.get("service", {}))
 	session.actors.load_dict(data.get("actors", {}))
+	session.profile = data.get("profile", {})
 	return session

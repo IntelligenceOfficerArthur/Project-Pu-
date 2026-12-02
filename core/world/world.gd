@@ -11,6 +11,11 @@ var player_character_id: String = ""
 var _next_ids: Dictionary = {}     ## prefix -> next number
 ## The 500 years of history this world came from (null for test worlds).
 var history: History = null
+## Countries offered to the player at the start (not saved; only used before
+## the game begins).
+var home_candidates: Array[String] = []
+## The map this world sits on (not saved; reloaded from the file when needed).
+var map: MapData = null
 
 
 ## Returns a new unique id such as "country_3" or "char_41".

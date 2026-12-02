@@ -1,0 +1,82 @@
+[
+  {
+    "id": "generous_treasury", "kind": "strength", "name": "A generous treasury",
+    "text": "A large country with money to spare. The service starts with more funds.",
+    "effects": {"money": 40}
+  },
+  {
+    "id": "superpower_patron", "kind": "strength", "name": "A superpower patron",
+    "text": "Our great-power ally pays for some of the service's work.",
+    "effects": {"money": 20}
+  },
+  {
+    "id": "few_questions", "kind": "strength", "name": "Few questions asked",
+    "text": "No parliament or court checks the service. Authorisations come easily.",
+    "effects": {"red_tape": 3}
+  },
+  {
+    "id": "old_institutions", "kind": "strength", "name": "Old institutions",
+    "text": "An old state with an experienced service. More officers to put to work.",
+    "effects": {"officers": 3}
+  },
+  {
+    "id": "loyal_army", "kind": "strength", "name": "A loyal army",
+    "text": "The army has never turned against the government in living memory. Officers are less likely to plot.",
+    "effects": {"army_grievance": -8}
+  },
+  {
+    "id": "government_confidence", "kind": "strength", "name": "The government's confidence",
+    "text": "The government trusts the service, at least to begin with.",
+    "effects": {"trust": 10}
+  },
+  {
+    "id": "courted_by_both", "kind": "strength", "name": "Courted by both camps",
+    "text": "Non-aligned, and valued by both great powers. Their services tread more carefully here.",
+    "effects": {"plant_mult": 0.5, "recruit_mult": 0.7}
+  },
+  {
+    "id": "one_people", "kind": "strength", "name": "One people",
+    "text": "The country has no minorities with grievances against the state.",
+    "effects": {"unrest_mult": 0.2}
+  },
+  {
+    "id": "coup_tradition", "kind": "weakness", "name": "A tradition of coups",
+    "text": "The army has seized power before, and remembers how. Officers are more likely to plot.",
+    "effects": {"army_grievance": 10}
+  },
+  {
+    "id": "restless_minorities", "kind": "weakness", "name": "Restless minorities",
+    "text": "Peoples the state has repressed live within its borders. Expect unrest, and worse.",
+    "effects": {"unrest_mult": 2.0}
+  },
+  {
+    "id": "young_state", "kind": "weakness", "name": "A young state",
+    "text": "Independent only since the colonial era ended. The service is small and new.",
+    "effects": {"officers": -2}
+  },
+  {
+    "id": "watchful_parliament", "kind": "weakness", "name": "A watchful parliament",
+    "text": "Deputies and judges watch the service closely. Every intrusion needs a warrant.",
+    "effects": {"red_tape": -1}
+  },
+  {
+    "id": "thin_budget", "kind": "weakness", "name": "A thin budget",
+    "text": "A small, poor country. The service must make do with little money.",
+    "effects": {"money": -25}
+  },
+  {
+    "id": "front_line", "kind": "weakness", "name": "On the front line",
+    "text": "The country borders the other camp. Hostile services are busy here.",
+    "effects": {"plant_mult": 2.0, "recruit_mult": 1.5}
+  },
+  {
+    "id": "shaky_government", "kind": "weakness", "name": "A shaky government",
+    "text": "The government is weak and nervous, and quick to blame the service.",
+    "effects": {"trust": -8}
+  },
+  {
+    "id": "old_enemy", "kind": "weakness", "name": "An old enemy next door",
+    "text": "A neighbour we have fought in living memory. Border incidents and sabotage are likely.",
+    "effects": {"enemy_activity": 1.0}
+  }
+]

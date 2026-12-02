@@ -58,7 +58,7 @@ func _make_button(text: String, callback: Callable) -> Button:
 func _on_new_game_pressed() -> void:
 	var text := _seed_edit.text.strip_edges()
 	var seed_value := text.to_int() if text.is_valid_int() and text.to_int() >= 0 else -1
-	PhaseManager.start_new_game(seed_value)
+	PhaseManager.choose_country(seed_value)
 
 
 func _on_continue_pressed() -> void:

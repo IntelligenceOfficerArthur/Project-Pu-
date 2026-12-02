@@ -25,6 +25,7 @@ var stations: StationSystem = null
 var sections: SectionSystem = null
 var investigations: InvestigationSystem = null
 var sources: SourceSystem = null
+var politics: PoliticsSystem = null
 ## The world map (provinces, distances), loaded once.
 var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
@@ -214,6 +215,20 @@ func _set_session(new_session: GameSession) -> void:
 	investigations.resources_changed.connect(EventBus.resources_changed.emit)
 	investigations.cases_changed.connect(EventBus.threads_changed.emit)
 	investigations.report_received.connect(EventBus.report_received.emit)
+	politics = PoliticsSystem.new(simulation, Data.registry)
+	politics.opportunities = opportunities
+	agenda.politics = politics
+	simulation.add_system(politics)
+	opportunities.fight_started.connect(politics.on_fight_started)
+	opportunities.fight_started.connect(politics.on_fight_signal)
+	actors.news.connect(politics.on_report)
+	actors.government_changed.connect(func(_o: String, _n: String) -> void: politics.on_government_changed())
+	politics.resources_changed.connect(EventBus.resources_changed.emit)
+	politics.politics_changed.connect(EventBus.threads_changed.emit)
+	politics.report_received.connect(func(r: Dictionary) -> void:
+		if r.get("kind") == "news":
+			EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
 	sources = SourceSystem.new(simulation, Data.registry)
 	sources.stations = stations
 	sources.sections = sections
@@ -249,6 +264,7 @@ func _set_session(new_session: GameSession) -> void:
 			EventBus.news.emit(r)
 		EventBus.report_received.emit(r))
 	story.threads_changed.connect(EventBus.threads_changed.emit)
+	story.report_received.connect(politics.on_report)
 	story.resources_changed.connect(EventBus.resources_changed.emit)
 	# A case file that needs a decision pauses the game.
 	story.thread_opened.connect(func(_t: Dictionary) -> void: set_paused(true))

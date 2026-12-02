@@ -564,6 +564,9 @@ static func agency_document() -> Dictionary:
 				lines.append("%s (%s), %s to %s. %s" % [c["name"], Data.get_entry("chief_backgrounds", c["background"]).get("name", ""),
 						session.date_at(int(c["from"])).format_long(), session.date_at(int(c["to"])).format_long(), c["reason"]])
 		lines.append("Directors dismissed: %d. After %d, the government will dissolve the agency." % [agency.dismissals, Agency.MAX_DISMISSALS])
+	if GameState.politics != null:
+		lines.append("")
+		lines.append(politics_text())
 	return {
 		"classification": "TOP SECRET",
 		"file": "THE AGENCY",
@@ -573,6 +576,39 @@ static func agency_document() -> Dictionary:
 		"body": "\n".join(lines),
 		"signature": "Office of the Director",
 	}
+
+
+## The Director's position at home and our quarrels with other services.
+static func politics_text() -> String:
+	var session: GameSession = GameState.session
+	var politics: PoliticsSystem = GameState.politics
+	var world := session.world
+	var lines: Array[String] = ["[b]THE DIRECTOR'S POSITION[/b]"]
+	lines.append("Need: %s." % _cap(PoliticsSystem.need_words(session.service.need)))
+	var deputy := politics.deputy()
+	if deputy != null:
+		lines.append("Deputy: %s, head of the officer corps. Should the Director fall, the deputy would be offered the post, tainted by the fall." % deputy.display_name())
+	var pc: Dictionary = session.service.personal_contact
+	if pc.is_empty():
+		lines.append("Personal contact: none. [i](From a minister's, general's or chief of police's file, or a foreign service chief's: \"Make a personal contact\". One at a time.)[/i]")
+	else:
+		var c := world.get_character(str(pc["character_id"]))
+		lines.append("Personal contact: %s, %s." % [c.display_name() if c != null else "?",
+				("a friend in government" if c != null and c.country_id == world.home_country_id else "a back channel to their service") if pc.get("established", false) else "still being cultivated"])
+	lines.append("Skeletons: %s" % PoliticsSystem.skeleton_words(politics.hidden_skeletons().size()))
+	var fights := politics.fights()
+	if not fights.is_empty():
+		lines.append("")
+		lines.append("[b]QUARRELS WITH OTHER SERVICES[/b]  [i](send a message without words: calm, or a warning)[/i]")
+		for id in fights:
+			var country := world.get_country(id)
+			lines.append("The %s service, until %s: %s%s." % [country.adjective,
+					session.date_at(int(session.actors.retaliation[id])).format_long(),
+					PoliticsSystem.signal_words(session.service.signals_in.get(id, {})),
+					"; we hold something over them" if politics.leverage_over(id) else ""])
+	if GameState.debug_reveal:
+		lines.append("[color=%s]DEBUG: need %.0f, skeletons %d hidden[/color]" % [DEBUG_COLOR, session.service.need, politics.hidden_skeletons().size()])
+	return "\n".join(lines)
 
 
 # --- Stations ------------------------------------------------------------------

@@ -53,6 +53,16 @@ var buried: Dictionary = {}
 ##  dangle (hidden), dangle_by (hidden), dangle_known, confirmed, refuted, man_hours, months, log}
 var sources: Array[Dictionary] = []
 var _next_source_id: int = 1
+## How much the government feels it needs the service, 0-100 (PoliticsSystem).
+var need: float = 40.0
+## The Director's one personal contact: {character_id, progress, established, since} or {}.
+var personal_contact: Dictionary = {}
+## Things done without legal authority: [{tick, what, severity: illegal/grey, out}]
+var skeletons: Array[Dictionary] = []
+## Country id -> tick before which we cannot send that service another signal.
+var signal_cooldowns: Dictionary = {}
+## Country id -> {kind: warning/olive, tick}: their last message to us.
+var signals_in: Dictionary = {}
 
 
 func new_case_id() -> int:
@@ -116,6 +126,8 @@ func to_dict() -> Dictionary:
 		"cases": cases.duplicate(true), "next_case_id": _next_case_id,
 		"threat_files": threat_files.duplicate(true), "buried": buried.duplicate(),
 		"sources": sources.duplicate(true), "next_source_id": _next_source_id,
+		"need": need, "personal_contact": personal_contact.duplicate(true), "skeletons": skeletons.duplicate(true),
+		"signal_cooldowns": signal_cooldowns.duplicate(), "signals_in": signals_in.duplicate(true),
 	}
 
 
@@ -167,6 +179,19 @@ func load_dict(data: Dictionary) -> void:
 		entry["log"] = log
 		sources.append(entry)
 	_next_source_id = int(data.get("next_source_id", 1))
+	need = float(data.get("need", 40.0))
+	personal_contact = data.get("personal_contact", {}).duplicate(true)
+	skeletons.clear()
+	for sk in data.get("skeletons", []):
+		skeletons.append(_ints(sk, ["tick"]))
+	signal_cooldowns.clear()
+	var sc: Dictionary = data.get("signal_cooldowns", {})
+	for key in sc:
+		signal_cooldowns[str(key)] = int(sc[key])
+	signals_in.clear()
+	var si: Dictionary = data.get("signals_in", {})
+	for key in si:
+		signals_in[str(key)] = _ints(si[key], ["tick"])
 	buried.clear()
 	var b: Dictionary = data.get("buried", {})
 	for key in b:

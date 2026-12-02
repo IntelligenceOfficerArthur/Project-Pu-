@@ -140,10 +140,19 @@ func shortfall(cost: Dictionary) -> String:
 
 
 ## Gives an order against a person. Returns the order, or {} if not possible.
-func order_against(action_id: String, c: Character) -> Dictionary:
+##
+## without_warrant: an arrest with no warrant. Illegal: a skeleton in the cupboard.
+func order_against(action_id: String, c: Character, without_warrant: bool = false) -> Dictionary:
 	if person_blocker(action_id, c) != "":
 		return {}
-	return _start(action_id, c.id, cost_for(action_id, c))
+	var cost := cost_for(action_id, c)
+	if without_warrant and int(cost["red_tape"]) > 0:
+		cost["red_tape"] = 0
+		var order := _start(action_id, c.id, cost)
+		if not order.is_empty():
+			PoliticsSystem.record(sim.session.service, sim.session.tick, "took %s (%s) with no warrant" % [c.display_name(), action_id], "illegal")
+		return order
+	return _start(action_id, c.id, cost)
 
 
 ## Orders a report to be re-examined. Returns the order, or {}.

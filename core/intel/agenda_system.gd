@@ -21,6 +21,9 @@ signal dismissed(reason: String)
 ## into a lead ("government_brief") so the objective can actually be worked on.
 signal brief_requested(target_id: String, attribute_id: String)
 
+## Set by GameState: need shapes the budget, a friend in government softens reviews.
+var politics: PoliticsSystem = null
+
 const REVIEW_EVENT := "agenda_review"
 const REVIEW_DAYS := 120
 const PRIORITIES_PER_AGENDA := 2
@@ -229,16 +232,21 @@ func review() -> Dictionary:
 		(met if is_met(objective) else missed).append(str(objective["text"]))
 
 	var change := met.size() * TRUST_PER_MET - missed.size() * TRUST_PER_MISSED
+	var cushion := politics.review_cushion(missed.size()) if politics != null else 0
+	change += cushion
 	if missed.is_empty() and not met.is_empty():
 		change += TRUST_ALL_MET_BONUS
 	service.trust = clampi(service.trust + change, 0, 100)
-	var money := roundi(BASE_BUDGET * ServiceState.MONEY_SCALE * (0.5 + service.trust / 100.0))
+	var need_factor := politics.budget_factor() if politics != null else 1.0
+	var money := roundi(BASE_BUDGET * ServiceState.MONEY_SCALE * (0.5 + service.trust / 100.0) * need_factor)
 
 	var lines: Array[String] = ["The government has reviewed the service's work."]
 	for text in met:
 		lines.append("Achieved: %s." % text)
 	for text in missed:
 		lines.append("Not achieved: %s." % text)
+	if cushion > 0:
+		lines.append("%s spoke up for the service." % politics.friend_in_government().display_name())
 	if change > 0:
 		lines.append("The government's confidence in the service has grown.")
 	elif change < 0:
@@ -251,6 +259,8 @@ func review() -> Dictionary:
 		lines.append("The government has lost confidence in the Director, who is dismissed.")
 	else:
 		service.money += money
+		if politics != null:
+			lines.append("On the budget, %s." % PoliticsSystem.need_words(service.need))
 		lines.append("New allocation: %.2fM in funds. Warrants for work at home are granted at the start of each month, more of them the more the government trusts the service." % (money / 1000.0))
 
 	var leader_id := session.world.home_country().leader_id

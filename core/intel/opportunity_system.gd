@@ -27,6 +27,8 @@ signal opportunity_expired(opportunity: Dictionary)
 signal report_received(report: Dictionary)
 ## Money, red tape, man-hours or trust changed.
 signal resources_changed()
+## A tradecraft fight with this country's service has just begun.
+signal fight_started(country_id: String)
 
 const COMPLETE_EVENT := "opportunity_complete"
 ## Lower since world events and case files (StorySystem) also bring work.
@@ -246,6 +248,7 @@ func start_fight(country_id: String, days: int, reason: String) -> void:
 	session.actors.retaliation[country_id] = maxi(int(session.actors.retaliation.get(country_id, 0)),
 			session.tick + days * GameSession.HOURS_PER_DAY)
 	if not was:
+		fight_started.emit(country_id)
 		var report := session.knowledge.add_report(session.tick, "", "The %s service moves against us" % country.adjective,
 				"Counter-intelligence assessment: after %s, the %s service has turned its attention to us. Expect provocations and false trails for some months; treat new signs with care." % [reason, country.adjective],
 				{"kind": "order", "stamp": "WARNING"})
@@ -420,6 +423,15 @@ func shortfall(o: Dictionary) -> String:
 	return "" if missing.is_empty() else "Not enough " + " and ".join(missing) + "."
 
 
+## As shortfall, ignoring warrants: can it be done illegally?
+func shortfall_without_warrant(o: Dictionary) -> String:
+	var copy := o.duplicate()
+	var cost: Dictionary = o.get("cost", {}).duplicate()
+	cost["red_tape"] = 0
+	copy["cost"] = cost
+	return shortfall(copy)
+
+
 ## The real chance that following this lead goes wrong (hidden from the player).
 func true_risk(o: Dictionary) -> float:
 	var template := data.get_entry("opportunities", o["template"])
@@ -455,13 +467,23 @@ func risk_words(o: Dictionary) -> String:
 ## Accepts an open opportunity if the service can afford it: money and red tape
 ## are spent now, man-hours stay tied up until the lead reports.
 ## Returns false if it is not open or not affordable.
-func accept(id: int) -> bool:
+##
+## without_warrant: intrusive work at home done anyway, with no warrant. No
+## warrant is spent, but it is ILLEGAL: a skeleton in the service's cupboard.
+func accept(id: int, without_warrant: bool = false) -> bool:
 	var o := sim.session.opportunities.get_opportunity(id)
-	if o.is_empty() or o["status"] != OpportunityBoard.OPEN or shortfall(o) != "":
+	if o.is_empty() or o["status"] != OpportunityBoard.OPEN:
+		return false
+	if (shortfall_without_warrant(o) if without_warrant else shortfall(o)) != "":
 		return false
 	var cost: Dictionary = o.get("cost", {})
 	sim.session.service.money -= int(cost.get("money", 0))
-	sim.session.service.red_tape -= int(cost.get("red_tape", 0))
+	if without_warrant and int(cost.get("red_tape", 0)) > 0:
+		var target := sim.session.world.get_character(str(o.get("target_id", "")))
+		PoliticsSystem.record(sim.session.service, sim.session.tick, "put %s under %s" % [
+				target.display_name() if target != null else "a citizen", str(o.get("title", "surveillance")).to_lower()], "illegal")
+	else:
+		sim.session.service.red_tape -= int(cost.get("red_tape", 0))
 	var hours := int(data.get_entry("opportunities", o["template"]).get("duration_days", 7)) * GameSession.HOURS_PER_DAY
 	o["status"] = OpportunityBoard.IN_PROGRESS
 	o["completes"] = sim.session.tick + hours

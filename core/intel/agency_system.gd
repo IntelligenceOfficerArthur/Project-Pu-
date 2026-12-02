@@ -15,6 +15,8 @@ signal agency_changed()
 
 const CANDIDATES := 3
 const NEW_CHIEF_TRUST := 45
+## A deputy who succeeds a fallen Director starts with this much less confidence.
+const TAINT := 10
 const UPGRADE_MONEY_PER_LEVEL := 25 * ServiceState.MONEY_SCALE
 
 var sim: Simulation
@@ -153,8 +155,10 @@ func appoint(character_id: String, first: bool = false) -> bool:
 	var chosen := world.get_character(character_id)
 	var bg_id := background_of(character_id)
 	var bg := data.get_entry("chief_backgrounds", bg_id)
+	var tainted := agency.tainted_deputy
+	agency.tainted_deputy = ""
 	for id in agency.candidates:
-		if id != character_id:
+		if id != character_id and id != tainted:
 			world.characters.erase(id)
 			session.actors.grievance.erase(id)
 	agency.candidates.clear()
@@ -175,6 +179,15 @@ func appoint(character_id: String, first: bool = false) -> bool:
 	if not first:
 		service.trust = NEW_CHIEF_TRUST
 		service.end_reason = ""
+	if character_id == tainted:
+		# The deputy steps up: tainted by the fall, but he knows the house.
+		service.trust = NEW_CHIEF_TRUST - TAINT
+		for g: Group in world.groups_in(world.home_country_id):
+			if g.commander_id == chosen.id:
+				var successor := CharacterGenerator.new(session.rng, data).generate(world, world.home_country(), "intelligence_officer", session.date.year)
+				successor.title = "Head of the officer corps"
+				g.commander_id = successor.id
+		chosen.role = "intelligence_chief"
 	var effects: Dictionary = bg.get("effects", {})
 	service.money = maxi(service.money + int(effects.get("money", 0)) * ServiceState.MONEY_SCALE, 0)
 	service.trust = clampi(service.trust + int(effects.get("trust", 0)), 15, 95)
@@ -203,8 +216,25 @@ func dismiss_chief(reason: String) -> void:
 		agency_changed.emit()
 		return
 	offer_candidates()
+	# The deputy is offered too: a known quantity, tainted by the fall. After a
+	# coup, the new rulers want a clean break.
+	if not reason.begins_with("A coup"):
+		var deputy := _deputy()
+		if deputy != null and deputy.status == "active":
+			agency.candidates.append(deputy.id)
+			agency.candidate_backgrounds[deputy.id] = "career_officer"
+			agency.tainted_deputy = deputy.id
 	agency_changed.emit()
 	chief_needed.emit(reason)
+
+
+## The deputy: head of the service's officer corps.
+func _deputy() -> Character:
+	var world := sim.session.world
+	for g: Group in world.groups_in(world.home_country_id):
+		if g.type_id == "intelligence_officers":
+			return world.get_character(g.commander_id)
+	return null
 
 
 func needs_chief() -> bool:
@@ -285,6 +315,8 @@ func candidate_dossier(character_id: String) -> Dictionary:
 		"[i]What he is like in private, the service will learn in time.[/i]" if c.gender == "male" \
 				else "[i]What she is like in private, the service will learn in time.[/i]",
 	]
+	if character_id == _agency().tainted_deputy:
+		lines.insert(0, "[b]THE DEPUTY.[/b] Served under the fallen Director and knows the house, but the government links the name to the fall: the service would start with less of its confidence.\n")
 	return {
 		"classification": "SECRET",
 		"file": "PERSONNEL",

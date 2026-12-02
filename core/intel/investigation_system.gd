@@ -153,6 +153,7 @@ func open_case(c: Character, goal: String, aggression: int = 3) -> Dictionary:
 	}
 	service.cases.append(case)
 	_log(case, "Case opened: %s, %s." % [goal_name(goal), aggression_words(aggression)])
+	_grey_check(case)
 	resources_changed.emit()
 	cases_changed.emit()
 	return case
@@ -186,6 +187,7 @@ func set_aggression(case_id: int, aggression: int) -> bool:
 		return false
 	case["aggression"] = aggression
 	case["man_hours"] = BASE_MAN_HOURS + MAN_HOURS_PER_AGGRESSION * aggression
+	_grey_check(case)
 	_log(case, "Now %s." % aggression_words(aggression))
 	resources_changed.emit()
 	cases_changed.emit()
@@ -200,6 +202,14 @@ func bury(case_id: int) -> void:
 		return
 	_service().buried[case["character_id"]] = sim.session.tick + BURY_DAYS * GameSession.HOURS_PER_DAY
 	_close(case, "Buried. The file is sealed.")
+
+
+## Working with no regard for discretion is harassment: a grey act, once per case.
+func _grey_check(case: Dictionary) -> void:
+	if int(case["aggression"]) >= 5 and not case.get("grey", false):
+		case["grey"] = true
+		var c := sim.session.world.get_character(case["character_id"])
+		PoliticsSystem.record(_service(), sim.session.tick, "hounded %s openly in case %d" % [c.display_name() if c != null else "a citizen", int(case["id"])], "grey")
 
 
 func goal_name(goal: String) -> String:

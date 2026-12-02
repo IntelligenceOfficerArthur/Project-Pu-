@@ -1280,3 +1280,53 @@ loyalty under 40, may report us). **Burn them**: one last reckless haul (four ro
 reports and their circle's secret habits), then they are lost and their service turns on us.
 
 The Stations page lists our sources; a source's personal file says so.
+
+## 21. The Director and home politics (built)
+`core/intel/politics_system.gd`; state in `ServiceState` (need, personal contact, skeletons,
+signals). Shown on the **Agency** page under "The Director's position".
+
+**Trust and need.** Trust says how much the government believes the service; **need** (0-100,
+starts at 40) says how much it feels it needs one. Threats raise it: a bombing +10, an
+assassination attempt +8, a coup at home +10, a plot others uncovered +8, an officer who
+defects +6, a leak +5, a great-power crisis +5, a foreign service turning on us +3...
+Each month need drifts 2 toward 35, and falls a further 2 if nothing threatening happened. A
+service that stops every threat quietly makes itself look unnecessary. The review budget is
+now multiplied by 0.7 + 0.6 x need/100 (0.7 to 1.3), and the review says how needed the
+service is.
+
+**The deputy.** The head of the service's officer corps is the Director's deputy. When a
+Director is dismissed, the deputy is offered alongside the three outside candidates: a known
+quantity (his file says so), but **tainted by the fall**: the service starts with 10 less
+confidence (35 instead of 45). A new head of the officer corps is then appointed. After a coup
+the new rulers want a clean break, and the deputy is not offered.
+
+**One personal contact.** The Director can cultivate one person at a time (0.018M, about two
+months, faster with a good manager): a minister, general, chief of police or of military
+intelligence at home, or the chief of a foreign service. Starting a new one sets the old one
+aside.
+- A **friend in government** speaks for the service at reviews (+3 for each of up to two
+  missed objectives) and warns of intrigue: 30% a month per rival plan, a strong suspicion of
+  intrigue against whoever is behind it.
+- A **back channel** to a foreign service: our signals to it work better (+30%) and it offers
+  olive branches more often.
+- If the friend falls (arrested, fled, purged), the Director is tarred: confidence -3.
+
+**Legality.** Intrusive work at home is legal with a warrant. Without one it can still be
+done: **"No warrant"** next to Approve on a lead, and "Arrest without a warrant" on a suspect's
+file. That is **illegal**. Working a counter-intelligence case at aggressiveness 5 ("with no
+regard for discretion") is **grey**. Each such act is a **skeleton**. Every month each hidden
+skeleton may come out (1.2% x the press factor: about 2% in an established democracy, under
+1% in a dictatorship), and a new government opens the files (25% each). Out, an illegal act
+costs 4 confidence and a grey one 1, as a scandal in the news. The Agency page says in words how
+much the service has to hide.
+
+**Signals between services.** While a foreign service is fighting us (a tradecraft fight), the
+Agency page offers two messages without words, one every 60 days per service:
+- **Calm** (a quiet gesture): ends the fight 45% of the time (more with leverage or a back
+  channel); otherwise it is read as weakness and the fight runs 60 days longer.
+- **Warn** (show them we know their people): with **leverage** (one of their agents turned or
+  strongly suspected, or an agent of ours in their country) it ends the fight 70% of the time;
+  without, it often escalates (+90 days).
+- They signal too: at the start of a fight, 35% of the time they warn us off (open, deliberate
+  surveillance of our officers); during a fight, 15% a month they offer an **olive branch**.
+  Answering an olive branch with calm always ends the fight.

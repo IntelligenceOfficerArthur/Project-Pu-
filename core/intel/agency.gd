@@ -22,6 +22,8 @@ var dismissals: int = 0
 var candidates: Array[String] = []
 ## Candidate id -> background id.
 var candidate_backgrounds: Dictionary = {}
+## The deputy offered as successor after a fall (tainted), or "".
+var tainted_deputy: String = ""
 ## Combined effects of the directorates and the chief (see recompute).
 var mods: Dictionary = {}
 
@@ -70,7 +72,7 @@ func to_dict() -> Dictionary:
 	return {
 		"name": name, "levels": levels.duplicate(), "chief_background": chief_background,
 		"chiefs": chiefs.duplicate(true), "dismissals": dismissals, "candidates": candidates.duplicate(), "candidate_backgrounds": candidate_backgrounds.duplicate(),
-		"mods": mods.duplicate(),
+		"mods": mods.duplicate(), "tainted_deputy": tainted_deputy,
 	}
 
 
@@ -95,6 +97,7 @@ func load_dict(d: Dictionary) -> void:
 	var cb: Dictionary = d.get("candidate_backgrounds", {})
 	for key in cb:
 		candidate_backgrounds[str(key)] = str(cb[key])
+	tainted_deputy = str(d.get("tainted_deputy", ""))
 	mods.clear()
 	var m: Dictionary = d.get("mods", {})
 	for key in m:

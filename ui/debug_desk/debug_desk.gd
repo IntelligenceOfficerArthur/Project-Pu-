@@ -18,6 +18,7 @@ var _thread_list: ItemList
 var _thread_ids: Array[int] = []
 var _accept_button: Button
 var _decline_button: Button
+var _illegal_button: Button
 var _plots_button: Button
 var _debug_label: Label
 var _doc: DocumentView
@@ -68,6 +69,8 @@ func _ready() -> void:
 	left.add_child(buttons)
 	_accept_button = _make_button(buttons, "Approve", _on_accept_pressed)
 	_decline_button = _make_button(buttons, "Reject", _on_decline_pressed)
+	_illegal_button = _make_button(buttons, "No warrant", _on_illegal_pressed)
+	_illegal_button.tooltip_text = "Approve without a warrant. Illegal: if it ever comes out, it will cost the service dearly."
 	_report_list = _make_list(left, "REPORTS", 1.0)
 	_report_list.item_selected.connect(_on_report_selected)
 
@@ -301,6 +304,7 @@ func _update_opportunity_buttons() -> void:
 	var open: bool = not o.is_empty() and o["status"] == OpportunityBoard.OPEN
 	_accept_button.disabled = not open or GameState.opportunities.shortfall(o) != ""
 	_decline_button.disabled = not open
+	_illegal_button.visible = open and GameState.opportunities.shortfall(o) != "" and GameState.opportunities.shortfall_without_warrant(o) == ""
 
 
 func _selected_opportunity() -> Dictionary:
@@ -428,6 +432,7 @@ func _refresh_order_bar() -> void:
 						_refresh_service()
 						_refresh_document())
 				_order_bar.add_child(button)
+			_signal_buttons()
 		"thread":
 			var t: Dictionary = GameState.session.story.get_thread(int(_shown["id"]))
 			for c in GameState.story.choices(t):
@@ -466,6 +471,7 @@ func _refresh_order_bar() -> void:
 	if person == null or person.id == world.player_character_id:
 		return
 	_investigate_buttons(person)
+	_contact_button(person)
 	if person.country_id != world.home_country_id:
 		_source_buttons(person)
 		return
@@ -478,6 +484,42 @@ func _refresh_order_bar() -> void:
 		var id: String = action_id
 		_add_order_button(id, blocker, actions.cost_for(id, person),
 				func() -> void: _give_order(actions.order_against(id, person), order_name))
+		var cost := actions.cost_for(id, person)
+		if blocker == "" and int(cost["red_tape"]) > GameState.session.service.red_tape:
+			var free := cost.duplicate()
+			free["red_tape"] = 0
+			var why := actions.shortfall(free)
+			_small_button("%s without a warrant" % order_name, func() -> void:
+				_give_order(actions.order_against(id, person, true), order_name + " (no warrant)"), why != "",
+				"Illegal. No warrant is spent, but if it ever comes out, it will cost the service dearly.\n" + why)
+
+
+## The Director's one personal contact.
+func _contact_button(person: Character) -> void:
+	var politics: PoliticsSystem = GameState.politics
+	var why := politics.contact_blocker(person)
+	if why.begins_with("Only") or why.begins_with("Abroad") or why.begins_with("Out of"):
+		return
+	_small_button("Make a personal contact  (%s)" % ServiceText.millions(politics.contact_cost()), func() -> void:
+		if politics.cultivate_contact(person):
+			_status_label.text = "The Director begins to cultivate %s. Any other personal contact is set aside." % person.display_name()
+		_refresh_service()
+		_refresh_document(), why != "",
+		"The Director's own contact, two months to build; only one at a time. At home: a friend in government. Abroad: a back channel.\n" + why)
+
+
+## On the Agency page: messages without words to services we are fighting.
+func _signal_buttons() -> void:
+	var politics: PoliticsSystem = GameState.politics
+	for id in politics.fights():
+		var country := GameState.session.world.get_country(id)
+		var why := politics.signal_blocker(id)
+		for kind in ["calm", "warn"]:
+			var k: String = kind
+			_small_button("%s the %s service" % ["Calm" if k == "calm" else "Warn", country.adjective], func() -> void:
+				_status_label.text = politics.send_signal(id, k)
+				_refresh_document(), why != "",
+				("A quiet gesture. It may end the quarrel, or be read as weakness." if k == "calm" else "Show them we know their people. Works if we hold something over them; otherwise it may escalate.") + ("\n" + why if why != "" else ""))
 
 
 ## Abroad: cultivate a person, or run (and end) a source we have.
@@ -694,6 +736,14 @@ func _on_accept_pressed() -> void:
 	var o := _selected_opportunity()
 	if not o.is_empty() and GameState.opportunities.accept(int(o["id"])):
 		_status_label.text = "Approved: %s" % o["title"]
+		_fill_opportunities()
+		_refresh_document()
+
+
+func _on_illegal_pressed() -> void:
+	var o := _selected_opportunity()
+	if not o.is_empty() and GameState.opportunities.accept(int(o["id"]), true):
+		_status_label.text = "Approved without a warrant: %s" % o["title"]
 		_fill_opportunities()
 		_refresh_document()
 

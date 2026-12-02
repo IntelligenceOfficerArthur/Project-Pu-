@@ -999,8 +999,10 @@ crises in real time, the end date and the declassified file.
 
 ## 15. The Intelligence section: Section Chiefs and stations (agreed, not built yet)
 The player does not recruit sources one by one: recruiting is automated. The player hires
-**Section Chiefs**, and each comes with his whole section (officers, informers, his own
-sources).
+**Section Chiefs**, and each comes with his section of officers, but **no sources**: the
+chief builds his informers and sources himself, over time, the longer he works in the
+province or country (faster if competent and aggressive, slower against strong
+counter-intelligence). Moving a chief means starting his network again.
 
 - **Hiring a Section Chief:** a few candidates offered, like the Director; each a character
   with **hidden stats** (competence, loyalty, aggression, discretion, greed...) and traits,
@@ -1009,8 +1011,8 @@ sources).
   Intelligence Station** there, for a price (money to open, money and man-hours to keep).
   The player sets the station's:
   - **size** (small / medium / large: cost, how much it can do, how visible it is);
-  - **aggressiveness** (how hard it pursues leads: cautious, steady, aggressive; more
-    leads and recruits, but more risk of exposure and diplomatic incidents).
+  - **aggressiveness from 1 to 10** (how hard it pursues leads: more leads and recruits
+    the higher it is, but more risk of exposure and diplomatic incidents).
 - **What a station does on its own:** recruits sources automatically, produces leads and
   reports about its country, notices signs of plots and foreign agents there, and can be
   given targets. Results depend on the Section Chief's hidden stats, size, aggressiveness,
@@ -1019,6 +1021,10 @@ sources).
 - **Section Chiefs have lives of their own** (the needs model of 2.2b): they can resign,
   defect, be bought by the host service, embezzle, go rogue on an aggressive posting, be
   expelled or arrested, or be recalled and reassigned by the player.
+- **When a chief leaves** (resigns, defects, is arrested or recalled), the station keeps
+  running under his **deputy**, weaker, until the player sends a new Section Chief.
+- **Money in millions:** the agency's budget moves from thousands to millions; a new game
+  starts with **0.50M**, and station costs, leads and reviews are rescaled to match.
 - **Exposure:** the host country can roll up a station (arrests, expulsions, a news event on
   the map, trust lost), more likely when large, aggressive, or led by a careless chief.
 - **UI:** a "Stations" section on the desk (each station's chief, size, posture, recent

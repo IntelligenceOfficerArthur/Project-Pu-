@@ -1550,7 +1550,7 @@ The map is now the main screen. Everything else opens over it and closes back to
 
 ## 28. The flat dark look (built)
 
-The paper and typewriter style is gone. Every screen now uses a flat, dark operations-room interface. This replaces the dossier colours of section 11; that section's document *structure* (classification, file number, To/From/Subject, signature) still applies.
+The paper and typewriter style is gone. Every screen now uses a flat, dark operations-room interface. This replaces the paper colours and typewriter fonts of section 14; the's document *structure* (classification, file number, To/From/Subject, signature) still applies.
 
 **Look**
 - **Font:** IBM Plex Sans, regular, semibold and italic, with Latin-Extended fallbacks. It is free under the SIL Open Font License; the licence is in `assets/fonts/LICENSE-IBMPlexSans.txt`. Courier Prime and Special Elite remain in `assets/fonts/` but are no longer used.

@@ -1,6 +1,6 @@
 class_name Palette
 extends RefCounted
-## The game's colours: a flat, dark operations-room interface (GDD section 28).
+## The game's colours: a flat, dark operations-room interface (GDD section 28; replaces the paper look of section 14).
 ## The old names (PAPER, INK) are kept so older screens follow the new look:
 ## PAPER is now the panel colour and INK the text on it.
 

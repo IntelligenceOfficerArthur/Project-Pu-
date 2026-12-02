@@ -81,8 +81,10 @@ func _ready() -> void:
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
 	EventBus.month_started.connect(func(_date: GameDate) -> void: _refresh_palette())
 	for sig in [EventBus.resources_changed, EventBus.agenda_set, EventBus.review_completed,
-			EventBus.report_received, EventBus.opportunities_changed]:
+			EventBus.report_received, EventBus.opportunities_changed, EventBus.threads_changed]:
 		sig.connect(func(_a = null) -> void: _refresh_service())
+	# Coups and crackdowns abroad change the map.
+	EventBus.news.connect(func(_r: Dictionary) -> void: _refresh_palette())
 	EventBus.dismissed.connect(func(_reason: String) -> void: _refresh_service())
 	_refresh_service()
 	_refresh_clock()
@@ -463,7 +465,8 @@ func _refresh_clock() -> void:
 
 func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
-	_agenda_text.text = ServiceText.agenda_bbcode()
+	var pending := ServiceText.pending_bbcode()
+	_agenda_text.text = (pending + "\n\n" if pending != "" else "") + ServiceText.agenda_bbcode()
 	var reason: String = GameState.session.service.end_reason
 	_game_over_panel.visible = reason != ""
 	(_game_over_panel.get_node("Text") as Label).text = reason + "\n\nThe run is over."

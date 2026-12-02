@@ -1,0 +1,234 @@
+[
+  {"id": "walk_in", "name": "A walk-in",
+    "title": "The {foreign} walk-in",
+    "roles": ["foreign", "defector", "mole", "innocent"],
+    "facts": {"genuine": 0.6},
+    "start": "offer",
+    "stages": {
+      "offer": {
+        "text": "A man who gives his name as {defector}, an officer of the {foreign} service, walked into the Interior Ministry last night. He asks for asylum. In return he offers names: people in our government who work for {foreign_name}. He may be what he says. He may have been sent.",
+        "deadline_days": 7, "default": "hand_back",
+        "choices": [
+          {"id": "debrief", "label": "Take him in and debrief him",
+           "cost": {"money": 10, "man_hours": 12}, "days": 14,
+           "outcomes": [
+             {"if": ["genuine", "has_mole"], "text": "{defector} talks for two weeks. His most important claim: {mole} has worked for {foreign_name} for years.", "effects": {"suspect": {"role": "mole", "kind": "foreign_agent", "weight": 0.6}, "trust": 3}},
+             {"if": "genuine", "text": "{defector} gives us a detailed picture of {foreign} operations abroad. He knows of no agent in our own ranks. The government is pleased.", "effects": {"trust": 6}},
+             {"if": "", "planted": true, "text": "{defector} talks for two weeks. His most important claim: {innocent} has worked for {foreign_name} for years.", "effects": {"suspect": {"role": "innocent", "kind": "foreign_agent", "weight": 0.6}}}
+           ]},
+          {"id": "test", "label": "Test his story first: interviews, polygraph, cross-checks",
+           "cost": {"money": 15, "man_hours": 18, "red_tape": 1}, "days": 21,
+           "outcomes": [
+             {"if": "genuine", "chance": 0.8, "text": "His story holds up. Dates, names and codes check out against what we already know.", "next": "tested"},
+             {"if": "!genuine", "chance": 0.7, "text": "The story falls apart under questioning. He was sent to deceive us. He is expelled, and the government is told we were not fooled.", "effects": {"trust": 4}},
+             {"if": "", "text": "The tests are inconclusive. He might be genuine; he might be very well trained.", "next": "unsure"}
+           ]},
+          {"id": "hand_back", "label": "Hand him back to his embassy",
+           "cost": {}, "days": 1,
+           "outcomes": [
+             {"if": "genuine", "text": "He is handed over at the embassy gate. A month later a {foreign} newspaper reports the execution of a traitor.", "effects": {"trust": -2}},
+             {"if": "", "text": "He is handed over at the embassy gate, and nothing more is heard of him."}
+           ]}
+        ]
+      },
+      "tested": {
+        "text": "{defector} has passed every test we could set. He is waiting to talk.",
+        "deadline_days": 14, "default": "debrief",
+        "choices": [
+          {"id": "debrief", "label": "Debrief him in full",
+           "cost": {"money": 8, "man_hours": 12}, "days": 14,
+           "outcomes": [
+             {"if": "has_mole", "text": "{defector} names {mole} as a {foreign} agent, and gives dates and places of meetings.", "effects": {"suspect": {"role": "mole", "kind": "foreign_agent", "weight": 0.75}, "trust": 4}},
+             {"if": "", "text": "{defector} knows of no agent in our ranks, but his knowledge of the {foreign} service is a prize. The government is impressed.", "effects": {"trust": 8}}
+           ]}
+        ]
+      },
+      "unsure": {
+        "text": "We still do not know what {defector} is. He keeps asking for asylum.",
+        "deadline_days": 7, "default": "hand_back",
+        "choices": [
+          {"id": "debrief", "label": "Take the risk and debrief him",
+           "cost": {"money": 10, "man_hours": 12}, "days": 14,
+           "outcomes": [
+             {"if": ["genuine", "has_mole"], "text": "He names {mole} as a {foreign} agent.", "effects": {"suspect": {"role": "mole", "kind": "foreign_agent", "weight": 0.6}, "trust": 3}},
+             {"if": "genuine", "text": "His information on {foreign} operations is valuable. He knows of no agent in our ranks.", "effects": {"trust": 5}},
+             {"if": "", "planted": true, "text": "He names {innocent} as a {foreign} agent.", "effects": {"suspect": {"role": "innocent", "kind": "foreign_agent", "weight": 0.6}}}
+           ]},
+          {"id": "hand_back", "label": "Hand him back", "cost": {}, "days": 1,
+           "outcomes": [{"if": "", "text": "He is handed over at the embassy gate."}]}
+        ]
+      }
+    }
+  },
+  {"id": "unrest", "name": "Minority unrest",
+    "title": "Unrest among the {people} of {province}",
+    "roles": ["people", "province", "activist", "foreign", "agent"],
+    "facts": {"militants": 0.35},
+    "start": "protests",
+    "stages": {
+      "protests": {
+        "text": "Thousands of {people} have marched in {province}, demanding their rights. Most are students, teachers and priests. The police say agitators are behind it; the government wants to know who.",
+        "deadline_days": 10, "default": "police",
+        "choices": [
+          {"id": "infiltrate", "label": "Put informers inside the movement",
+           "cost": {"money": 12, "man_hours": 18, "red_tape": 1}, "days": 30,
+           "outcomes": [
+             {"if": "militants", "text": "Our informers find an armed cell inside the movement, preparing attacks. We know where its men meet.", "effects": {"trust": 3}, "next": "cell"},
+             {"if": "has_agent", "chance": 0.5, "text": "Some of the movement's money comes from {foreign_name}. The trail passes close to {agent}.", "effects": {"suspect": {"role": "agent", "kind": "foreign_agent", "weight": 0.35}, "trust": 2}},
+             {"if": "", "text": "The movement is what it seems: peaceful, angry, and home-grown. There is nothing for the service here.", "effects": {"trust": 1}}
+           ]},
+          {"id": "police", "label": "Leave it to the police",
+           "cost": {}, "days": 7,
+           "outcomes": [
+             {"if": "militants", "text": "The police break up the marches. The militants answer with a bomb.", "effects": {"stability": -3, "oppression": 15, "event": "bombing"}},
+             {"if": "", "text": "The police break up the marches with clubs and arrests. {province} is quiet, and bitter.", "effects": {"stability": -1, "oppression": 15}}
+           ]},
+          {"id": "talks", "label": "Advise the government to talk to them",
+           "cost": {"red_tape": 2}, "days": 14,
+           "outcomes": [
+             {"if": "militants", "chance": 0.5, "text": "Talks calm the moderates. The militants call them traitors and go underground.", "effects": {"stability": 1, "oppression": -10}},
+             {"if": "", "text": "The government agrees to talks. The streets of {province} grow quiet; hardliners in the cabinet grumble about weakness.", "effects": {"stability": 3, "oppression": -20, "trust": -1}}
+           ]}
+        ]
+      },
+      "cell": {
+        "text": "An armed {people} cell is preparing attacks. Our informers are inside. Every week we wait, we learn more, and risk more.",
+        "deadline_days": 10, "default": "raid",
+        "choices": [
+          {"id": "raid", "label": "Raid them now",
+           "cost": {"red_tape": 2, "man_hours": 12}, "days": 3,
+           "outcomes": [
+             {"if": "", "chance": 0.7, "text": "The raid takes the cell by surprise: arrests, weapons, explosives. The government is delighted.", "effects": {"trust": 6, "stability": 2}},
+             {"if": "", "text": "The raid comes a day late. The cell has scattered, and one of our informers is found dead.", "effects": {"trust": -3, "stability": -2}}
+           ]},
+          {"id": "watch", "label": "Keep watching, to find who supplies them",
+           "cost": {"man_hours": 12, "money": 8}, "days": 30,
+           "outcomes": [
+             {"if": "has_agent", "chance": 0.5, "text": "Patience pays: the weapons and money come from {foreign_name}, and the trail passes close to {agent}. The cell is then taken without a shot.", "effects": {"suspect": {"role": "agent", "kind": "foreign_agent", "weight": 0.45}, "trust": 8, "stability": 2}},
+             {"if": "", "chance": 0.6, "text": "Patience pays: the whole network is mapped and taken in one night.", "effects": {"trust": 7, "stability": 2}},
+             {"if": "", "text": "We waited too long. The cell strikes first.", "effects": {"event": "bombing", "trust": -4}}
+           ]}
+        ]
+      }
+    }
+  },
+  {"id": "bombing", "name": "A bombing",
+    "title": "The bombing in {capital}",
+    "roles": ["people", "province", "enemy", "foreign", "plotter"],
+    "facts": {"culprit": {"minority": {"w": 3, "needs": "people"}, "enemy": {"w": 2, "needs": "enemy"},
+                          "leftist": {"w": 2}, "provocateurs": {"w": 2, "needs": "plotter"}, "foreign": {"w": 1, "needs": "foreign"}}},
+    "start": "investigation",
+    "stages": {
+      "investigation": {
+        "text": "A bomb exploded at {place} in {capital}. People are dead. The government wants the bombers caught, and quickly.",
+        "deadline_days": 7, "default": "round_up",
+        "choices": [
+          {"id": "round_up", "label": "Round up the usual suspects",
+           "cost": {"red_tape": 2}, "days": 3,
+           "outcomes": [
+             {"if": "culprit=leftist", "text": "Dozens of left-wing radicals are arrested. Confessions follow; this time they are true. The press applauds.", "effects": {"trust": 5}},
+             {"if": "", "text": "Dozens of left-wing radicals are arrested. Confessions follow. The press applauds.", "effects": {"trust": 3, "repeat": {"id": "bombing", "days": 75, "chance": 0.6}}}
+           ]},
+          {"id": "investigate", "label": "A proper investigation: forensics, informers, patience",
+           "cost": {"money": 20, "man_hours": 24, "red_tape": 1}, "days": 30,
+           "outcomes": [
+             {"if": "culprit=minority", "chance": 0.75, "text": "The explosives trace back to a {people} militant group from {province}. Its members are known now.", "effects": {"trust": 5, "oppression": 10}},
+             {"if": "culprit=enemy", "chance": 0.75, "text": "The detonators were {enemy} army issue. The bombing was sabotage by {enemy_name}. The government is told; it is furious.", "effects": {"trust": 5, "stability": -1}},
+             {"if": "culprit=leftist", "chance": 0.8, "text": "A small revolutionary cell of students and a disgraced chemist. All arrested.", "effects": {"trust": 6}},
+             {"if": "culprit=provocateurs", "chance": 0.6, "text": "The trail leads, impossibly, to men close to {plotter}. Someone wanted the country frightened, and the army called for.", "effects": {"suspect": {"role": "plotter", "kind": "conspiracy", "weight": 0.5}, "trust": 3}},
+             {"if": "culprit=foreign", "chance": 0.7, "text": "The bombers were paid through a front company run by the {foreign} service.", "effects": {"trust": 4}},
+             {"if": "", "text": "The trail goes cold. The government asks what the service is for.", "effects": {"trust": -3, "repeat": {"id": "bombing", "days": 90, "chance": 0.4}}}
+           ]}
+        ]
+      }
+    }
+  },
+  {"id": "leak", "name": "A leak to the press",
+    "title": "The leak to the {paper}",
+    "roles": ["agent", "rival", "official"],
+    "facts": {"source": {"agent": {"w": 2, "needs": "agent"}, "rival": {"w": 2, "needs": "rival"}, "clerk": {"w": 2}}},
+    "start": "leak",
+    "stages": {
+      "leak": {
+        "text": "The {paper} has printed a secret cabinet paper, word for word. Only a handful of people saw it. The government wants the source.",
+        "deadline_days": 10, "default": "let_it_go",
+        "choices": [
+          {"id": "canary", "label": "Feed marked copies to everyone who saw it (a canary trap)",
+           "cost": {"money": 8, "man_hours": 20, "red_tape": 1}, "days": 21,
+           "outcomes": [
+             {"if": "source=agent", "chance": 0.7, "text": "A marked copy surfaces abroad, not in the press: the version given to {agent}. The leak was the tip of something larger.", "effects": {"suspect": {"role": "agent", "kind": "foreign_agent", "weight": 0.55}, "trust": 4}},
+             {"if": "source=rival", "chance": 0.7, "text": "The marked copy that reached the {paper} came from {rival}'s office. Politics, not treason: someone is making trouble for the government, and for us.", "effects": {"suspect": {"role": "rival", "kind": "intrigue", "weight": 0.5}, "trust": 3}},
+             {"if": "source=clerk", "chance": 0.8, "text": "An embittered clerk in {official}'s office, passed over once too often. He is dismissed.", "effects": {"trust": 4}},
+             {"if": "", "text": "No marked copy surfaces. Whoever it is has gone quiet.", "effects": {"trust": -1}}
+           ]},
+          {"id": "editor", "label": "Lean on the editor to give up the source",
+           "cost": {"red_tape": 3}, "days": 7,
+           "outcomes": [
+             {"if": "source=rival", "chance": 0.4, "text": "The editor, frightened, admits the papers came from {rival}'s office.", "effects": {"suspect": {"role": "rival", "kind": "intrigue", "weight": 0.4}, "trust": 1}},
+             {"if": "", "text": "The editor publishes the story of our visit on the front page. The government is embarrassed.", "effects": {"trust": -5}}
+           ]},
+          {"id": "let_it_go", "label": "Let it go", "cost": {}, "days": 1,
+           "outcomes": [{"if": "", "text": "The story fades in a week. The source, whoever it is, is still there.", "effects": {"trust": -1}}]}
+        ]
+      }
+    }
+  },
+  {"id": "border", "name": "A border incident",
+    "title": "The incident on the {enemy} border",
+    "roles": ["enemy", "general"],
+    "facts": {"our_fault": 0.35},
+    "start": "incident",
+    "stages": {
+      "incident": {
+        "text": "Shots were exchanged on the border with {enemy_name}. Soldiers are dead on both sides. The army says {enemy_name} attacked; {enemy_name} says we did.",
+        "deadline_days": 7, "default": "endorse",
+        "choices": [
+          {"id": "find_out", "label": "Send a team to find out what really happened",
+           "cost": {"money": 8, "man_hours": 12}, "days": 14,
+           "outcomes": [
+             {"if": "our_fault", "text": "Our own patrol fired first, on orders from {general}'s staff. Someone in the army wants a crisis. The government is told quietly.", "effects": {"trust": 2, "grievance": {"role": "general", "amount": 10}}},
+             {"if": "", "text": "{enemy_name}'s troops crossed the line on purpose. The report goes to the government, which uses it well abroad.", "effects": {"trust": 4}}
+           ]},
+          {"id": "endorse", "label": "Endorse the army's account", "cost": {}, "days": 1,
+           "outcomes": [
+             {"if": "our_fault", "text": "The government protests to {enemy_name}. Abroad, few believe us.", "effects": {"grievance": {"role": "general", "amount": -10}}},
+             {"if": "", "text": "The government protests to {enemy_name}, with the service's backing."}
+           ]}
+        ]
+      }
+    }
+  },
+  {"id": "assassination", "name": "An assassination attempt",
+    "title": "The attempt on {victim}",
+    "roles": ["victim", "people", "province", "enemy", "plotter"],
+    "facts": {"culprit": {"plotters": {"w": 3, "needs": "plotter"}, "enemy": {"w": 2, "needs": "enemy"},
+                          "minority": {"w": 2, "needs": "people"}, "lone": {"w": 2}}},
+    "start": "who",
+    "stages": {
+      "who": {
+        "text": "Shots were fired at {victim}'s car this morning. The gunman was killed by the guards. Who sent him?",
+        "deadline_days": 10, "default": "police",
+        "choices": [
+          {"id": "investigate", "label": "Find out who sent him",
+           "cost": {"money": 15, "man_hours": 24, "red_tape": 1}, "days": 30,
+           "outcomes": [
+             {"if": "culprit=plotters", "chance": 0.6, "text": "The gunman's money came from men close to {plotter}. {victim} stood in someone's way.", "effects": {"suspect": {"role": "plotter", "kind": "conspiracy", "weight": 0.55}, "trust": 4}},
+             {"if": "culprit=enemy", "chance": 0.7, "text": "The gunman was trained across the border, in {enemy_name}.", "effects": {"trust": 4}},
+             {"if": "culprit=minority", "chance": 0.7, "text": "The gunman belonged to a {people} militant group from {province}.", "effects": {"trust": 4, "oppression": 10}},
+             {"if": "culprit=lone", "text": "No one sent him. A lone man with a grudge and a rifle.", "effects": {"trust": 2}},
+             {"if": "", "text": "Every trail ends with the dead gunman.", "effects": {"trust": -2}}
+           ]},
+          {"id": "police", "label": "Leave it to the police", "cost": {}, "days": 7,
+           "outcomes": [{"if": "", "text": "The police call it the work of a lone madman. The case is closed."}]}
+        ]
+      }
+    }
+  },
+  {"id": "suspect", "name": "A suspect's file",
+    "title": "File: {subject}",
+    "roles": [],
+    "facts": {},
+    "start": "",
+    "stages": {}
+  }
+]

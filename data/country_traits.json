@@ -67,7 +67,7 @@
   {
     "id": "front_line", "kind": "weakness", "name": "On the front line",
     "text": "The country borders the other camp. Hostile services are busy here.",
-    "effects": {"plant_mult": 2.0, "recruit_mult": 1.5}
+    "effects": {"plant_mult": 1.5, "recruit_mult": 1.3}
   },
   {
     "id": "shaky_government", "kind": "weakness", "name": "A shaky government",

@@ -1,6 +1,6 @@
 extends Control
-## The Director's desk: files on the left (countries, people, proposals,
-## reports), the open document on the right, typed on paper.
+## The Director's desk: files on the left (countries, proposals, reports), case
+## files and people in the middle, the open document on the right, typed on paper.
 ## Keys: Space = pause/resume, 1-4 = speed, F12 = developer view (debug builds).
 
 const DESK := Color("#2a2420")
@@ -14,6 +14,8 @@ var _country_list: ItemList
 var _character_list: ItemList
 var _opportunity_list: ItemList
 var _report_list: ItemList
+var _thread_list: ItemList
+var _thread_ids: Array[int] = []
 var _accept_button: Button
 var _decline_button: Button
 var _plots_button: Button
@@ -70,6 +72,8 @@ func _ready() -> void:
 	_report_list.item_selected.connect(_on_report_selected)
 
 	var middle := _make_column(columns, 0.8)
+	_thread_list = _make_list(middle, "CASE FILES", 0.8)
+	_thread_list.item_selected.connect(func(i: int) -> void: _show({"kind": "thread", "id": _thread_ids[i]}))
 	_character_list = _make_list(middle, "PEOPLE", 1.0)
 	_character_list.item_selected.connect(_on_character_selected)
 
@@ -89,6 +93,7 @@ func _ready() -> void:
 	EventBus.time_advanced.connect(func(_tick: int) -> void: _refresh_clock())
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
 	EventBus.opportunities_changed.connect(_fill_opportunities)
+	EventBus.threads_changed.connect(_fill_threads)
 	EventBus.report_received.connect(_on_report_received)
 	for sig in [EventBus.resources_changed, EventBus.agenda_set, EventBus.review_completed]:
 		sig.connect(func(_a = null) -> void: _refresh_service())
@@ -99,6 +104,7 @@ func _ready() -> void:
 	_fill_countries()
 	_fill_opportunities()
 	_fill_reports()
+	_fill_threads()
 	_refresh_clock()
 	_refresh_service()
 	_refresh_debug()
@@ -247,6 +253,30 @@ func _fill_opportunities() -> void:
 		_refresh_document()
 
 
+## Open case files first (those waiting for a decision marked), then closed ones.
+func _fill_threads() -> void:
+	var story: StoryState = GameState.session.story
+	_thread_list.clear()
+	_thread_ids.clear()
+	var ordered: Array = story.threads.values()
+	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if (a["status"] == "open") != (b["status"] == "open"):
+			return a["status"] == "open"
+		return int(a["last_activity"]) > int(b["last_activity"]))
+	for t: Dictionary in ordered.slice(0, 40):
+		var mark := ""
+		if t["status"] != "open":
+			mark = "closed · "
+		elif int(t["busy_until"]) > 0:
+			mark = "under way · "
+		elif str(t["stage"]) != "":
+			mark = "DECIDE · "
+		_thread_list.add_item(mark + str(t["title"]))
+		_thread_ids.append(int(t["id"]))
+	if _shown.get("kind") == "thread":
+		_refresh_document()
+
+
 func _fill_reports() -> void:
 	var knowledge: Knowledge = GameState.session.knowledge
 	_report_list.clear()
@@ -346,6 +376,8 @@ func _refresh_document() -> void:
 					_doc.show_document(DocumentWriter.archives())
 		"plots":
 			_doc.show_document(_plots_document())
+		"thread":
+			_doc.show_document(DocumentWriter.case_file(GameState.session.story.get_thread(int(_shown["id"]))))
 		_:
 			_doc.show_document({})
 	_refresh_order_bar()
@@ -366,6 +398,24 @@ func _refresh_order_bar() -> void:
 				button.disabled = str(_shown.get("id", "")) == section[0]
 				button.pressed.connect(_show.bind({"kind": "archives", "id": section[0]}))
 				_order_bar.add_child(button)
+		"thread":
+			var t: Dictionary = GameState.session.story.get_thread(int(_shown["id"]))
+			for c in GameState.story.choices(t):
+				var cost: Dictionary = c.get("cost", {})
+				var button := Button.new()
+				button.text = "%s  (%s)" % [c["label"], ServiceText.cost_short(cost)]
+				var missing: String = GameState.story.shortfall(cost)
+				button.disabled = missing != ""
+				button.tooltip_text = "%s, about %d day(s).%s" % [ServiceText.cost_line(cost), int(c.get("days", 7)), ("\n" + missing) if missing != "" else ""]
+				var choice_id := str(c["id"])
+				button.pressed.connect(func() -> void:
+					if GameState.story.choose(int(t["id"]), choice_id):
+						_status_label.text = "Decided: %s." % c["label"]
+						_refresh_document())
+				_order_bar.add_child(button)
+			var subject := world.get_character(str(t.get("roles", {}).get("subject", "")))
+			if subject != null:
+				person = subject
 		"character":
 			person = world.get_character(_shown["id"])
 		"group":

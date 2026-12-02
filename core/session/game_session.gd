@@ -3,7 +3,7 @@ extends RefCounted
 ## All the state of one run. Pure data, no nodes, so it can be tested, saved and
 ## simulated headless. Behaviour lives in Simulation and the systems.
 
-const SAVE_VERSION := 9
+const SAVE_VERSION := 10
 const START_YEAR := 1978
 const START_MONTH := 1
 const START_DAY := 2          ## Monday, 2 January 1978, 00:00
@@ -31,6 +31,8 @@ var actors: ActorState
 ## The home country's strengths and weaknesses (CountryProfile):
 ## {"traits": [ids], "mods": {effect: value}, "enemy_id": country id or ""}
 var profile: Dictionary = {}
+## World events and case files.
+var story: StoryState
 
 
 func _init(p_seed: int = 0) -> void:
@@ -43,6 +45,7 @@ func _init(p_seed: int = 0) -> void:
 	opportunities = OpportunityBoard.new()
 	service = ServiceState.new()
 	actors = ActorState.new()
+	story = StoryState.new()
 
 
 ## A profile effect: a multiplier (default 1) or an addition (default 0).
@@ -91,6 +94,7 @@ func to_dict() -> Dictionary:
 		"service": service.to_dict(),
 		"actors": actors.to_dict(),
 		"profile": profile.duplicate(true),
+		"story": story.to_dict(),
 	}
 
 
@@ -112,4 +116,5 @@ static func from_dict(data: Dictionary) -> GameSession:
 	session.service.load_dict(data.get("service", {}))
 	session.actors.load_dict(data.get("actors", {}))
 	session.profile = data.get("profile", {})
+	session.story.load_dict(data.get("story", {}))
 	return session

@@ -19,6 +19,7 @@ var opportunities: OpportunitySystem = null
 var agenda: AgendaSystem = null
 var actors: ActorSystem = null
 var actions: ActionSystem = null
+var story: StorySystem = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
 ## Toggled with F12 in debug builds only; never shown to players otherwise.
 var debug_reveal: bool = false
@@ -135,6 +136,19 @@ func _set_session(new_session: GameSession) -> void:
 		else:
 			agenda.start_new_agenda()
 		set_paused(true))
+	story = StorySystem.new(simulation, Data.registry)
+	simulation.add_system(story)
+	story.opportunities = opportunities
+	story.actors = actors
+	opportunities.story = story
+	story.report_received.connect(func(r: Dictionary) -> void:
+		if r.get("kind") == "news":
+			EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
+	story.threads_changed.connect(EventBus.threads_changed.emit)
+	story.resources_changed.connect(EventBus.resources_changed.emit)
+	# A case file that needs a decision pauses the game.
+	story.thread_opened.connect(func(_t: Dictionary) -> void: set_paused(true))
 	opportunities.report_received.connect(func(r: Dictionary) -> void:
 		EventBus.report_received.emit(r)
 		EventBus.opportunities_changed.emit())

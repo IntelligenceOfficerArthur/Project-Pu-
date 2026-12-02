@@ -73,12 +73,18 @@ docs/            Design and research documents
   from `data/`. Run it after editing traits, attributes or factions.
 
 ## Controls
+- **New Game:** four governments offer you the post of Director; read each dossier (strengths
+  and weaknesses) and accept one.
 - **Space**: pause / resume. **1–4**: speed (1, 4, 12 or 48 in-game hours per second).
 - **World map** (opens when a game starts): drag to pan, mouse wheel to zoom, click a country.
   Map modes: Political, Blocs, Stability, Peoples (repressed minorities hatched). **Desk** opens the debug desk. The top bar shows funds,
-  man-hours, red tape and government trust; the panel on the right shows the government's agenda.
+  man-hours, red tape and government trust; the panel on the right shows case files waiting
+  for a decision, the latest news and the government's agenda.
 - **Desk:** countries and their people, proposals (Approve/Reject), reports; every file opens
   as a typed document. **Directive** shows the government's agenda. **Map** goes back.
+- **Case files** (desk, middle column): events open cases that need a decision (marked
+  DECIDE); the choices appear as buttons under the file. Leads about the same suspect are
+  kept together in "File: <name>".
 - **Orders:** under a personal file, buttons to Arrest, Turn or Warn the leader appear when the
   service has grounds; under a report with a sign, Re-examine the source.
 - **Archives** (desk): the world's chronicle, Peoples of the world, and Who's who, from 500

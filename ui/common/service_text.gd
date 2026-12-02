@@ -78,3 +78,22 @@ static func cost_line(cost: Dictionary) -> String:
 	if int(cost.get("red_tape", 0)) > 0:
 		parts.append("%d red tape" % int(cost["red_tape"]))
 	return "Costs " + (" · ".join(parts) if not parts.is_empty() else "nothing")
+
+
+## For the map's side panel: case files waiting for a decision, and the latest news.
+static func pending_bbcode() -> String:
+	var session: GameSession = GameState.session
+	var lines: Array[String] = []
+	var waiting := session.story.open_threads().filter(func(t: Dictionary) -> bool:
+		return str(t["stage"]) != "" and int(t["busy_until"]) == 0)
+	if not waiting.is_empty():
+		lines.append("[b]WAITING FOR YOUR DECISION[/b] (open the Desk)")
+		for t in waiting:
+			lines.append("[color=#8b1a1a]%s[/color], by %s" % [t["title"], session.date_at(int(t["decide_by"])).format_long()])
+		lines.append("")
+	var news: Array = session.knowledge.reports.filter(func(r: Dictionary) -> bool: return r.get("kind") == "news")
+	if not news.is_empty():
+		lines.append("[b]LATEST NEWS[/b]")
+		for r in news.slice(maxi(0, news.size() - 3)):
+			lines.append("%s: %s" % [session.date_at(int(r["tick"])).format_iso(), r["title"]])
+	return "\n".join(lines)

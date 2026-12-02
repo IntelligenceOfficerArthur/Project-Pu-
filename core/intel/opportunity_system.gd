@@ -29,7 +29,8 @@ signal report_received(report: Dictionary)
 signal resources_changed()
 
 const COMPLETE_EVENT := "opportunity_complete"
-const DAILY_CHANCE := 0.5
+## Lower since world events and case files (StorySystem) also bring work.
+const DAILY_CHANCE := 0.3
 const MAX_OPEN := 7
 ## Signs of real activity may exceed MAX_OPEN by this much.
 const MAX_OPEN_WITH_SIGNS := 10
@@ -89,6 +90,8 @@ var sim: Simulation
 var data: DataRegistry
 ## Set by GameState; used to steer leads toward the agenda. Optional.
 var agenda: AgendaSystem = null
+## Set by GameState; signs about a person at home are kept in a case file. Optional.
+var story: StorySystem = null
 
 
 func _init(p_sim: Simulation, p_data: DataRegistry) -> void:
@@ -191,6 +194,8 @@ func _plant_leads() -> void:
 	for country: Country in world.countries.values():
 		var retaliating := int(sim.session.actors.retaliation.get(country.id, -1)) > sim.session.tick
 		var chance := (RETALIATION_PLANT_CHANCE if retaliating else PLANT_CHANCE) * sim.session.mod("plant_mult", 1.0)
+		if sim.session.story.tension_until > sim.session.tick:
+			chance *= 1.5
 		if not country.is_superpower or country.bloc == home.bloc or not sim.session.rng.chance(chance):
 			continue
 		var candidates: Array = []
@@ -236,6 +241,13 @@ func create(template_id: String, target_id: String, extra: Dictionary = {}) -> D
 		# Attributes to observe instead of the template's (e.g. a government request).
 		"observe": extra.get("observe", template.get("observe", [])).duplicate(),
 	})
+	# Signs about someone at home go into that person's case file.
+	if story != null and (not template.get("trace", []).is_empty() or opportunity["planted"]) \
+			and target.country_id == sim.session.world.home_country_id:
+		var file := story.file_for(target.id)
+		if not file.is_empty():
+			opportunity["thread_id"] = int(file["id"])
+			story.note(int(file["id"]), "Lead: %s. %s" % [template["name"], opportunity["text"]])
 	opportunity_added.emit(opportunity)
 	return opportunity
 
@@ -305,6 +317,8 @@ func man_hours_in_use() -> int:
 		total += int(o.get("cost", {}).get("man_hours", 0))
 	for order in sim.session.service.orders:
 		total += int(order.get("cost", {}).get("man_hours", 0))
+	if story != null:
+		total += story.man_hours_in_use()
 	return total
 
 
@@ -415,6 +429,9 @@ func _on_complete(event: Dictionary) -> void:
 		_:
 			_resolve_investigation(o, template, target, report, body, tags)
 	report["body"] = "\n".join(body)
+	if story != null and o.has("thread_id"):
+		report["thread_id"] = int(o["thread_id"])
+		story.note(int(o["thread_id"]), "Report: " + " ".join(body.slice(1)))
 	for tag in tags:
 		if str(tag).begins_with("confirmed:"):
 			report["confirmed"] = true   # a confirmed sign counts as an uncovered secret

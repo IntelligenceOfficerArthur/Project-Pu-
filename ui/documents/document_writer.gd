@@ -490,6 +490,48 @@ static func security_words(strength: int) -> String:
 	return "among the most formidable in the world"
 
 
+# --- Case files --------------------------------------------------------------
+
+## A case file: its notes so far, and the decision it waits for.
+static func case_file(t: Dictionary) -> Dictionary:
+	var session: GameSession = GameState.session
+	var story: StorySystem = GameState.story
+	var lines: Array[String] = []
+	lines.append("[b]Opened:[/b] %s" % session.date_at(int(t["opened"])).format_long())
+	lines.append("[b]Status:[/b] %s" % ("closed" if t["status"] != "open" else "open"))
+	lines.append("")
+	lines.append("[b]CASE NOTES[/b]")
+	for n in t["notes"]:
+		lines.append("[b]%s.[/b] %s" % [session.date_at(int(n["tick"])).format_long(), n["text"]])
+	if t["status"] == "open" and int(t["busy_until"]) > 0:
+		var c := story.choice_def(t, str(t["choice"]))
+		lines.append("")
+		lines.append("[b]UNDER WAY[/b]")
+		lines.append("%s. Expected by %s." % [c.get("label", ""), session.date_at(int(t["busy_until"])).format_long()])
+	elif t["status"] == "open" and str(t["stage"]) != "":
+		lines.append("")
+		lines.append("[b]DECISION NEEDED BY %s[/b]" % session.date_at(int(t["decide_by"])).format_long().to_upper())
+		for c in story.choices(t):
+			var days := int(c.get("days", 7))
+			lines.append("- %s  [i](%s, %s)[/i]" % [c["label"], ServiceText.cost_line(c.get("cost", {})), "a day" if days <= 1 else "about %d days" % days])
+		var def: Dictionary = story.choice_def(t, str(Data.get_entry("threads", t["type"]).get("stages", {}).get(t["stage"], {}).get("default", "")))
+		if not def.is_empty():
+			lines.append("If no decision is taken: %s." % str(def["label"]).to_lower())
+	if GameState.debug_reveal:
+		lines.append("")
+		lines.append("[color=%s][b]DEBUG, the hidden truth:[/b] %s[/color]" % [DEBUG_COLOR, JSON.stringify(t["facts"])])
+	return {
+		"classification": "SECRET",
+		"file": "CASE %s" % _pad(int(t["id"])),
+		"date": session.date.format_long(),
+		"title": str(t["title"]),
+		"subject": "Case file",
+		"body": "\n".join(lines),
+		"signature": "Registry",
+		"stamp": "CLOSED" if t["status"] != "open" else "",
+	}
+
+
 # --- Reports and proposals ---------------------------------------------------
 
 static func report(r: Dictionary) -> Dictionary:

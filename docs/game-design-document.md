@@ -271,6 +271,54 @@ Choices matter because resources are scarce. Three currencies:
 - **Government trust** is not spent; it is the meter that decides how much money and red tape
   you get, and whether you keep your job.
 
+### 2.6 Events and case files (built)
+Things now happen on their own (`StorySystem`, `data/world_events.json`): about three
+events a month, at home and abroad. Each is reported as news and changes something.
+
+| Event | Where | What it does |
+| --- | --- | --- |
+| A walk-in | home | a hostile officer asks for asylum; opens a case |
+| Minority unrest | home (needs a minority; x unrest) | stability -2; opens a case |
+| A bombing | home | stability -3, trust -1; opens a case |
+| A leak to the press | home | trust -1; opens a case |
+| A border incident | home (needs an old enemy) | stability -1; opens a case |
+| An assassination attempt | home | stability -2; opens a case |
+| A general strike | home | stability -2; a lead on a union leader |
+| A scandal | home | the accused official's grievance +20 |
+| An officer defects | home | trust -3, one officer fewer |
+| Diplomats expelled | home | trust -1 |
+| A coup abroad | abroad, unstable countries | a junta and a new leader |
+| A leader dies | abroad | a successor |
+| A crackdown abroad | abroad, on a minority | oppression rises there |
+| A great-power crisis | abroad | for 90 days hostile services plant false leads x1.5 |
+
+**Case files** (`data/threads.json`) replace loose leads for the big stories. Each has a
+hidden truth (is the defector genuine? who planted the bomb?), drawn when the file opens and
+consistent with the world (a defector can only name a real agent if one exists; a bomb can
+only be the work of plotters if a plot is under way). Each stage offers 2-3 decisions with a
+cost and a duration; the outcome depends on the hidden truth, can name suspects (as
+intelligence reports that can be re-examined), change trust and stability, or lead to the next
+stage. A decision not taken by the deadline is taken by default (usually the cheapest and
+worst). Opening a case pauses the game.
+
+| Case | Hidden truth | Decisions |
+| --- | --- | --- |
+| The walk-in | genuine (60%) or sent to deceive | debrief / test first / hand back |
+| Minority unrest | an armed cell inside (35%)? | informers / police / talks; then raid or keep watching |
+| The bombing | minority militants, the old enemy, leftists, provocateurs of a coup plot, a foreign service | round up the usual suspects / proper investigation |
+| The leak | a foreign agent, a rival undermining the Director, or a clerk | canary trap / lean on the editor / let it go |
+| The border incident | our own side fired first (35%)? | find out / endorse the army |
+| The assassination attempt | plotters, the old enemy, militants, or a lone gunman | investigate / leave it to the police |
+
+Signs about the same person at home are kept in a **suspect file** ("File: General X"),
+which collects the leads and their reports and closes after 120 days without news.
+Random noise leads are rarer than before (30% a day instead of 50%), since events and cases
+now bring work. Home stability recovers by 1 a month up to 55 after shocks.
+
+Balance check (10 seeds, 3 years, a player who takes the first affordable decision in every
+case and acts on suspicions at "probably"): 1 dismissed, 6 orders against the guilty and 7
+against the innocent.
+
 ### 2.5 What a session feels like (target)
 > January 1978. The new President's first agenda: *regime security* and *uncover foreign
 > agents*, review in April. You have 40 man-hours a week, a modest budget and little red tape.
@@ -430,7 +478,7 @@ same seed with a different home, so the world is the same whichever you pick.
 | A young state | weakness | independent since 1945 | -2 officers |
 | A watchful parliament | weakness | democracy | -1 red tape |
 | A thin budget | weakness | 30 million people or fewer | -25 funds |
-| On the front line | weakness | aligned, bordering the other camp | false leads x2, recruitment x1.5 |
+| On the front line | weakness | aligned, bordering the other camp | false leads x1.5, recruitment x1.3 |
 | A shaky government | weakness | unstable | -8 trust |
 | An old enemy next door | weakness | fought a neighbour since 1900 | border incidents, sabotage |
 

@@ -58,7 +58,7 @@ func test_every_offer_has_strengths_and_weaknesses() -> void:
 func test_effects_combine() -> void:
 	var mods := CountryProfile.effects_of(["generous_treasury", "thin_budget", "front_line", "courted_by_both"], registry)
 	assert_eq(int(mods["money"]), 15, "40 - 25")
-	assert_true(absf(float(mods["plant_mult"]) - 1.0) < 0.001, "2.0 x 0.5")
+	assert_true(absf(float(mods["plant_mult"]) - 0.75) < 0.001, "1.5 x 0.5")
 
 
 func test_the_profile_is_applied_and_saved() -> void:

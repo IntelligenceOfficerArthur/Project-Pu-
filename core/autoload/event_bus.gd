@@ -18,6 +18,8 @@ signal debug_reveal_changed(on: bool)
 signal report_received(report: Dictionary)
 ## The list of opportunities changed (new, expired, accepted, declined).
 signal opportunities_changed()
+## Case files opened, changed or closed.
+signal threads_changed()
 ## Money, man-hours or red tape changed.
 signal resources_changed()
 ## The government set a new agenda.

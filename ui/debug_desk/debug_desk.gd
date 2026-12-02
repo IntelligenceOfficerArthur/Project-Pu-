@@ -126,6 +126,7 @@ func _build_top_bar() -> HBoxContainer:
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar.add_child(_resources_label)
 	_make_button(bar, "Directive", func() -> void: _show({"kind": "agenda", "id": ""}))
+	_make_button(bar, "Archives", func() -> void: _show({"kind": "archives", "id": ""}))
 	_plots_button = _make_button(bar, "Plots", func() -> void: _show({"kind": "plots", "id": ""}))
 	_make_button(bar, "Map", func() -> void: get_tree().change_scene_to_file(PhaseManager.MAP_SCENE))
 	_make_button(bar, "Save", _on_save_pressed)
@@ -335,6 +336,8 @@ func _refresh_document() -> void:
 			_doc.show_document(DocumentWriter.order(found) if not found.is_empty() else {"title": "Order completed", "body": "[i]See the reports.[/i]"})
 		"agenda":
 			_doc.show_document(DocumentWriter.agenda())
+		"archives":
+			_doc.show_document(DocumentWriter.archives())
 		"plots":
 			_doc.show_document(_plots_document())
 		_:

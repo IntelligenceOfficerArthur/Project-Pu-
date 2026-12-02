@@ -21,7 +21,7 @@ var secret_employer: String = ""
 
 
 func full_name() -> String:
-	return "%s %s" % [given_name, family_name]
+	return given_name if family_name == "" else "%s %s" % [given_name, family_name]
 
 
 ## "General Marberio Valluez" (or just the name if there is no title).

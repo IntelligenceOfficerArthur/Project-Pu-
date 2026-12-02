@@ -31,7 +31,9 @@ func _init(p_rng: GameRandom, p_data: DataRegistry) -> void:
 	characters = CharacterGenerator.new(p_rng, p_data)
 
 
-func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT, map: MapData = null) -> World:
+func generate(year: int, country_count: int = DEFAULT_COUNTRY_COUNT, map: MapData = null, history: History = null) -> World:
+	if history != null and map != null:
+		return _generate_from_history(year, map, history)
 	var slots: Array[int] = []
 	var slot_cultures: Array[String] = []
 	if map != null:
@@ -102,6 +104,144 @@ func _make_group(world: World, country: Country, group_type: Dictionary, year: i
 		g.member_names.append(member_name if member_title == "" else "%s %s" % [member_title, member_name])
 	world.add_group(g)
 	return g
+
+
+# --- The world of 1978, from 500 years of history -----------------------------
+
+## Every polity still alive in the history becomes a country, with its name,
+## provinces, people and government. The superpowers are the history's; the home
+## country is a small or mid-sized state. Leaders are the history's last rulers.
+func _generate_from_history(year: int, map: MapData, history: History) -> World:
+	var world := World.new()
+	world.history = history
+	var polity_of := {}
+	for p in history.alive_polities():
+		var c := Country.new()
+		c.id = world.new_id("country")
+		c.history_id = p["id"]
+		c.name = p["name"]
+		c.adjective = p["adjective"]
+		c.culture_id = p["culture"]
+		c.capital = history.province_name(int(p["capital"]))
+		c.map_index = int(p["capital"])
+		var indices: Array = p["regions"].duplicate()
+		indices.sort()
+		for i in indices:
+			c.map_indices.append(int(i))
+		var area := 0.0
+		for i in c.map_indices:
+			area += float(map.region(i)["area"])
+		c.is_superpower = str(p["superpower"]) != ""
+		c.regime_type = _regime_from_history(p)
+		c.bloc = str(p["superpower"]) if c.is_superpower else _bloc_from_history(p, history)
+		c.population_millions = snappedf(maxf(area * 4200.0 * rng.rand_float_range(0.6, 1.4), 0.8), 0.1)
+		c.stability = _stability_from_history(p, c)
+		c.counterintel_strength = rng.rand_int(20, 70) + (15 if c.regime_type == "one_party_state" else 0)
+		if c.is_superpower:
+			c.population_millions = maxf(c.population_millions, rng.rand_float_range(150.0, 250.0))
+			c.stability = rng.rand_int(60, 85)
+			c.counterintel_strength = rng.rand_int(85, 98)
+		world.add_country(c)
+		polity_of[c.id] = p
+
+	var home := _pick_home(world, map)
+	home.detail = Country.Detail.FULL
+	world.home_country_id = home.id
+
+	for country: Country in world.countries.values():
+		_make_leader(world, country, year)
+		var ruler: Dictionary = polity_of[country.id]["ruler"]
+		var leader := world.get_character(country.leader_id)
+		if not ruler.is_empty() and leader != null:
+			leader.gender = str(ruler["gender"])
+			var monarch := country.regime_type == "monarchy"
+			leader.given_name = str(ruler["name"]) if monarch else str(ruler["given"])
+			leader.family_name = "" if monarch else str(ruler["family"])
+			leader.title = str(data.get_entry("regime_types", country.regime_type).get("leader_title", {}).get(leader.gender, leader.title))
+
+	var player := characters.generate(world, home, "intelligence_chief", year)
+	player.title = "Director"
+	world.player_character_id = player.id
+	var superpowers: Array[Country] = []
+	for c: Country in world.countries.values():
+		if c.is_superpower:
+			superpowers.append(c)
+	for group_type in data.get_all("groups"):
+		match str(group_type.get("scope", "")):
+			"home":
+				_make_group(world, home, group_type, year)
+			"superpower":
+				for sp in superpowers:
+					_make_group(world, sp, group_type, year)
+	return world
+
+
+func _regime_from_history(p: Dictionary) -> String:
+	match str(p["government"]):
+		"kingdom", "empire":
+			return "monarchy"
+		"peoples_republic":
+			return "one_party_state"
+		"junta":
+			return "military_junta"
+		"dictatorship":
+			return "personalist_dictatorship"
+	var western := str(data.get_entry("cultures", p["culture"]).get("group", "")) == "western"
+	var old_republic := int(p.get("republic_since", 9999)) <= 1920 and int(p["coups"]) == 0
+	if p["superpower"] == "western" or (western and old_republic):
+		return "established_democracy"
+	return "fragile_democracy"
+
+
+## Socialist states lean East; former colonies mostly stay non-aligned; the
+## rest follow their people's culture.
+func _bloc_from_history(p: Dictionary, history: History) -> String:
+	if p["government"] == "peoples_republic":
+		return "eastern" if rng.chance(0.85) else "non_aligned"
+	if str(p["colonial_master"]) != "":
+		var master_bloc := "western"
+		for other in history.polities.values():
+			if other["name"] == p["colonial_master"] and str(other["superpower"]) != "":
+				master_bloc = str(other["superpower"])
+		var other_bloc := "eastern" if master_bloc == "western" else "western"
+		return str(rng.weighted_pick(["non_aligned", master_bloc, other_bloc], [55, 30, 15]))
+	return _pick_bloc(data.get_entry("cultures", p["culture"]))
+
+
+func _stability_from_history(p: Dictionary, c: Country) -> int:
+	var s := rng.rand_int(35, 75)
+	for y in p["coup_years"]:
+		if int(y) >= 1946:
+			s -= 7
+	for w in p["wars"]:
+		if str(w).contains("War of Independence"):
+			s -= 8
+	for y in p["revolutions"]:
+		if int(y) >= 1960:
+			s -= 8
+	if c.regime_type == "established_democracy":
+		s += 12
+	return clampi(s, 10, 90)
+
+
+## A small or mid-sized state that is not a superpower.
+func _pick_home(world: World, map: MapData) -> Country:
+	var candidates: Array = []
+	for c: Country in world.countries.values():
+		if not c.is_superpower and c.map_indices.size() <= 3:
+			candidates.append(c)
+	if candidates.is_empty():
+		for c: Country in world.countries.values():
+			if not c.is_superpower:
+				candidates.append(c)
+	var area_of := func(c: Country) -> float:
+		var a := 0.0
+		for i in c.map_indices:
+			a += float(map.region(i)["area"])
+		return a
+	candidates.sort_custom(func(a: Country, b: Country) -> bool: return area_of.call(a) < area_of.call(b))
+	var middle := candidates.slice(candidates.size() / 4, maxi(candidates.size() * 3 / 4, candidates.size() / 4 + 1))
+	return rng.pick(middle)
 
 
 ## Map region order for: [home, superpower 1, superpower 2, everyone else].

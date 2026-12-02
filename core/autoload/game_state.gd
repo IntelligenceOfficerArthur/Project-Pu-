@@ -36,8 +36,11 @@ func new_game(seed_value: int = -1) -> void:
 	if seed_value < 0:
 		seed_value = randi()  # the only use of the global RNG: choosing a seed
 	var new_session := GameSession.new(seed_value)
+	# 500 years of history first; the world of 1978 is what survives of it.
+	var map := MapData.load_from()
+	var history := HistoryGenerator.new(new_session.rng, Data.registry, map).generate()
 	var generator := WorldGenerator.new(new_session.rng, Data.registry)
-	new_session.world = generator.generate(new_session.date.year, 0, MapData.load_from())
+	new_session.world = generator.generate(new_session.date.year, 0, map, history)
 	_set_session(new_session)
 	StartingKnowledge.apply(session, Data.registry)
 	actors.initialize()

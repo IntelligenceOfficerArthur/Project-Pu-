@@ -76,6 +76,9 @@ country numbers. Keep those settings if the files are replaced.
 5. **Labels:** `Label3D` nodes lying on the map, letter-spaced capitals, sized to the country.
 
 ## How the map fits the engine
+- Each map region is a **province**. A country can hold several provinces (the 500-year history
+  decides which), so `countries.png` stores provinces, not countries; the game colours every
+  province of a country the same and draws faint lines between them.
 - The map gives **fixed geography**: country shapes, neighbours, capitals, coasts.
 - The `WorldGenerator` uses those slots (`MapData`): the two largest regions that do not
   border each other become the superpowers, a mid-sized region becomes the home country, and

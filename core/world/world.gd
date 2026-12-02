@@ -9,6 +9,8 @@ var home_country_id: String = ""
 ## The player: chief of the home country's intelligence service.
 var player_character_id: String = ""
 var _next_ids: Dictionary = {}     ## prefix -> next number
+## The 500 years of history this world came from (null for test worlds).
+var history: History = null
 
 
 ## Returns a new unique id such as "country_3" or "char_41".
@@ -86,6 +88,7 @@ func to_dict() -> Dictionary:
 		"countries": country_list,
 		"characters": character_list,
 		"groups": group_list,
+		"history": history.to_dict() if history != null else {},
 	}
 
 
@@ -102,4 +105,7 @@ static func from_dict(d: Dictionary) -> World:
 		w.add_character(Character.from_dict(c))
 	for g in d.get("groups", []):
 		w.add_group(Group.from_dict(g))
+	var hist: Dictionary = d.get("history", {})
+	if not hist.is_empty():
+		w.history = History.from_dict(hist)
 	return w

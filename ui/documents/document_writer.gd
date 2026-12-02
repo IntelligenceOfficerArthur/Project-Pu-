@@ -252,6 +252,11 @@ static func country(c: Country) -> Dictionary:
 		lines.append("This is our own country.")
 	elif c.is_superpower:
 		lines.append("One of the two great powers.")
+	var past := country_history(c)
+	if past != "":
+		lines.append("")
+		lines.append("[b]HISTORY[/b]")
+		lines.append(past)
 	return {
 		"classification": "CONFIDENTIAL",
 		"file": "COUNTRY BRIEF",
@@ -261,6 +266,85 @@ static func country(c: Country) -> Dictionary:
 		"body": "\n".join(lines),
 		"signature": "Analysis Directorate",
 	}
+
+
+## The country's past, from the world's History: origins, colonial past,
+## revolutions, coups, rulers and notable events.
+static func country_history(c: Country) -> String:
+	var history: History = GameState.session.world.history
+	if history == null or c.history_id == "":
+		return ""
+	var p := history.polity(c.history_id)
+	if p.is_empty():
+		return ""
+	var lines: Array[String] = []
+	var origin := "Its history as a state begins in %d" % int(p["founded"])
+	if int(p["founded"]) <= History.START_YEAR:
+		origin = "One of the old states, already in the records of %d" % History.START_YEAR
+	lines.append(origin + ".")
+	if str(p["colonial_master"]) != "":
+		lines.append("Formerly ruled by %s; independent since %d." % [p["colonial_master"], int(p["independence_year"])])
+	elif int(p["independence_year"]) > 0:
+		lines.append("Independent since %d." % int(p["independence_year"]))
+	if not p["revolutions"].is_empty():
+		lines.append("Revolutions: %s." % ", ".join(Array(p["revolutions"]).map(func(y: Variant) -> String: return str(int(y)))))
+	var coups: Array = Array(p["coup_years"])
+	if not coups.is_empty():
+		lines.append("Coups d'état: %s." % ", ".join(coups.map(func(y: Variant) -> String: return str(int(y)))))
+	var wars: Array = Array(p["wars"])
+	if not wars.is_empty():
+		lines.append("Wars fought: %d, the last %s." % [wars.size(), wars[-1]])
+	var rulers: Array = Array(p["rulers"])
+	if not rulers.is_empty():
+		var notable: Array[String] = []
+		for r in rulers.slice(maxi(0, rulers.size() - 4)):
+			var label := "%s %s" % [r["title"], r["name"]]
+			if str(r.get("epithet", "")) != "":
+				label += " " + str(r["epithet"])
+			notable.append("%s (%d-%d)" % [label, int(r["from"]), int(r["to"])])
+		lines.append("Recent rulers: %s." % "; ".join(notable))
+	var events := history.events_of(c.history_id).filter(func(e: Dictionary) -> bool: return int(e["importance"]) >= 2)
+	if not events.is_empty():
+		lines.append("")
+		for e in events.slice(maxi(0, events.size() - 8)):
+			lines.append("%d   %s" % [int(e["year"]), e["text"]])
+	return "\n".join(lines)
+
+
+## The world's chronicle: the major events of 500 years, by century.
+static func archives() -> Dictionary:
+	var history: History = GameState.session.world.history
+	if history == null:
+		return {"classification": "RESTRICTED", "title": "Archives", "body": "[i]No history was recorded for this world.[/i]"}
+	var lines: Array[String] = [
+		"A chronicle of the world from %d to %d, compiled by the service's historians. Only events of note are recorded here; country briefs hold each nation's own history." % [History.START_YEAR, History.END_YEAR],
+	]
+	var century := -1
+	for e in history.events:
+		if int(e["importance"]) < 2:
+			continue
+		var c := int(e["year"]) / 100
+		if c != century:
+			century = c
+			lines.append("")
+			lines.append("[b]THE %s[/b]" % _century_name(c))
+		var text := str(e["text"])
+		if int(e["importance"]) >= 3:
+			text = "[b]%s[/b]" % text
+		lines.append("%d   %s" % [int(e["year"]), text])
+	return {
+		"classification": "RESTRICTED",
+		"file": "ARCHIVES",
+		"date": GameState.session.date.format_long(),
+		"title": "Chronicle of the world",
+		"subject": "%d-%d" % [History.START_YEAR, History.END_YEAR],
+		"body": "\n".join(lines),
+		"signature": "Historical Section, Analysis Directorate",
+	}
+
+
+static func _century_name(c: int) -> String:
+	return "%dTH CENTURY" % (c + 1)
 
 
 static func situation_words(stability: int) -> String:

@@ -3,7 +3,7 @@ extends RefCounted
 ## All the state of one run. Pure data, no nodes, so it can be tested, saved and
 ## simulated headless. Behaviour lives in Simulation and the systems.
 
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 const START_YEAR := 1978
 const START_MONTH := 1
 const START_DAY := 2          ## Monday, 2 January 1978, 00:00

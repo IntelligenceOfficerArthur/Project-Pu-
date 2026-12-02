@@ -39,7 +39,12 @@ var _game_over_panel: PanelContainer
 var _mode: int = Mode.POLITICAL
 var _focus := Vector3(0.0, 0.0, 0.0)
 var _distance := 6.0
-var _country_by_index: Dictionary = {}   ## map index -> Country
+var _country_by_index: Dictionary = {}   ## map region index -> Country owning it
+## Each country gets a number 1..N; the shader uses it to tell countries apart
+## (borders, selection) when a country holds several provinces.
+var _owner_number: Dictionary = {}       ## country id -> 1..N
+var _owners_image: Image
+var _owners_texture: ImageTexture
 var _hovered_index: int = 0
 var _selected_index: int = 0
 var _dragging := false
@@ -50,9 +55,14 @@ func _ready() -> void:
 	theme = Typewriter.theme()
 	_map = MapData.load_from()
 	_id_image = COUNTRY_IDS.get_image()
+	var number := 1
 	for c: Country in GameState.session.world.countries.values():
-		if c.map_index > 0:
-			_country_by_index[c.map_index] = c
+		var indices: Array[int] = c.map_indices if not c.map_indices.is_empty() else ([c.map_index] as Array[int])
+		for i in indices:
+			if i > 0:
+				_country_by_index[i] = c
+		_owner_number[c.id] = number
+		number += 1
 
 	var container := SubViewportContainer.new()
 	container.stretch = true
@@ -96,6 +106,11 @@ func _build_world(viewport: SubViewport) -> void:
 	_material.set_shader_parameter("heightmap", HEIGHTMAP)
 	_material.set_shader_parameter("country_ids", COUNTRY_IDS)
 	_material.set_shader_parameter("palette", _palette_texture)
+	_owners_image = Image.create(256, 1, false, Image.FORMAT_RGBA8)
+	for index in _country_by_index:
+		_owners_image.set_pixel(index, 0, Color(_owner_number[_country_by_index[index].id] / 255.0, 0, 0, 1))
+	_owners_texture = ImageTexture.create_from_image(_owners_image)
+	_material.set_shader_parameter("owners", _owners_texture)
 	_material.set_shader_parameter("map_size", Vector2(_id_image.get_width(), _id_image.get_height()))
 
 	var plane := PlaneMesh.new()
@@ -121,10 +136,19 @@ func _build_labels() -> void:
 	font.spacing_glyph = 14
 	font.variation_embolden = 0.4
 	var land_area := PLANE_SIZE.x * PLANE_SIZE.y * _map.land_fraction
-	for region in _map.regions:
-		var country: Country = _country_by_index.get(region["index"])
-		if country == null:
+	for country: Country in GameState.session.world.countries.values():
+		# One label per country, on its largest province, sized by its total area.
+		var region := {}
+		var total_area := 0.0
+		for i in _country_by_index:
+			if _country_by_index[i] == country:
+				var r := _map.region(i)
+				total_area += float(r["area"])
+				if region.is_empty() or float(r["area"]) > float(region["area"]):
+					region = r
+		if region.is_empty():
 			continue
+		var several := total_area > float(region["area"])
 		var label := Label3D.new()
 		label.text = country.name.to_upper()
 		label.font = font
@@ -136,8 +160,8 @@ func _build_labels() -> void:
 		label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 		# Size the label to the country: by its area, but no wider than the
 		# room around the label point allows (label_radius from the map data).
-		var by_area := sqrt(float(region["area"]) * land_area) * 0.6
-		var by_room := float(region.get("label_radius", 1.0)) * PLANE_SIZE.x * 2.6
+		var by_area := sqrt(total_area * land_area) * 0.6
+		var by_room := float(region.get("label_radius", 1.0)) * PLANE_SIZE.x * (3.4 if several else 2.6)
 		var width := minf(by_area, by_room) if by_room > 0.0 else by_area
 		var text_px := label.text.length() * (LABEL_FONT_SIZE * 0.62 + 14.0)
 		label.pixel_size = clampf(width / text_px, 0.00015, 0.0016)
@@ -161,6 +185,11 @@ func _update_camera() -> void:
 
 func _focus_on(index: int) -> void:
 	var region := _map.region(index)
+	var country: Country = _country_by_index.get(index)
+	if country != null:   # the country's largest province
+		for i in _country_by_index:
+			if _country_by_index[i] == country and float(_map.region(i)["area"]) > float(region.get("area", 0.0)):
+				region = _map.region(i)
 	if not region.is_empty():
 		_focus = _uv_to_world(region["label"])
 		_distance = 2.2
@@ -232,7 +261,7 @@ func _on_map_input(event: InputEvent) -> void:
 			var index := _index_at(motion.position)
 			if index != _hovered_index:
 				_hovered_index = index
-				_material.set_shader_parameter("hovered_id", index)
+				_material.set_shader_parameter("hovered_owner", _owner_at(index))
 				_refresh_info()
 
 
@@ -272,9 +301,14 @@ func _index_at(screen_pos: Vector2) -> int:
 	return int(round(_id_image.get_pixel(px, py).r * 255.0))
 
 
+func _owner_at(index: int) -> int:
+	var c: Country = _country_by_index.get(index)
+	return int(_owner_number[c.id]) if c != null else 0
+
+
 func _select(index: int) -> void:
 	_selected_index = index
-	_material.set_shader_parameter("selected_id", index)
+	_material.set_shader_parameter("selected_owner", _owner_at(index))
 	_refresh_info()
 
 

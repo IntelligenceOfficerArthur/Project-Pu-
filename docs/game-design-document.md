@@ -308,6 +308,37 @@ Choices matter because resources are scarce. Three currencies:
 - **No macroeconomics.** Countries have no GDP, trade or economy simulation; that is not what
   the game is about. (A *person's* wealth still matters: it decides how well bribes work.)
 
+### 3.1a 500 years of history (built)
+Like Dwarf Fortress's world generation, every new game first simulates the world's history
+year by year from **1478 to 1977** (`core/history/`, about a quarter of a second). The world of
+1978 is whatever survives.
+
+- **Provinces** are the map regions; each has a fixed people (culture). **States** (polities)
+  hold provinces and change over time. Rulers have names, regnal numbers ("King Viktor II"),
+  reigns and epithets ("the Great", "the Conqueror", "the Unlucky", "the Old").
+- **Every year:** rulers die (8% of monarchs' deaths end in a succession crisis and a province
+  breaking away); neighbours go to war (provinces change hands, small states are annexed);
+  provinces whose people differ from their rulers rebel (more often after 1789 and 1914).
+- **1500-1900:** sea powers of Western-style cultures found **colonies** on other continents.
+- **From 1789:** revolutions turn kingdoms into republics; from 1917 also **people's
+  republics**; between the wars some republics fall to dictators. **1830-1890:** states of the
+  same people unify.
+- **Two great wars** (around 1914 and 1939): coalitions of the strongest states; the losers lose
+  provinces of other peoples and colonies, and often their crowns.
+- **After the second:** the strongest Western-style republic and the strongest socialist state
+  become the **superpowers** and the world splits into blocs; **colonies win independence**
+  (30% through a war of independence; all by 1975); young states suffer **coups** (more likely
+  after a first one).
+- **The world of 1978:** every surviving state is a country, **possibly spanning several
+  provinces** (empires, unions, superpowers). Its name, people, government (monarchy, people's
+  republic, junta...) and bloc come from its history: socialist states lean East, former
+  colonies mostly non-aligned. Coups, wars of independence and recent revolutions lower
+  stability. **The head of state is the history's last ruler.** Typically 30-60 countries.
+- **In the game:** the desk's **Archives** document is the world's chronicle by century; every
+  country brief has a **History** section (origins, colonial past, independence, revolutions,
+  coups, wars, recent rulers, notable events). The map shows each country in one colour with
+  faint lines between its provinces.
+
 ### 3.2 Levels of detail
 To keep a global simulation manageable:
 

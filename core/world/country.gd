@@ -22,8 +22,13 @@ var population_millions: float = 0.0
 var stability: int = 50          ## 0..100
 var counterintel_strength: int = 50   ## 0..100: how hard it is to operate there
 var leader_id: String = ""
-## Region index on the world map (1..N), 0 = not on the map.
+## Region index of the country's capital province on the world map (1..N),
+## 0 = not on the map.
 var map_index: int = 0
+## All the provinces (map regions) the country holds, capital included.
+var map_indices: Array[int] = []
+## The polity in the world's History this country descends from ("" if none).
+var history_id: String = ""
 
 
 func to_dict() -> Dictionary:
@@ -33,7 +38,8 @@ func to_dict() -> Dictionary:
 		"detail": Detail.find_key(detail), "capital": capital,
 		"population_millions": population_millions, "stability": stability,
 		"counterintel_strength": counterintel_strength,
-		"leader_id": leader_id, "map_index": map_index,
+		"leader_id": leader_id, "map_index": map_index, "map_indices": map_indices.duplicate(),
+		"history_id": history_id,
 	}
 
 
@@ -53,4 +59,9 @@ static func from_dict(d: Dictionary) -> Country:
 	c.counterintel_strength = int(d.get("counterintel_strength", 50))
 	c.leader_id = str(d.get("leader_id", ""))
 	c.map_index = int(d.get("map_index", 0))
+	for i in d.get("map_indices", []):
+		c.map_indices.append(int(i))
+	if c.map_indices.is_empty() and c.map_index > 0:
+		c.map_indices.append(c.map_index)
+	c.history_id = str(d.get("history_id", ""))
 	return c

@@ -72,6 +72,8 @@ docs/            Design and research documents
   as a typed document. **Directive** shows the government's agenda. **Map** goes back.
 - **Orders:** under a personal file, buttons to Arrest, Turn or Warn the leader appear when the
   service has grounds; under a report with a sign, Re-examine the source.
+- **Archives** (desk): the world's chronicle, 500 years of generated history. Country briefs
+  have each nation's own history.
 - **F12** (debug builds only): developer view with the hidden truth and the Plots document.
 
 ## Rules of the codebase

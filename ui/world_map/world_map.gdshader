@@ -1,14 +1,18 @@
 // World map in the style of a relief atlas: hillshaded terrain, muted country
 // colours laid over it, dark borders, optional diagonal hatching.
 //
-// country_ids: each pixel's red channel = country region index / 255 (0 = sea).
+// country_ids: each pixel's red channel = region (province) index / 255 (0 = sea).
 // palette:     256 x 1 texture; pixel i = colour of region i, alpha > 0.5 = hatched.
+// owners:      256 x 1 texture; pixel i red = number of the country owning region i.
+//              Borders between countries are strong; between provinces of one
+//              country, faint.
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
 uniform sampler2D heightmap : filter_linear, repeat_disable;
 uniform sampler2D country_ids : filter_nearest, repeat_disable;
 uniform sampler2D palette : filter_nearest, repeat_disable;
+uniform sampler2D owners : filter_nearest, repeat_disable;
 uniform vec2 map_size = vec2(2048.0, 1024.0);
 
 uniform float relief_strength = 16.0;
@@ -20,11 +24,18 @@ uniform vec3 land_base : source_color = vec3(0.70, 0.69, 0.66);
 uniform vec3 border_color : source_color = vec3(0.07, 0.07, 0.08);
 uniform vec3 hatch_color : source_color = vec3(0.86, 0.20, 0.20);
 uniform float hatch_frequency = 260.0;
-uniform int hovered_id = 0;
-uniform int selected_id = 0;
+uniform int hovered_owner = 0;
+uniform int selected_owner = 0;
 
 int id_at(vec2 uv) {
 	return int(round(texture(country_ids, uv).r * 255.0));
+}
+
+int owner_of(int id) {
+	if (id == 0) {
+		return 0;
+	}
+	return int(round(texelFetch(owners, ivec2(id, 0), 0).r * 255.0));
 }
 
 void fragment() {
@@ -59,9 +70,10 @@ void fragment() {
 			stripe = mix(stripe, 0.75, clamp(w * 1.5 - 0.3, 0.0, 1.0));
 			col = mix(col, hatch_color, stripe * 0.6);
 		}
-		if (id == selected_id) {
+		int own = owner_of(id);
+		if (own == selected_owner) {
 			col = mix(col, vec3(1.0), 0.28);
-		} else if (id == hovered_id) {
+		} else if (own == hovered_owner) {
 			col = mix(col, vec3(1.0), 0.14);
 		}
 	}
@@ -74,8 +86,11 @@ void fragment() {
 	int n3 = id_at(uv - vec2(0.0, o.y));
 	bool differs = n0 != id || n1 != id || n2 != id || n3 != id;
 	if (differs) {
+		int own = owner_of(id);
 		bool coast = id == 0 || n0 == 0 || n1 == 0 || n2 == 0 || n3 == 0;
-		col = mix(col, border_color, coast ? 0.55 : 0.85);
+		bool country_border = owner_of(n0) != own || owner_of(n1) != own || owner_of(n2) != own || owner_of(n3) != own;
+		float strength = coast ? 0.55 : (country_border ? 0.85 : 0.22);
+		col = mix(col, border_color, strength);
 	}
 
 	ALBEDO = col;

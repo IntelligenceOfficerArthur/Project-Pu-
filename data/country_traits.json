@@ -78,5 +78,10 @@
     "id": "old_enemy", "kind": "weakness", "name": "An old enemy next door",
     "text": "A neighbour we have fought in living memory. Border incidents and sabotage are likely.",
     "effects": {"enemy_activity": 1.0}
+  },
+  {
+    "id": "divided_nation", "kind": "weakness", "name": "A divided nation",
+    "text": "Our people live on both sides of the line drawn after the war. The other half's service has brothers, cousins and old friends here.",
+    "effects": {"plant_mult": 1.5, "recruit_mult": 1.4}
   }
 ]

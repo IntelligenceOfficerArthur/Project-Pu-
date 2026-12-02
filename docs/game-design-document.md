@@ -465,6 +465,24 @@ year by year from **1478 to 1977** (`core/history/`, about a quarter of a second
   coups, wars, recent rulers, notable events). The map shows each country in one colour with
   faint lines between its provinces.
 
+### 3.1c The Second Great War and the settlement (built)
+Every history has its Second Great War (around 1939-1945), after which the two superpowers
+are chosen. Then the greatest defeated power that is not a superpower meets one of three
+fates (`HistoryGenerator._post_war_settlement`, recorded in `History.settlement`):
+
+| Fate | Chance | What happens |
+| --- | --- | --- |
+| Divided | ~60% (needs 2+ provinces) | Provinces nearer the western superpower stay as **West X**, a republic under western protection; the rest become **East X**, a people's republic under the East. One people, two states. |
+| Neutralised | ~25% | Occupied and released as a neutral republic without an army. |
+| Dismembered | ~15% | The victors take its provinces; the rump becomes a junta. |
+
+Its wartime leader becomes a famous figure ("led X into the Second Great War, and to
+defeat"). Divided halves keep their camp in 1978 (the West's half Western, the East's
+Eastern), name each other in their country briefs, and get the weakness **A divided
+nation** (false leads x1.5, recruitment x1.4: the other half's service has family here) if
+offered as the player's country. In 20 test worlds: 10 divided, 6 neutralised, 4
+dismembered; every divided pair survived to 1978.
+
 ### 3.1b Peoples and historical figures (built)
 **Peoples.** Each province has a people: a culture on a continent ("the Krasnians"); each
 continent has up to three. A state belongs to the people of its capital; other peoples in it are

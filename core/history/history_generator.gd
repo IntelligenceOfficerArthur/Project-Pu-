@@ -605,6 +605,97 @@ func _end_great_war(gw: Dictionary, year: int) -> void:
 			_revolution(loser, year, "republic", "defeat in " + gw["name"])
 	if int(gw["number"]) == 2:
 		_choose_superpowers(year, winners)
+		_post_war_settlement(losers, year)
+
+
+## The fate of the greatest defeated power after the Second Great War (every
+## history has one): DIVIDED into a western and an eastern state of the same
+## people (60%), NEUTRALISED and disarmed (25%), or DISMEMBERED among the
+## victors (15%).
+func _post_war_settlement(losers: Array, year: int) -> void:
+	var candidates: Array = losers.filter(func(p: Dictionary) -> bool:
+		return int(p["ended"]) < 0 and str(p["superpower"]) == "" and p["regions"].size() >= 1)
+	if candidates.is_empty():
+		return
+	candidates.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return _strength(x) > _strength(y))
+	var loser: Dictionary = candidates[0]
+	var west := h.polity(str(h.superpowers.get("western", "")))
+	var east := h.polity(str(h.superpowers.get("eastern", "")))
+	var core: Array = loser["regions"].filter(func(r: int) -> bool: return not loser["colonies"].has(r))
+	var roll := rng.rand_float()
+	var old_name: String = loser["name"]
+	var ruler := ruler_label(loser)
+	var dictator := _figure(ruler, "dictator", str(loser["people"]), loser["id"], year, 3,
+			"Led %s into the Second Great War, and to defeat." % old_name, int(loser["ruler"].get("born", year - 50)))
+	dictator["died"] = year
+	if roll < 0.6 and core.size() >= 2 and not west.is_empty() and not east.is_empty():
+		_divide(loser, core, west, east, year)
+	elif roll < 0.85 or core.size() < 2:
+		_revolution(loser, year, "republic", "occupation after the Second Great War")
+		loser["patron"] = "non_aligned"
+		loser["disarmed"] = true
+		h.settlement = {"kind": "neutralised", "polity": loser["id"], "year": year}
+		_event(year, "settlement", 3, "%s was occupied by the victors and released as a neutral republic, forbidden an army. %s died in the ruins of %s." % [
+				old_name, ruler, h.province_name(int(loser["capital"]))], [loser["id"]], [])
+	else:
+		var taken: Array[String] = []
+		for r in core.duplicate():
+			if r == int(loser["capital"]):
+				continue
+			var victor: Dictionary = west if rng.chance(0.5) and not west.is_empty() else east
+			if victor.is_empty():
+				continue
+			_give(r, victor)
+			taken.append(h.province_name(r))
+		_revolution(loser, year, "junta", "occupation after the Second Great War")
+		h.settlement = {"kind": "dismembered", "polity": loser["id"], "year": year}
+		_event(year, "settlement", 3, "%s was dismembered by the victors%s. %s was hanged." % [
+				old_name, (": they took " + ", ".join(taken)) if not taken.is_empty() else "", ruler], [loser["id"]], [])
+
+
+## Divides a defeated state: provinces nearer the western superpower stay with
+## the West, the rest become an eastern people's republic.
+func _divide(loser: Dictionary, core: Array, west: Dictionary, east: Dictionary, year: int) -> void:
+	var w_pos: Vector2 = map.region(int(west["capital"]))["label"]
+	var e_pos: Vector2 = map.region(int(east["capital"]))["label"]
+	var western: Array = []
+	var eastern: Array = []
+	for r in core:
+		var pos: Vector2 = map.region(r)["label"]
+		if pos.distance_to(w_pos) <= pos.distance_to(e_pos):
+			western.append(r)
+		else:
+			eastern.append(r)
+	if western.is_empty() or eastern.is_empty():   # split by longitude instead
+		var sorted := core.duplicate()
+		sorted.sort_custom(func(a: int, b: int) -> bool: return map.region(a)["label"].x < map.region(b)["label"].x)
+		var west_first: bool = w_pos.x <= e_pos.x
+		var half := sorted.size() / 2
+		western = sorted.slice(0, half) if west_first else sorted.slice(half)
+		eastern = sorted.slice(half) if west_first else sorted.slice(0, half)
+	var old_name: String = loser["name"]
+	var ruler := ruler_label(loser)
+	# The West keeps the old state (as a republic); the East becomes a new one.
+	if eastern.has(int(loser["capital"])):
+		loser["capital"] = western[0]
+	_revolution(loser, year, "republic", "the defeat in the Second Great War")
+	var red := _new_polity(int(eastern[0]), "peoples_republic", year)
+	red["name"] = "East " + old_name
+	red["adjective"] = loser["adjective"]
+	red["people"] = loser["people"]
+	red["socialist"] = true
+	red["patron"] = "eastern"
+	for r in eastern:
+		_give(r, red)
+	loser["name"] = "West " + old_name
+	loser["patron"] = "western"
+	loser["twin"] = red["id"]
+	red["twin"] = loser["id"]
+	loser["divided"] = year
+	red["divided"] = year
+	h.settlement = {"kind": "divided", "polity": loser["id"], "twin": red["id"], "year": year, "name": old_name}
+	_event(year, "settlement", 3, "%s was divided by the victors. %s, in the west, was placed under the protection of %s; %s, in the east, under %s. %s died in the ruins of the old capital." % [
+			old_name, loser["name"], west["name"], red["name"], east["name"], ruler], [loser["id"], red["id"], west["id"], east["id"]], [])
 
 
 func _choose_superpowers(year: int, winners: Array) -> void:

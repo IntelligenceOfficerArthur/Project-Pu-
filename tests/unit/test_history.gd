@@ -145,3 +145,19 @@ func test_some_1978_people_descend_from_history() -> void:
 				found = true
 				assert_true(c.heritage.begins_with("Of the house of") or c.heritage.begins_with("A descendant of"), c.heritage)
 	assert_true(found, "someone in 1978 has a famous ancestor")
+
+
+func test_every_history_has_a_second_great_war_and_a_settlement() -> void:
+	var kinds := {}
+	for seed_value in range(1, 13):
+		var h := _history(seed_value)
+		var settled := h.events.filter(func(e: Dictionary) -> bool: return e["kind"] == "settlement")
+		assert_eq(settled.size(), 1, "seed %d: one post-war settlement" % seed_value)
+		kinds[str(h.settlement.get("kind", ""))] = true
+		if h.settlement.get("kind") == "divided":
+			var west := h.polity(str(h.settlement["polity"]))
+			var east := h.polity(str(h.settlement["twin"]))
+			assert_eq(west["patron"], "western")
+			assert_eq(east["patron"], "eastern")
+			assert_eq(west["people"], east["people"], "one people, two states")
+	assert_true(kinds.has("divided"), "division happens in some worlds")

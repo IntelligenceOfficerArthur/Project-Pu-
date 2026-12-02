@@ -244,6 +244,8 @@ func _regime_from_history(p: Dictionary) -> String:
 ## Socialist states lean East; former colonies mostly stay non-aligned; the
 ## rest follow their people's culture.
 func _bloc_from_history(p: Dictionary, history: History) -> String:
+	if str(p.get("patron", "")) != "":
+		return str(p["patron"])   # set by the post-war settlement
 	if p["government"] == "peoples_republic":
 		return "eastern" if rng.chance(0.85) else "non_aligned"
 	if str(p["colonial_master"]) != "":

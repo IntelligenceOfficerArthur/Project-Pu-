@@ -324,6 +324,10 @@ static func country_history(c: Country) -> String:
 		lines.append("Formerly ruled by %s; independent since %d." % [p["colonial_master"], int(p["independence_year"])])
 	elif int(p["independence_year"]) > 0:
 		lines.append("Independent since %d." % int(p["independence_year"]))
+	if str(p.get("twin", "")) != "":
+		lines.append("Divided after the Second Great War, in %d. The other half: %s." % [int(p.get("divided", 0)), history.polity(str(p["twin"])).get("name", "?")])
+	if p.get("disarmed", false):
+		lines.append("Occupied after the Second Great War and left neutral, without an army.")
 	if not p["revolutions"].is_empty():
 		lines.append("Revolutions: %s." % ", ".join(Array(p["revolutions"]).map(func(y: Variant) -> String: return str(int(y)))))
 	var coups: Array = Array(p["coup_years"])

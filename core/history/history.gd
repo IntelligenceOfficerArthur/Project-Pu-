@@ -29,6 +29,11 @@ var events: Array[Dictionary] = []
 var superpowers: Dictionary = {}
 
 
+## The fate of the greatest defeated power after the Second Great War:
+## {kind: "divided" | "neutralised" | "dismembered", polity, twin?, year, name?}
+var settlement: Dictionary = {}
+
+
 func alive_polities() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for p: Dictionary in polities.values():
@@ -85,6 +90,7 @@ func to_dict() -> Dictionary:
 		"provinces": prov, "polities": polities.values().duplicate(true),
 		"events": events.duplicate(true), "superpowers": superpowers.duplicate(),
 		"peoples": peoples.values().duplicate(true), "figures": figures.values().duplicate(true),
+		"settlement": settlement.duplicate(),
 	}
 
 
@@ -120,6 +126,7 @@ static func from_dict(d: Dictionary) -> History:
 	for key in h.provinces:
 		h.provinces[key]["oppression"] = float(h.provinces[key].get("oppression", 0.0))
 		h.provinces[key]["uprisings"] = int(h.provinces[key].get("uprisings", 0))
+	h.settlement = d.get("settlement", {})
 	var sp: Dictionary = d.get("superpowers", {})
 	for key in sp:
 		h.superpowers[str(key)] = str(sp[key])

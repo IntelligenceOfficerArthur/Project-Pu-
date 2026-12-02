@@ -67,6 +67,8 @@ static func traits_for(c: Country, world: World, data: DataRegistry) -> Array[St
 		ids.append("shaky_government")
 	if old_enemy(c, world) != "":
 		ids.append("old_enemy")
+	if not p.is_empty() and str(p.get("twin", "")) != "":
+		ids.append("divided_nation")
 	return ids.filter(func(id: String) -> bool: return not data.get_entry("country_traits", id).is_empty())
 
 

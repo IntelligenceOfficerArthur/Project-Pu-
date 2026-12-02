@@ -128,6 +128,7 @@ func _start(new_session: GameSession) -> void:
 	CountryProfile.apply(session, Data.registry)
 	opportunities.refill_warrants()
 	StartingKnowledge.apply(session, Data.registry)
+	stations.found_starting_section()
 	actors.initialize()
 	agenda.start_new_agenda()
 	EventBus.game_started.emit(session.seed_value)

@@ -186,6 +186,33 @@ func open_station(country_id: String, size: int, aggression: int, chief_id: Stri
 	return station
 
 
+## At the start of a game the agency already has one section at work in its own
+## country: a small station, moderately aggressive, under a chief who has been
+## there for some time (his network is partly built). Free of charge.
+const STARTING_SIZE := 1
+const STARTING_AGGRESSION := 4
+const STARTING_NETWORK := 30.0
+
+
+func found_starting_section() -> Dictionary:
+	var world := sim.session.world
+	if not all_stations().is_empty() or world.home_country() == null:
+		return {}
+	offer_candidates()
+	var chief_id := str(candidates()[0])
+	var st := _s()
+	var id := int(st["next_id"])
+	st["next_id"] = id + 1
+	var station := {"id": id, "country_id": world.home_country_id, "chief_id": "", "size": STARTING_SIZE,
+			"aggression": STARTING_AGGRESSION, "opened": sim.session.tick, "chief_since": sim.session.tick,
+			"network": STARTING_NETWORK, "embezzling": false, "log": []}
+	st["stations"][str(id)] = station
+	_assign(station, chief_id)
+	_log(station, "The section was already at work when the agency was founded.")
+	stations_changed.emit()
+	return station
+
+
 func _assign(station: Dictionary, chief_id: String) -> void:
 	var world := sim.session.world
 	if candidates().has(chief_id):

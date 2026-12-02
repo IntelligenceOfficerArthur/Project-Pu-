@@ -1078,8 +1078,17 @@ counter-intelligence). Moving a chief means starting his network again.
 - **Chiefs' own lives:** greedy ones may start embezzling (hidden; money quietly goes),
   disloyal ones posted with a hostile power may defect, force-prone ones at aggressiveness
   8+ may go rogue (an incident, -5 trust), and long or ambitious postings end in resignation.
-- **UI:** Desk "Stations" page; station buttons under country briefs; dark-blue station
-  pins on the map; the map's country panel says whether we have a station there.
+- **The starting section:** every new game begins with one section already at work in the
+  home country: a small station, aggressiveness 4, under a generated Section Chief (with the
+  hidden skills analysis, tradecraft, management and nerve), network already at 30 of 100
+  ("growing"), free of charge (`StationSystem.found_starting_section`).
+- **UI:** Desk "Stations" page; station buttons under country briefs; the map's country panel
+  says whether we have a station there. On the map each station is a **pin on the country's
+  capital**: a dark-blue drop with a white eye, one to three dots for its size (greyed when a
+  deputy runs it), and a tag ("OUR SECTION · Colonel X" at home, "STATION · ..." abroad) whose
+  tooltip gives size, network and aggressiveness; clicking it opens the Stations page.
+- The chief-choice panel scrolls and never grows taller than the window (each candidate is
+  wrapped text with its own "Choose" button).
 - Not yet: balance tuning against the reviews, home-station provinces, targets.
 
 ## 16. Balance pass, 1949 start (10 worlds x 5 years, `tools/balance_sim.gd`)

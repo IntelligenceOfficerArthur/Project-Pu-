@@ -11,6 +11,9 @@ var _candidates: Array[Dictionary] = []
 var _selected := 0
 var _view: DocumentView
 var _buttons: Array[Button] = []
+var _list: VBoxContainer
+var _status: Label
+var _take: Button
 
 
 func _ready() -> void:
@@ -37,25 +40,26 @@ func _ready() -> void:
 	side.add_child(_label("Several governments have offered you the post of Director of their intelligence service. Read the dossiers and choose one.", 15, DESK_LIGHT))
 	side.add_child(HSeparator.new())
 
-	_candidates = GameState.prepare_new_game(PhaseManager.pending_seed)
-	for i in _candidates.size():
-		var c: Country = _candidates[i]["country"]
-		var b := Button.new()
-		b.text = "%s\n%s" % [c.name, Data.get_entry("regime_types", c.regime_type).get("name", c.regime_type)]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 56)
-		b.pressed.connect(_select.bind(i))
-		side.add_child(b)
-		_buttons.append(b)
+	# The list of countries goes here once the world is ready.
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 10)
+	side.add_child(_list)
+	_status = _label("Preparing the world: five hundred years of history...", 14, DESK_LIGHT)
+	_list.add_child(_status)
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(spacer)
-	var take := Button.new()
-	take.text = "Accept the post"
-	take.custom_minimum_size = Vector2(0, 48)
-	take.pressed.connect(_accept)
-	side.add_child(take)
+	_take = Button.new()
+	_take.text = "Accept the post"
+	_take.custom_minimum_size = Vector2(0, 48)
+	_take.disabled = true
+	_take.pressed.connect(_accept)
+	side.add_child(_take)
+	var other := Button.new()
+	other.text = "Try another world"
+	other.pressed.connect(func() -> void: _prepare(-1))
+	side.add_child(other)
 	var back := Button.new()
 	back.text = "Back"
 	back.pressed.connect(PhaseManager.return_to_main_menu)
@@ -63,6 +67,36 @@ func _ready() -> void:
 
 	_view = DocumentView.new()
 	root.add_child(_view)
+	_prepare(PhaseManager.pending_seed)
+
+
+## Generates the world after the screen has been drawn, so the player sees
+## that something is happening (it takes a moment).
+func _prepare(seed_value: int) -> void:
+	_take.disabled = true
+	for b in _buttons:
+		b.queue_free()
+	_buttons.clear()
+	_candidates = []
+	_status.text = "Preparing the world: five hundred years of history..."
+	_status.visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_candidates = GameState.prepare_new_game(seed_value)
+	if _candidates.is_empty():
+		_status.text = "No government in this world needs a Director. Try another world."
+		return
+	_status.visible = false
+	for i in _candidates.size():
+		var c: Country = _candidates[i]["country"]
+		var b := Button.new()
+		b.text = "%s\n%s" % [c.name, Data.get_entry("regime_types", c.regime_type).get("name", c.regime_type)]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 56)
+		b.pressed.connect(_select.bind(i))
+		_list.add_child(b)
+		_buttons.append(b)
+	_take.disabled = false
 	_select(0)
 
 

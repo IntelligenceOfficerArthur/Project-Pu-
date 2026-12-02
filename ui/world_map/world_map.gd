@@ -609,18 +609,31 @@ func _rebuild_markers() -> void:
 			var region := _map.region(country.map_index) if country != null else {}
 			if region.is_empty():
 				continue
-			var pin := ColorRect.new()
-			pin.color = Color("#1d3f6e")
-			pin.size = Vector2(12, 12)
+			var pin := StationPin.new()
+			pin.size_level = int(st["size"])
+			pin.deputy = str(st["chief_id"]) == ""
 			pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_marker_layer.add_child(pin)
-			var tag := Label.new()
-			tag.text = "Station"
+			var chief: Character = session.world.get_character(str(st["chief_id"]))
+			var tag := Button.new()
+			tag.text = "%s · %s" % ["OUR SECTION" if country.id == session.world.home_country_id else "STATION",
+					chief.display_name() if chief != null else "a deputy"]
+			tag.tooltip_text = "%s station in %s: %s, aggressiveness %d of 10. Click to open the station's file." % [
+					StationSystem.size_words(int(st["size"])).capitalize(), country.name,
+					StationSystem.network_words(float(st["network"])), int(st["aggression"])]
 			tag.add_theme_font_size_override("font_size", 11)
-			tag.add_theme_color_override("font_color", Color("#1d3f6e"))
-			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var tag_style := StyleBoxFlat.new()
+			tag_style.bg_color = Color(0.93, 0.90, 0.82, 0.92)
+			tag_style.border_color = StationPin.COLOUR
+			tag_style.set_border_width_all(1)
+			tag_style.set_content_margin_all(3)
+			for state in ["normal", "hover", "pressed", "focus"]:
+				tag.add_theme_stylebox_override(state, tag_style)
+			for colour in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				tag.add_theme_color_override(colour, StationPin.COLOUR)
+			tag.pressed.connect(func() -> void: PhaseManager.open_desk({"kind": "stations", "id": ""}))
 			_marker_layer.add_child(tag)
-			_markers.append({"control": tag, "dot": pin, "world": _uv_to_world(region["label"]) + Vector3(0.05, 0, 0.04), "stack": -1})
+			_markers.append({"control": tag, "dot": pin, "world": _uv_to_world(region["label"]), "stack": -1})
 	_place_markers()
 
 
@@ -641,12 +654,13 @@ func _place_markers() -> void:
 		if not on_screen:
 			continue
 		var p := _camera.unproject_position(world)
-		dot.position = p - Vector2(5, 5)
 		var note_size := note.get_combined_minimum_size()
 		note.size = note_size
-		if int(m["stack"]) < 0:   # a station pin: label to the right
-			note.position = p + Vector2(10, -8)
+		if int(m["stack"]) < 0:   # a station pin: its point on the capital, the tag to the right
+			dot.position = p - Vector2(StationPin.WIDTH / 2.0, StationPin.HEIGHT)
+			note.position = p + Vector2(StationPin.WIDTH / 2.0 + 4, -StationPin.HEIGHT - 2)
 			continue
+		dot.position = p - Vector2(5, 5)
 		note.position = p - Vector2(note_size.x / 2.0, note_size.y + 10 + int(m["stack"]) * (note_size.y + 4))
 
 
@@ -804,3 +818,36 @@ func _show_directive(on: bool) -> void:
 func _toggle_directive() -> void:
 	var open := _directive_view != null and (_directive_view.get_parent().get_parent() as Control).visible
 	_show_directive(not open)
+
+
+## A map pin for one of our stations: a dark blue drop with a white eye, its
+## point on the capital, and one to three dots below for the station's size.
+class StationPin extends Control:
+	const COLOUR := Color("#1d3f6e")
+	const WIDTH := 18.0
+	const HEIGHT := 30.0
+	var size_level := 1
+	var deputy := false
+
+	func _init() -> void:
+		size = Vector2(WIDTH, HEIGHT + 8)
+
+	func _draw() -> void:
+		var r := WIDTH / 2.0
+		var head := Vector2(r, r)
+		var colour := COLOUR if not deputy else COLOUR.lerp(Color(0.5, 0.5, 0.5), 0.5)
+		# Shadow, outline, body: a circle with a point down to the capital.
+		var body := PackedVector2Array([Vector2(r - r * 0.72, r + r * 0.65), Vector2(r, HEIGHT), Vector2(r + r * 0.72, r + r * 0.65)])
+		draw_circle(head + Vector2(1.5, 1.5), r, Color(0, 0, 0, 0.35))
+		draw_colored_polygon(PackedVector2Array([body[0] + Vector2(1.5, 1.5), body[1] + Vector2(1.5, 0), body[2] + Vector2(1.5, 1.5)]), Color(0, 0, 0, 0.35))
+		draw_circle(head, r + 1.5, Color.WHITE)
+		draw_colored_polygon(PackedVector2Array([body[0] + Vector2(-1.5, 0), body[1] + Vector2(0, 1.5), body[2] + Vector2(1.5, 0)]), Color.WHITE)
+		draw_circle(head, r, colour)
+		draw_colored_polygon(body, colour)
+		# The eye.
+		draw_circle(head, r * 0.55, Color.WHITE)
+		draw_circle(head, r * 0.28, colour)
+		# Size: one to three dots under the point.
+		for i in size_level:
+			var x := r + (i - (size_level - 1) / 2.0) * 6.0
+			draw_circle(Vector2(x, HEIGHT + 4), 2.2, colour)

@@ -107,3 +107,26 @@ func test_stations_survive_save_and_load() -> void:
 	stations.open_station(_abroad(session).id, 2, 4, stations.offer_candidates()[2])
 	var loaded := GameSession.from_dict(JSON.parse_string(JSON.stringify(session.to_dict())))
 	assert_eq(loaded.stations["stations"].size(), 1)
+
+
+func test_the_agency_starts_with_one_section_at_home() -> void:
+	var g := _game(5)
+	var session: GameSession = g[0]
+	var stations: StationSystem = g[2]
+	var before := session.service.money
+	var s := stations.found_starting_section()
+	assert_false(s.is_empty(), "a section is at work from the start")
+	assert_eq(s["country_id"], session.world.home_country_id, "in the home country")
+	assert_eq(session.service.money, before, "free of charge")
+	assert_true(float(s["network"]) > 0.0, "with part of its network already built")
+	var chief := session.world.get_character(str(s["chief_id"]))
+	assert_true(chief != null and chief.status == "active", "under a Section Chief")
+	for skill in ["analysis", "tradecraft", "management", "nerve"]:
+		assert_true(chief.attributes.has(skill), "the chief has %s" % skill)
+	assert_true(stations.found_starting_section().is_empty(), "only once")
+
+
+func test_a_new_game_has_the_starting_section() -> void:
+	GameState.new_game(9)
+	assert_eq(GameState.stations.all_stations().size(), 1)
+	assert_eq(GameState.stations.all_stations()[0]["country_id"], GameState.session.world.home_country_id)

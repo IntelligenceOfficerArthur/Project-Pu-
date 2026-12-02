@@ -612,11 +612,15 @@ func _open_station_panel(country: Country, station_id: int) -> void:
 	style.set_content_margin_all(16)
 	_station_panel.add_theme_stylebox_override("panel", style)
 	add_child(_station_panel)
-	_station_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_station_panel.custom_minimum_size = Vector2(720, 0)
+	# A scroll box no taller than the window, so the panel always fits.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(740, mini(640, int(get_viewport_rect().size.y) - 120))
+	_station_panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
-	_station_panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	var ink := Color("#22201c")
 	var title := Label.new()
 	title.text = ("A NEW STATION IN %s" if station_id < 0 else "A NEW SECTION CHIEF FOR %s") % country.name.to_upper()
@@ -657,11 +661,21 @@ func _open_station_panel(country: Country, station_id: int) -> void:
 		var c := GameState.session.world.get_character(str(id))
 		if c == null:
 			continue
+		# The summary as wrapped text with its own button: a Button that wraps
+		# its text measures itself far too tall.
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var text := Label.new()
+		text.text = system.chief_summary(c)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size = Vector2(560, 0)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_color_override("font_color", ink)
+		row.add_child(text)
 		var b := Button.new()
-		b.text = system.chief_summary(c)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(680, 0)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.text = "Choose"
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(b)
 		var chief_id := str(id)
 		b.pressed.connect(func() -> void:
 			var ok := false
@@ -679,7 +693,8 @@ func _open_station_panel(country: Country, station_id: int) -> void:
 				_station_panel = null
 				_refresh_service()
 				_refresh_document())
-		box.add_child(b)
+		box.add_child(row)
+		box.add_child(HSeparator.new())
 	var cancel := Button.new()
 	cancel.text = "Cancel"
 	cancel.pressed.connect(func() -> void:

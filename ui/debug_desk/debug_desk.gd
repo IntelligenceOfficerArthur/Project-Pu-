@@ -445,6 +445,8 @@ func _refresh_order_bar() -> void:
 				person = subject
 		"country":
 			_station_buttons(world.get_country(_shown["id"]))
+		"stations":
+			_section_buttons()
 		"character":
 			person = world.get_character(_shown["id"])
 		"group":
@@ -456,7 +458,10 @@ func _refresh_order_bar() -> void:
 					if r.get("kind", "") == "intel" and (str(r.get("sign", "")) != "" or r.get("confirmed", false)):
 						_add_order_button("reexamine", blocker, actions.cost_for("reexamine"),
 								func() -> void: _give_order(actions.reexamine(r), "Re-examine the source"))
-	if person == null or person.id == world.player_character_id or person.country_id != world.home_country_id:
+	if person == null or person.id == world.player_character_id:
+		return
+	_investigate_buttons(person)
+	if person.country_id != world.home_country_id:
 		return
 	for action_id in ["arrest", "turn", "warn"]:
 		var blocker := actions.person_blocker(action_id, person)
@@ -466,6 +471,31 @@ func _refresh_order_bar() -> void:
 		var id: String = action_id
 		_add_order_button(id, blocker, actions.cost_for(id, person),
 				func() -> void: _give_order(actions.order_against(id, person), order_name))
+
+
+## Put a section on this person: it investigates him, travelling to his
+## country's capital first if it is elsewhere.
+func _investigate_buttons(person: Character) -> void:
+	var sections: SectionSystem = GameState.sections
+	var country := GameState.session.world.get_country(person.country_id)
+	if sections == null or country == null:
+		return
+	for s: Dictionary in sections.all_sections():
+		if str(s["target_id"]) == person.id:
+			continue
+		var section_id := int(s["id"])
+		var here: bool = s["country_id"] == country.id and not sections.travelling(s)
+		var days := 0 if here else sections.travel_days(int(s["region"]), country.map_index)
+		var b := Button.new()
+		b.text = "%s: investigate him%s" % [s["name"], "" if here else " (%d days away)" % days]
+		b.tooltip_text = "The section watches %s closely: reports on him, and signs if he hides something." % person.display_name()
+		b.pressed.connect(func() -> void:
+			if not here:
+				sections.order_move(section_id, country.map_index)
+			sections.set_mission(section_id, "investigation", person.id)
+			_status_label.text = "The %s is on %s." % [s["name"], person.display_name()]
+			_refresh_document())
+		_order_bar.add_child(b)
 
 
 func _add_order_button(action_id: String, blocker: String, cost: Dictionary, callback: Callable) -> void:
@@ -566,7 +596,7 @@ func _station_buttons(country: Country) -> void:
 	var system: StationSystem = GameState.stations
 	var s := system.station_in(country.id)
 	if s.is_empty():
-		_small_button("Open a station in %s..." % country.name, _open_station_panel.bind(country, -1))
+		_small_button("Open a station in %s..." % country.name, _open_station_panel.bind(country))
 		return
 	var id := int(s["id"])
 	var size := int(s["size"])
@@ -586,22 +616,22 @@ func _station_buttons(country: Country) -> void:
 	_small_button("Aggressiveness + (now %d)" % aggr, func() -> void:
 		system.set_posture(id, size, aggr + 1)
 		redo.call(), aggr >= 10)
-	if str(s["chief_id"]) != "":
-		_small_button("Recall the Section Chief", func() -> void:
-			system.recall(id)
-			redo.call())
-	else:
-		_small_button("Send a Section Chief...", _open_station_panel.bind(country, id))
 	_small_button("Close the station", func() -> void:
 		system.close_station(id)
 		redo.call())
 
 
-## Choose a Section Chief (and, for a new station, its size and aggressiveness).
-func _open_station_panel(country: Country, station_id: int) -> void:
-	var system: StationSystem = GameState.stations
-	if system.candidates().is_empty():
-		system.offer_candidates()
+## Under the Stations page: raise a section, or give a leaderless one a chief.
+func _section_buttons() -> void:
+	var sections: SectionSystem = GameState.sections
+	_small_button("Raise a new section (%s)..." % ServiceText.millions(SectionSystem.RAISE_COST), _open_chief_panel.bind(-1))
+	for s: Dictionary in sections.all_sections():
+		if str(s["chief_id"]) == "":
+			_small_button("A chief for the %s..." % s["name"], _open_chief_panel.bind(int(s["id"])))
+
+
+## A centred panel in a scroll box no taller than the window.
+func _new_panel(title_text: String) -> VBoxContainer:
 	if _station_panel != null:
 		_station_panel.queue_free()
 	_station_panel = PanelContainer.new()
@@ -612,52 +642,105 @@ func _open_station_panel(country: Country, station_id: int) -> void:
 	style.set_content_margin_all(16)
 	_station_panel.add_theme_stylebox_override("panel", style)
 	add_child(_station_panel)
-	# A scroll box no taller than the window, so the panel always fits.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(740, mini(640, int(get_viewport_rect().size.y) - 120))
+	scroll.custom_minimum_size = Vector2(740, mini(560, int(get_viewport_rect().size.y) - 120))
 	_station_panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	var ink := Color("#22201c")
 	var title := Label.new()
-	title.text = ("A NEW STATION IN %s" if station_id < 0 else "A NEW SECTION CHIEF FOR %s") % country.name.to_upper()
+	title.text = title_text
 	title.add_theme_color_override("font_color", Palette.ACCENT)
 	box.add_child(title)
+	return box
+
+
+func _close_panel_button(box: VBoxContainer) -> void:
+	var cancel := Button.new()
+	cancel.text = "Cancel"
+	cancel.pressed.connect(func() -> void:
+		_station_panel.queue_free()
+		_station_panel = null)
+	box.add_child(cancel)
+	_station_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+
+func _panel_done(text: String) -> void:
+	_status_label.text = text
+	_station_panel.queue_free()
+	_station_panel = null
+	_refresh_service()
+	_refresh_document()
+
+
+## A new station: its size and aggressiveness.
+func _open_station_panel(country: Country) -> void:
+	var system: StationSystem = GameState.stations
+	var box := _new_panel("A NEW STATION IN %s" % country.name.to_upper())
+	var ink := Color("#22201c")
 	var size_state := [2]
 	var aggr_state := [5]
 	var info := Label.new()
 	info.add_theme_color_override("font_color", ink)
-	if station_id < 0:
-		var size_row := HBoxContainer.new()
-		box.add_child(size_row)
-		for n in [1, 2, 3]:
-			var b := Button.new()
-			b.text = "%s (%s, %d h/week)" % [StationSystem.size_words(n), ServiceText.millions(int(system.open_cost(country.id, n)["money"])), StationSystem.MAN_HOURS[n]]
-			b.pressed.connect(func() -> void:
-				size_state[0] = n
-				info.text = "Size: %s · aggressiveness %d of 10" % [StationSystem.size_words(size_state[0]), aggr_state[0]])
-			size_row.add_child(b)
-		var slider := HSlider.new()
-		slider.min_value = 1
-		slider.max_value = 10
-		slider.step = 1
-		slider.value = 5
-		slider.custom_minimum_size = Vector2(300, 24)
-		slider.value_changed.connect(func(v: float) -> void:
-			aggr_state[0] = int(v)
-			info.text = "Size: %s · aggressiveness %d of 10" % [StationSystem.size_words(size_state[0]), aggr_state[0]])
-		box.add_child(slider)
-		info.text = "Size: medium · aggressiveness 5 of 10   (more aggressive: more results, more risk)"
-		box.add_child(info)
+	var describe := func() -> void:
+		info.text = "Size: %s (%s to open) · aggressiveness %d of 10   (more aggressive: more results, more risk)" % [
+				StationSystem.size_words(size_state[0]), ServiceText.millions(int(system.open_cost(country.id, size_state[0])["money"])), aggr_state[0]]
+	var size_row := HBoxContainer.new()
+	box.add_child(size_row)
+	for n in [1, 2, 3]:
+		var b := Button.new()
+		b.text = "%s (%s, %d h/week)" % [StationSystem.size_words(n), ServiceText.millions(int(system.open_cost(country.id, n)["money"])), StationSystem.MAN_HOURS[n]]
+		b.pressed.connect(func() -> void:
+			size_state[0] = n
+			describe.call())
+		size_row.add_child(b)
+	var slider := HSlider.new()
+	slider.min_value = 1
+	slider.max_value = 10
+	slider.step = 1
+	slider.value = 5
+	slider.custom_minimum_size = Vector2(300, 24)
+	slider.value_changed.connect(func(v: float) -> void:
+		aggr_state[0] = int(v)
+		describe.call())
+	box.add_child(slider)
+	describe.call()
+	box.add_child(info)
 	var hint := Label.new()
-	hint.text = "Choose the Section Chief. He brings his officers; his informers he must build there, in time."
+	hint.text = "A career head of station runs it; its informers grow month by month. Our sections work better in a country where we have a station."
 	hint.add_theme_color_override("font_color", ink)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(hint)
-	for id in system.candidates() + system.reserve():
+	var open := Button.new()
+	open.text = "Open the station"
+	open.pressed.connect(func() -> void:
+		var why := system.open_blocker(country.id, size_state[0])
+		if why != "":
+			_status_label.text = why
+			return
+		system.open_station(country.id, size_state[0], aggr_state[0])
+		_panel_done("A station is opened in %s." % country.name))
+	box.add_child(open)
+	_close_panel_button(box)
+
+
+## Choose a Section Chief: for a new section (-1) or one run by its deputy.
+func _open_chief_panel(section_id: int) -> void:
+	var sections: SectionSystem = GameState.sections
+	if sections.candidates().is_empty():
+		sections.offer_candidates()
+	var section := sections.get_section(section_id)
+	var box := _new_panel("A NEW SECTION" if section.is_empty() else "A NEW CHIEF FOR THE %s" % str(section["name"]).to_upper())
+	var ink := Color("#22201c")
+	var hint := Label.new()
+	hint.text = "Choose the Section Chief. He brings his officers; what he is worth, we will learn from his work." \
+			+ (" The section forms in the capital." if section.is_empty() else "")
+	hint.add_theme_color_override("font_color", ink)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(hint)
+	for id in sections.candidates():
 		var c := GameState.session.world.get_character(str(id))
 		if c == null:
 			continue
@@ -666,7 +749,7 @@ func _open_station_panel(country: Country, station_id: int) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		var text := Label.new()
-		text.text = system.chief_summary(c)
+		text.text = sections.chief_summary(c)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size = Vector2(560, 0)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -678,27 +761,15 @@ func _open_station_panel(country: Country, station_id: int) -> void:
 		row.add_child(b)
 		var chief_id := str(id)
 		b.pressed.connect(func() -> void:
-			var ok := false
-			if station_id < 0:
-				var why := system.open_blocker(country.id, size_state[0], chief_id)
+			if section.is_empty():
+				var why := sections.raise_blocker(chief_id)
 				if why != "":
 					_status_label.text = why
 					return
-				ok = not system.open_station(country.id, size_state[0], aggr_state[0], chief_id).is_empty()
-			else:
-				ok = system.send_chief(station_id, chief_id)
-			if ok:
-				_status_label.text = "Done: %s is posted to %s." % [c.display_name(), country.name]
-				_station_panel.queue_free()
-				_station_panel = null
-				_refresh_service()
-				_refresh_document())
+				var raised := sections.raise_section(chief_id)
+				_panel_done("The %s is formed under %s." % [raised["name"], c.display_name()])
+			elif sections.appoint_chief(section_id, chief_id):
+				_panel_done("%s takes command of the %s." % [c.display_name(), section["name"]]))
 		box.add_child(row)
 		box.add_child(HSeparator.new())
-	var cancel := Button.new()
-	cancel.text = "Cancel"
-	cancel.pressed.connect(func() -> void:
-		_station_panel.queue_free()
-		_station_panel = null)
-	box.add_child(cancel)
-	_station_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	_close_panel_button(box)

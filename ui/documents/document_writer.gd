@@ -571,41 +571,47 @@ static func agency_document() -> Dictionary:
 static func stations_document() -> Dictionary:
 	var session: GameSession = GameState.session
 	var system: StationSystem = GameState.stations
+	var sections: SectionSystem = GameState.sections
 	var world := session.world
 	var lines: Array[String] = []
+	lines.append("[b]INTELLIGENCE SECTIONS[/b]  [i](select one on the map, then click a province to send it)[/i]")
+	for s: Dictionary in sections.all_sections():
+		var chief := world.get_character(str(s["chief_id"]))
+		lines.append("[b]%s[/b], under %s: %s." % [s["name"],
+				chief.display_name() if chief != null else "its deputy (no Section Chief)", sections.status_line(s)])
+		if GameState.debug_reveal:
+			lines.append("[color=%s]DEBUG: familiarity %.0f, effectiveness %.2f, embezzling %s[/color]" % [DEBUG_COLOR,
+					float(s["familiarity"]), sections.effectiveness(s, "analysis"), str(s.get("embezzling", false))])
+	if sections.all_sections().is_empty():
+		lines.append("[i]No sections. Raise one from the Stations page.[/i]")
+	lines.append("")
+	lines.append("[b]STATIONS[/b]")
 	var list := system.all_stations()
 	if list.is_empty():
 		lines.append("[i]The agency has no stations yet. Open one from any country's brief.[/i]")
 	for s: Dictionary in list:
 		var country := world.get_country(s["country_id"])
-		var chief := world.get_character(str(s["chief_id"]))
-		lines.append("[b]%s[/b]: %s station, aggressiveness %d of 10." % [country.name, StationSystem.size_words(int(s["size"])), int(s["aggression"])])
-		lines.append("Led by %s. Network: %s. Upkeep %s a month." % [
-				chief.display_name() if chief != null else "the deputy (no Section Chief)",
+		lines.append("[b]%s[/b]: %s station, aggressiveness %d of 10. Network: %s. Upkeep %s a month." % [country.name,
+				StationSystem.size_words(int(s["size"])), int(s["aggression"]),
 				StationSystem.network_words(float(s["network"])), ServiceText.millions(system.upkeep(s))])
 		if GameState.debug_reveal:
-			lines.append("[color=%s]DEBUG: network %.0f, embezzling %s[/color]" % [DEBUG_COLOR, float(s["network"]), str(s.get("embezzling", false))])
-		lines.append("")
-	if not system.reserve().is_empty():
-		lines.append("[b]SECTION CHIEFS AT HOME, WAITING FOR A POSTING[/b]")
-		for id in system.reserve():
-			var c := world.get_character(str(id))
-			if c != null:
-				lines.append(system.chief_summary(c))
+			lines.append("[color=%s]DEBUG: network %.0f[/color]" % [DEBUG_COLOR, float(s["network"])])
 	return {
 		"classification": "TOP SECRET", "file": "STATIONS", "date": session.date.format_long(),
-		"title": "Our stations", "subject": "Stations and Section Chiefs", "body": "\n".join(lines),
+		"title": "Sections and stations", "subject": "Our people in the field", "body": "\n".join(lines),
 		"signature": "Foreign Operations Directorate",
 	}
 
 
 static func station_line(c: Country) -> String:
+	var parts: Array[String] = []
 	var s: Dictionary = GameState.stations.station_in(c.id)
-	if s.is_empty():
-		return ""
-	var chief := GameState.session.world.get_character(str(s["chief_id"]))
-	return "Our station: %s, aggressiveness %d/10, led by %s; network %s." % [StationSystem.size_words(int(s["size"])), int(s["aggression"]),
-			chief.display_name() if chief != null else "the deputy", StationSystem.network_words(float(s["network"]))]
+	if not s.is_empty():
+		parts.append("Our station: %s, aggressiveness %d/10; network %s." % [StationSystem.size_words(int(s["size"])),
+				int(s["aggression"]), StationSystem.network_words(float(s["network"]))])
+	for sec: Dictionary in GameState.sections.sections_in(c.id):
+		parts.append("Our %s: %s." % [sec["name"], GameState.sections.status_line(sec)])
+	return " ".join(parts)
 
 
 # --- Case files --------------------------------------------------------------

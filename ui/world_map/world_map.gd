@@ -81,6 +81,7 @@ func _ready() -> void:
 	_build_marker_layer()
 	_build_overlay()
 	_build_actor_bar()
+	_build_section_panel()
 
 	EventBus.time_advanced.connect(func(_tick: int) -> void: _refresh_clock())
 	EventBus.speed_changed.connect(func(_speed: int, _paused: bool) -> void: _refresh_clock())
@@ -93,6 +94,8 @@ func _ready() -> void:
 	EventBus.dismissed.connect(func(_reason: String) -> void: _refresh_service())
 	EventBus.report_received.connect(func(_r: Dictionary) -> void: _rebuild_markers())
 	EventBus.threads_changed.connect(_rebuild_markers)
+	EventBus.threads_changed.connect(_refresh_section_panel)
+	EventBus.day_started.connect(func(_d: GameDate) -> void: _refresh_section_panel())
 	# A new directive, or a review, opens the dossier.
 	EventBus.agenda_set.connect(func(_a: Dictionary) -> void: _show_directive(true))
 	EventBus.review_completed.connect(func(_r: Dictionary) -> void: _show_directive(true))
@@ -296,6 +299,8 @@ func _on_map_input(event: InputEvent) -> void:
 					_dragging = false
 					if button.button_index == MOUSE_BUTTON_LEFT and _drag_moved < 6.0:
 						_select(_index_at(button.position))
+					elif button.button_index == MOUSE_BUTTON_RIGHT and _drag_moved < 6.0 and _selected_section >= 0:
+						_order_section_to(_index_at(button.position))
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:
@@ -329,6 +334,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.set_speed(key.keycode - KEY_0)
 		KEY_F12:
 			GameState.toggle_debug_reveal()
+		KEY_ESCAPE:
+			if _selected_section < 0:
+				return
+			_select_section(-1)
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -531,7 +540,13 @@ func _refresh_info() -> void:
 			situation,
 		])
 		return
-	_info.text = "\n".join([
+	var order_hint := ""
+	var moving := GameState.sections.get_section(_selected_section) if GameState.sections != null else {}
+	if not moving.is_empty() and _hovered_index > 0:
+		var days: int = GameState.sections.travel_days(int(moving["region"]), _hovered_index)
+		order_hint = "\n[color=#1d4a2a][b]Right-click: send the %s to %s (%d day%s).[/b][/color]" % [moving["name"],
+				GameState.sections.region_name(_hovered_index), days, "" if days == 1 else "s"]
+	_info.text = order_hint.strip_edges() + ("\n" if order_hint != "" else "") + "\n".join([
 		"[b][font_size=22]%s[/font_size][/b]%s" % [c.name, tags],
 		"Capital: %s" % c.capital,
 		"%s · %s" % [Data.get_entry("regime_types", c.regime_type).get("name", ""), Data.get_entry("blocs", c.bloc).get("name", "")],
@@ -552,6 +567,7 @@ const MAX_MARKERS := 8
 var _marker_layer: Control
 ## [{"control": Control, "dot": Control, "world": Vector3, "stack": int}]
 var _markers: Array = []
+var _section_markers: Array = []
 
 
 func _build_marker_layer() -> void:
@@ -562,6 +578,10 @@ func _build_marker_layer() -> void:
 
 
 func _rebuild_markers() -> void:
+	for m in _section_markers:
+		for key in ["control", "line", "flag"]:
+			if m.get(key) != null:
+				(m[key] as Node).queue_free()
 	for m in _markers:
 		(m["control"] as Control).queue_free()
 		(m["dot"] as Control).queue_free()
@@ -611,14 +631,11 @@ func _rebuild_markers() -> void:
 				continue
 			var pin := StationPin.new()
 			pin.size_level = int(st["size"])
-			pin.deputy = str(st["chief_id"]) == ""
 			pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_marker_layer.add_child(pin)
-			var chief: Character = session.world.get_character(str(st["chief_id"]))
 			var tag := Button.new()
-			tag.text = "%s · %s" % ["OUR SECTION" if country.id == session.world.home_country_id else "STATION",
-					chief.display_name() if chief != null else "a deputy"]
-			tag.tooltip_text = "%s station in %s: %s, aggressiveness %d of 10. Click to open the station's file." % [
+			tag.text = "STATION %s" % country.name.to_upper()
+			tag.tooltip_text = "%s station in %s: network %s, aggressiveness %d of 10. Click to open the stations page." % [
 					StationSystem.size_words(int(st["size"])).capitalize(), country.name,
 					StationSystem.network_words(float(st["network"])), int(st["aggression"])]
 			tag.add_theme_font_size_override("font_size", 11)
@@ -634,6 +651,38 @@ func _rebuild_markers() -> void:
 			tag.pressed.connect(func() -> void: PhaseManager.open_desk({"kind": "stations", "id": ""}))
 			_marker_layer.add_child(tag)
 			_markers.append({"control": tag, "dot": pin, "world": _uv_to_world(region["label"]), "stack": -1})
+	# Our sections: a counter on the province where each one is.
+	_section_markers.clear()
+	if GameState.sections != null:
+		var at_place := {}
+		for sec: Dictionary in GameState.sections.all_sections():
+			var region := _map.region(int(sec["region"]))
+			if region.is_empty():
+				continue
+			var stack := int(at_place.get(int(sec["region"]), 0))
+			at_place[int(sec["region"])] = stack + 1
+			var counter := _section_counter(sec)
+			_marker_layer.add_child(counter)
+			var entry := {"control": counter, "world": _uv_to_world(region["label"]), "stack": stack, "line": null}
+			if GameState.sections.travelling(sec):
+				var dest := _map.region(int(sec["destination"]))
+				var line := TravelLine.new()
+				line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				_marker_layer.add_child(line)
+				var flag := Label.new()
+				var days := ceili(float(int(sec["arrives"]) - GameState.session.tick) / GameSession.HOURS_PER_DAY)
+				flag.text = "%s: %d day%s" % [dest.get("name", "?"), days, "" if days == 1 else "s"]
+				flag.add_theme_font_size_override("font_size", 11)
+				flag.add_theme_color_override("font_color", SECTION_COLOUR)
+				flag.add_theme_color_override("font_outline_color", Color(0.95, 0.92, 0.85))
+				flag.add_theme_constant_override("outline_size", 4)
+				flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_marker_layer.add_child(flag)
+				entry["line"] = line
+				entry["flag"] = flag
+				entry["to"] = _uv_to_world(dest["label"])
+			_section_markers.append(entry)
 	_place_markers()
 
 
@@ -644,6 +693,24 @@ func _process(_delta: float) -> void:
 func _place_markers() -> void:
 	if _camera == null:
 		return
+	for m in _section_markers:
+		var counter: Control = m["control"]
+		var world: Vector3 = m["world"]
+		counter.visible = not _camera.is_position_behind(world)
+		var p := _camera.unproject_position(world)
+		var counter_size := counter.get_combined_minimum_size()
+		counter.size = counter_size
+		# Below the province's point (a station pin stands above it), stacked.
+		counter.position = p + Vector2(-counter_size.x / 2.0, 6 + int(m["stack"]) * (counter_size.y + 3))
+		if m["line"] != null:
+			var to := _camera.unproject_position(m["to"])
+			var line: TravelLine = m["line"]
+			line.from = p + Vector2(0, 6 + counter_size.y / 2.0)
+			line.to = to
+			line.queue_redraw()
+			var flag: Label = m["flag"]
+			flag.size = flag.get_combined_minimum_size()
+			flag.position = to + Vector2(-flag.size.x / 2.0, -flag.size.y - 4)
 	for m in _markers:
 		var note: Control = m["control"]
 		var dot: Control = m["dot"]
@@ -851,3 +918,143 @@ class StationPin extends Control:
 		for i in size_level:
 			var x := r + (i - (size_level - 1) / 2.0) * 6.0
 			draw_circle(Vector2(x, HEIGHT + 4), 2.2, colour)
+
+
+# --- Intelligence sections ---------------------------------------------------
+# Each section is a counter on its province. Click it to select it; then
+# right-click any province to send it there (it arrives after some days), and
+# choose its mission in the panel.
+
+const SECTION_COLOUR := Color("#1d4a2a")
+var _selected_section := -1
+var _section_panel: PanelContainer
+var _section_body: VBoxContainer
+
+
+func _section_counter(sec: Dictionary) -> Button:
+	var b := Button.new()
+	var selected := int(sec["id"]) == _selected_section
+	var deputy := str(sec["chief_id"]) == ""
+	b.text = "▣ %s%s" % [str(sec["name"]).trim_suffix(" Section"), " ›" if GameState.sections.travelling(sec) else ""]
+	b.tooltip_text = "%s: %s.\nClick to select; then right-click a province to send it there." % [sec["name"], GameState.sections.status_line(sec)]
+	b.add_theme_font_size_override("font_size", 11)
+	var style := StyleBoxFlat.new()
+	style.bg_color = SECTION_COLOUR if not deputy else SECTION_COLOUR.lerp(Color(0.45, 0.45, 0.45), 0.5)
+	style.border_color = Color("#f2d16b") if selected else Color.WHITE
+	style.set_border_width_all(2 if selected else 1)
+	style.set_content_margin_all(2)
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	style.shadow_color = Color(0, 0, 0, 0.4)
+	style.shadow_size = 2
+	for state in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(state, style)
+	for colour in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(colour, Color.WHITE)
+	var id := int(sec["id"])
+	b.pressed.connect(func() -> void: _select_section(-1 if _selected_section == id else id))
+	return b
+
+
+func _select_section(id: int) -> void:
+	_selected_section = id
+	_rebuild_markers()
+	_refresh_section_panel()
+	_refresh_info()
+
+
+func _order_section_to(index: int) -> void:
+	if index <= 0:
+		return
+	var days: int = GameState.sections.order_move(_selected_section, index)
+	if days < 0:
+		return
+	_rebuild_markers()
+	_refresh_section_panel()
+
+
+func _build_section_panel() -> void:
+	_section_panel = PanelContainer.new()
+	_section_panel.add_theme_stylebox_override("panel", _paper_style())
+	_section_panel.custom_minimum_size = Vector2(360, 0)
+	_section_panel.visible = false
+	add_child(_section_panel)
+	_section_body = VBoxContainer.new()
+	_section_body.add_theme_constant_override("separation", 6)
+	_section_panel.add_child(_section_body)
+
+
+func _refresh_section_panel() -> void:
+	if _section_panel == null:
+		return
+	for child in _section_body.get_children():
+		child.queue_free()
+	var sections: SectionSystem = GameState.sections
+	var sec: Dictionary = sections.get_section(_selected_section) if sections != null else {}
+	_section_panel.visible = not sec.is_empty()
+	if sec.is_empty():
+		return
+	var world: World = GameState.session.world
+	var chief := world.get_character(str(sec["chief_id"]))
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = true
+	text.custom_minimum_size = Vector2(340, 0)
+	text.add_theme_color_override("default_color", Color("#22201c"))
+	text.text = "\n".join([
+		"[b][font_size=18]%s[/font_size][/b]" % sec["name"],
+		"Section Chief: %s" % (chief.display_name() if chief != null else "[i]none; the deputy commands[/i]"),
+		"Now: %s." % sections.status_line(sec),
+		"[i]Right-click a province to send the section there.[/i]",
+	])
+	_section_body.add_child(text)
+	var row := HBoxContainer.new()
+	_section_body.add_child(row)
+	for m in [["counter_intelligence", "Counter-intelligence"], ["investigation", "Investigate"], ["none", "Stand by"]]:
+		var b := Button.new()
+		b.text = m[1]
+		b.toggle_mode = true
+		b.button_pressed = str(sec["mission"]) == m[0] and (m[0] != "investigation" or str(sec["target_id"]) == "")
+		b.tooltip_text = {
+			"counter_intelligence": "Hunt for foreign agents and plotters. Signs are noticed more easily and false leads are harder to plant; abroad, it shields our station.",
+			"investigation": "Work the country for leads and reports on its people. To focus on one person, open his file on the Desk.",
+			"none": "Lie low: no work, no risk.",
+		}[m[0]]
+		var mission: String = m[0]
+		var id := int(sec["id"])
+		b.pressed.connect(func() -> void:
+			sections.set_mission(id, mission)
+			_refresh_section_panel())
+		row.add_child(b)
+	if sections.travelling(sec):
+		var stop := Button.new()
+		stop.text = "Stay where it is"
+		var id := int(sec["id"])
+		stop.pressed.connect(func() -> void:
+			sections.cancel_move(id)
+			_rebuild_markers()
+			_refresh_section_panel())
+		_section_body.add_child(stop)
+	var close := Button.new()
+	close.text = "Done (Esc)"
+	close.pressed.connect(_select_section.bind(-1))
+	_section_body.add_child(close)
+	_place_section_panel.call_deferred()
+
+
+## Bottom right, just as tall as its contents.
+func _place_section_panel() -> void:
+	_section_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_section_panel.size = _section_panel.get_combined_minimum_size()
+	_section_panel.position = get_viewport_rect().size - _section_panel.size - Vector2(16, 16)
+
+
+## A dashed line from a travelling section to where it is going.
+class TravelLine extends Control:
+	var from := Vector2.ZERO
+	var to := Vector2.ZERO
+
+	func _draw() -> void:
+		draw_dashed_line(from, to, Color(1, 1, 1, 0.8), 4.0, 9.0)
+		draw_dashed_line(from, to, Color("#1d4a2a"), 2.0, 9.0)
+		draw_circle(to, 4.0, Color("#1d4a2a"))

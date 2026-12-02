@@ -22,6 +22,9 @@ var actions: ActionSystem = null
 var story: StorySystem = null
 var agency: AgencySystem = null
 var stations: StationSystem = null
+var sections: SectionSystem = null
+## The world map (provinces, distances), loaded once.
+var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
 ## Toggled with F12 in debug builds only; never shown to players otherwise.
 var debug_reveal: bool = false
@@ -116,7 +119,8 @@ func appoint_chief(character_id: String) -> bool:
 func _build(seed_value: int, home_history_id: String) -> GameSession:
 	var new_session := GameSession.new(seed_value)
 	# 500 years of history first; the world of 1978 is what survives of it.
-	var map := MapData.load_from()
+	if map == null:
+		map = MapData.load_from()
 	var history := HistoryGenerator.new(new_session.rng, Data.registry, map).generate()
 	var generator := WorldGenerator.new(new_session.rng, Data.registry)
 	new_session.world = generator.generate(new_session.date.year, 0, map, history, home_history_id)
@@ -128,7 +132,7 @@ func _start(new_session: GameSession) -> void:
 	CountryProfile.apply(session, Data.registry)
 	opportunities.refill_warrants()
 	StartingKnowledge.apply(session, Data.registry)
-	stations.found_starting_section()
+	sections.found_starting_section()
 	actors.initialize()
 	agenda.start_new_agenda()
 	EventBus.game_started.emit(session.seed_value)
@@ -166,6 +170,20 @@ func _set_session(new_session: GameSession) -> void:
 	stations.stations_changed.connect(EventBus.threads_changed.emit)
 	stations.resources_changed.connect(EventBus.resources_changed.emit)
 	stations.report_received.connect(func(r: Dictionary) -> void:
+		if r.get("kind") == "news":
+			EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
+	if map == null:
+		map = MapData.load_from()
+	sections = SectionSystem.new(simulation, Data.registry, map)
+	simulation.add_system(sections)
+	sections.opportunities = opportunities
+	sections.stations = stations
+	stations.sections = sections
+	opportunities.sections = sections
+	sections.sections_changed.connect(EventBus.threads_changed.emit)
+	sections.resources_changed.connect(EventBus.resources_changed.emit)
+	sections.report_received.connect(func(r: Dictionary) -> void:
 		if r.get("kind") == "news":
 			EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

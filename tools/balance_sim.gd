@@ -58,8 +58,12 @@ func _run() -> void:
 		for c in w.countries.values():
 			if c.is_superpower and (c.bloc != w.home_country().bloc or w.home_country().bloc == "non_aligned"):
 				hostile = c
-		gs.stations.open_station(hostile.id, 2, 5, gs.stations.offer_candidates()[0])
-		gs.stations.open_station(w.home_country_id, 1, 4, gs.stations.offer_candidates()[0])
+		# A medium station in the hostile power; the starting section stays at home on
+		# counter-intelligence; a second section investigates in the hostile capital.
+		gs.stations.open_station(hostile.id, 2, 5)
+		var second = gs.sections.raise_section(str(gs.sections.offer_candidates()[0]))
+		gs.sections.order_move(int(second["id"]), hostile.map_index)
+		gs.sections.set_mission(int(second["id"]), "investigation")
 		var accused := {}
 		var broke := 0
 		for day in 365 * YEARS:
@@ -75,17 +79,16 @@ func _run() -> void:
 				for c in gs.story.choices(t):
 					if gs.story.choose(t["id"], c["id"]):
 						break
-			for st in gs.stations.all_stations():
-				if str(st["chief_id"]) == "":
-					var pool = gs.stations.reserve() if not gs.stations.reserve().is_empty() else gs.stations.offer_candidates()
-					gs.stations.send_chief(int(st["id"]), str(pool[0]))
+			for sec in gs.sections.all_sections():
+				if str(sec["chief_id"]) == "":
+					gs.sections.appoint_chief(int(sec["id"]), str(gs.sections.offer_candidates()[0]))
 			if day % 7 == 0:
 				_act(gs, tot, accused)
 			if day % 30 == 0 and gs.session.service.money < 60:
 				broke += 1
 		var rolled := 0
 		for r in gs.session.knowledge.reports:
-			if str(r["title"]).contains("rolled up"): rolled += 1
+			if str(r["title"]).contains("rolled up") or str(r["title"]).contains("exposed in"): rolled += 1
 			if r.has("event"): tot["events"] += 1
 			if str(r["title"]).begins_with("Coup in"): tot["coups_abroad"] += 1
 			if str(r["title"]).contains("has left the country"): tot["fled"] += 1

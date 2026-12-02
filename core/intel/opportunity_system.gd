@@ -93,6 +93,8 @@ var agenda: AgendaSystem = null
 var story: StorySystem = null
 ## Set by GameState; stations tie up man-hours and help notice signs. Optional.
 var stations: StationSystem = null
+## Set by GameState; sections on counter-intelligence help notice signs. Optional.
+var sections: SectionSystem = null
 
 
 func _init(p_sim: Simulation, p_data: DataRegistry) -> void:
@@ -187,6 +189,8 @@ func on_trace(trace: Dictionary) -> void:
 		var home_station := stations.station_in(sim.session.world.home_country_id)
 		if not home_station.is_empty():
 			chance *= 1.0 + float(home_station["network"]) / 100.0
+	if sections != null:   # sections on counter-intelligence at home watch for signs
+		chance *= 1.0 + 1.5 * sections.ci_cover(sim.session.world.home_country_id)
 	if agenda != null and agenda.is_of_interest(c):
 		chance *= NOTICE_AGENDA_FACTOR
 	if c.has_trait("cunning") or c.has_trait("cautious"):
@@ -199,6 +203,18 @@ func on_trace(trace: Dictionary) -> void:
 	if not template.is_empty():
 		var plan: Dictionary = sim.session.actors.plans.get(int(trace["plan_id"]), {})
 		create(str(template["id"]), c.id, {"foreign_id": str(plan.get("sponsor_id", ""))})
+
+
+## A sign found by our own people (a section): a lead of the kind that detects
+## this trace, on this person. {} if none fits or one is already open.
+func notice_sign(kind: String, character_id: String, foreign_id: String = "") -> Dictionary:
+	var c := sim.session.world.get_character(character_id)
+	if c == null or c.status != "active" or _open_count() >= MAX_OPEN_WITH_SIGNS:
+		return {}
+	var template := _sign_template_for(kind, c)
+	if template.is_empty():
+		return {}
+	return create(str(template["id"]), c.id, {"foreign_id": foreign_id})
 
 
 ## A sign template (not a follow-up) that detects this trace kind.
@@ -253,6 +269,8 @@ func _plant_leads() -> void:
 		var chance := RETALIATION_PLANT_CHANCE * sim.session.mod("plant_mult", 1.0)
 		if sim.session.story.tension_until > sim.session.tick:
 			chance *= 1.5
+		if sections != null:   # our counter-intelligence at home makes planting harder
+			chance *= 1.0 - sections.ci_cover(home.id)
 		if not sim.session.rng.chance(chance):
 			continue
 		var candidates: Array = []

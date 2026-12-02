@@ -28,8 +28,6 @@ const GRIEVANCE_NOISE := 4.0
 const SETBACK_CHANCE := 0.04
 const SETBACK_GRIEVANCE := 25.0
 
-const COUP_START_CHANCE := 0.12
-const RIVAL_START_CHANCE := 0.12
 const RIVAL_AMBITION := 60
 const RIVAL_GRIEVANCE := 40.0
 ## Rivals only move when the Director looks weak, and the leader brushes them
@@ -100,8 +98,7 @@ func baseline(c: Character) -> float:
 
 func on_month(_sim: Simulation) -> void:
 	_update_grievances()
-	_maybe_start_coup_plot()
-	_maybe_start_rivalry()
+	_decide_all()
 	_maybe_start_foreign_recruitment()
 
 
@@ -141,37 +138,20 @@ func _free(c: Character) -> bool:
 	return _state().plan_involving(c.id).is_empty()
 
 
-func _maybe_start_coup_plot() -> void:
-	if not _state().active_plans("coup_plot").is_empty():
-		return
-	for c in _home_people():
-		if PLOT_ROLES.has(c.role) and _free(c) and Motives.would_plot_coup(c, grievance_of(c)) \
-				and sim.session.rng.chance(COUP_START_CHANCE):
-			start_plan("coup_plot", c.id)
-			return
-
-
-func _maybe_start_rivalry() -> void:
+## Is the Director weak enough, and has it been long enough since the last
+## intrigue, for c to move against them?
+func _director_weak_for(c: Character) -> bool:
 	if not _state().active_plans("undermine_director").is_empty() or sim.session.service.trust >= RIVAL_TRUST_BELOW:
-		return
+		return false
 	var now := sim.session.tick
 	var day := GameSession.HOURS_PER_DAY
-	var recent_owners := {}
 	for p: Dictionary in _state().plans.values():
 		if p["type"] != "undermine_director":
 			continue
 		var age := now - int(p["started"])
-		if age < RIVAL_GLOBAL_COOLDOWN_DAYS * day:
-			return
-		if age < RIVAL_PERSONAL_COOLDOWN_DAYS * day:
-			recent_owners[p["owner_id"]] = true
-	for c in _home_people():
-		if recent_owners.has(c.id):
-			continue
-		if RIVAL_ROLES.has(c.role) and _free(c) and c.get_attribute("ambition") >= RIVAL_AMBITION \
-				and grievance_of(c) >= RIVAL_GRIEVANCE and sim.session.rng.chance(RIVAL_START_CHANCE):
-			start_plan("undermine_director", c.id)
-			return
+		if age < RIVAL_GLOBAL_COOLDOWN_DAYS * day or (p["owner_id"] == c.id and age < RIVAL_PERSONAL_COOLDOWN_DAYS * day):
+			return false
+	return c.get_attribute("ambition") >= RIVAL_AMBITION and grievance_of(c) >= RIVAL_GRIEVANCE
 
 
 ## Superpower services hostile to the home country try to recruit officials.
@@ -228,8 +208,10 @@ func _resolve_step(plan: Dictionary) -> void:
 	var step: Dictionary = steps[plan["step"]]
 	var actor_id: String = plan["target_id"] if plan["type"] == "recruit_official" else plan["owner_id"]
 	# Someone who knows they are watched lies low: the step waits.
-	if _state().is_alerted(actor_id, sim.session.tick) and step["id"] != "launch":
-		plan["step_due"] = int(_state().alerted[actor_id]) + sim.session.rng.rand_int(5, 20) * GameSession.HOURS_PER_DAY
+	var hiding := _state().is_lying_low(actor_id, sim.session.tick)
+	if (_state().is_alerted(actor_id, sim.session.tick) or hiding) and step["id"] != "launch":
+		var until := maxi(int(_state().alerted.get(actor_id, 0)), int(_state().lying_low.get(actor_id, 0)))
+		plan["step_due"] = until + sim.session.rng.rand_int(5, 20) * GameSession.HOURS_PER_DAY
 		_log(plan, "Lying low: they know someone is watching.")
 		return
 	_trace(plan["id"], actor_id, str(step.get("trace", "")))
@@ -393,6 +375,7 @@ func _arrest_plotters(plan: Dictionary) -> void:
 		if c != null:
 			c.status = "arrested"
 			_replace_commander(c)
+			spread_fear(c)
 
 
 ## A coup succeeded: the plotter becomes the head of state.
@@ -457,3 +440,233 @@ func _trace(plan_id: int, character_id: String, kind: String) -> void:
 
 func _log(plan: Dictionary, text: String) -> void:
 	plan["log"].append("%s: %s" % [sim.session.date.format_iso(), text])
+
+
+# --- Needs and actions (Needs, data/actor_actions.json) ----------------------
+
+## Set by GameState: lets actors cause events (a strike, a leak).
+var story: StorySystem = null
+
+const ACT_SCORE := 1.5
+const EXPERIENCE_RATE := 0.3
+const FEAR_FADE := 0.25
+
+
+## Someone was arrested: the people around them grow afraid.
+func spread_fear(arrested: Character) -> void:
+	var plan := _state().plan_involving(arrested.id)
+	for c in _home_people():
+		var close: bool = not plan.is_empty() and (plan["owner_id"] == c.id or plan["members"].has(c.id))
+		for f in arrested.faction_ids:
+			if c.in_faction(f):
+				close = true
+		if close:
+			_state().fear[c.id] = minf(float(_state().fear.get(c.id, 0.0)) + 0.5, 1.0)
+
+
+func _decide_all() -> void:
+	var session := sim.session
+	var rng := session.rng
+	var true_outlook := Needs.outlook(session)
+	for id in _state().fear.keys():
+		_state().fear[id] = maxf(float(_state().fear[id]) - FEAR_FADE, 0.0)
+	for c in _home_people():
+		var seen := Needs.perceived(c, true_outlook, rng)
+		var needs := Needs.compute(c, session, grievance_of(c), seen)
+		var w := Needs.weights(c)
+		var motivation := Needs.motivation(needs, w)
+		_learn(c, needs, w)
+		_state().last_needs[c.id] = {"needs": needs, "motivation": motivation, "seen": seen}
+		if motivation < Needs.MOTIVATION_TO_ACT or not rng.chance(clampf(motivation / 25.0, 0.0, 0.6)):
+			continue
+		var best := {}
+		var best_score := ACT_SCORE
+		for a in data.get_all("actor_actions"):
+			if not _can(c, a, needs):
+				continue
+			var score := _score(c, a, needs, w, seen)
+			if score > best_score:
+				best = a
+				best_score = score
+		if not best.is_empty() and rng.chance(float(best.get("chance", 1.0))):
+			_state().pending[c.id] = {"action": best["id"], "score": _weighted(needs, w)}
+			_perform(c, best)
+
+
+## How much an action is expected to help this person, given their needs,
+## the situation as they see it, their character and their own experience.
+## Less competent people judge worse (more noise).
+func _score(c: Character, a: Dictionary, needs: Dictionary, w: Dictionary, seen: Dictionary) -> float:
+	var features := _features(c, seen)
+	var score := 0.0
+	for need in needs:
+		var predicted := float(a.get("predict", {}).get(need, 0.0))
+		var ctx: Dictionary = a.get("context", {}).get(need, {})
+		for f in ctx:
+			predicted += float(ctx[f]) * float(features.get(f, 0.0))
+		score += float(w[need]) * float(needs[need]) / 100.0 * predicted
+	for t in a.get("bonus_traits", {}):
+		if c.has_trait(str(t)):
+			score += float(a["bonus_traits"][t]) * 0.2
+	score += 0.5 * float(_state().experience.get(c.id, {}).get(a["id"], 0.0))
+	var noise_sd := 1.0 + (100.0 - c.get_attribute("competence")) / 25.0
+	return score + sim.session.rng.rand_normal(0.0, noise_sd)
+
+
+func _features(c: Character, seen: Dictionary) -> Dictionary:
+	var home := _world().home_country()
+	var plan := _state().plan_involving(c.id)
+	return {
+		"alerted": 1.0 if _state().is_alerted(c.id, sim.session.tick) else 0.0,
+		"in_treason": 1.0 if c.secret_employer != "" or (not plan.is_empty() and plan["type"] == "coup_plot") else 0.0,
+		"dictatorship": 1.0 if home.regime_type in ["military_junta", "personalist_dictatorship", "one_party_state"] else 0.0,
+		"fall_risk": float(seen.get("fall", 0.0)),
+		"trust_low": float(seen.get("director", 0.0)),
+		"stability": home.stability / 100.0,
+		"stability_low": clampf((50.0 - home.stability) / 50.0, 0.0, 1.0),
+	}
+
+
+func _can(c: Character, a: Dictionary, needs: Dictionary) -> bool:
+	var roles: Variant = a.get("roles", "any")
+	if roles is Array and not roles.has(c.role):
+		return false
+	for t in a.get("never", []):
+		if c.has_trait(str(t)):
+			return false
+	for need in a.get("min_need", {}):
+		if float(needs[need]) < float(a["min_need"][need]):
+			return false
+	if int(_state().cooldowns.get(c.id, {}).get(a["id"], 0)) > sim.session.tick:
+		return false
+	var plan := _state().plan_involving(c.id)
+	match str(a.get("requires", "")):
+		"in_coup_plot":
+			return not plan.is_empty() and plan["type"] == "coup_plot"
+		"corruptible":
+			return c.get_attribute("bribe_susceptibility") >= 50 or c.has_trait("greedy") or c.has_trait("corrupt")
+		"director_weak":
+			return _free(c) and _director_weak_for(c)
+		"would_spy":
+			return _free(c) and c.secret_employer == "" and Motives.espionage_readiness(c) >= Motives.ESPIONAGE_READINESS
+		"would_plot":
+			return _free(c) and PLOT_ROLES.has(c.role) and _state().active_plans("coup_plot").is_empty() \
+					and Motives.would_plot_coup(c, grievance_of(c))
+		"in_rivalry":
+			return (not plan.is_empty() and plan["type"] == "undermine_director" and plan["owner_id"] == c.id) or grievance_of(c) >= 60.0
+	return true
+
+
+func _weighted(needs: Dictionary, w: Dictionary) -> float:
+	var total := 0.0
+	for need in needs:
+		total += float(w[need]) * float(needs[need])
+	return total / 10.0
+
+
+## A month after acting, the actor sees whether it helped (lower weighted needs)
+## and remembers it for next time.
+func _learn(c: Character, needs: Dictionary, w: Dictionary) -> void:
+	var p: Dictionary = _state().pending.get(c.id, {})
+	if p.is_empty():
+		return
+	_state().pending.erase(c.id)
+	var gain := clampf(float(p["score"]) - _weighted(needs, w), -30.0, 30.0)
+	var exp: Dictionary = _state().experience.get(c.id, {})
+	exp[p["action"]] = lerpf(float(exp.get(p["action"], 0.0)), gain, EXPERIENCE_RATE)
+	_state().experience[c.id] = exp
+
+
+## The action happens in the world. Needs are not touched: they follow from it.
+func _perform(c: Character, a: Dictionary) -> void:
+	var session := sim.session
+	var rng := session.rng
+	var e: Dictionary = a.get("effects", {})
+	var cds: Dictionary = _state().cooldowns.get(c.id, {})
+	cds[a["id"]] = session.tick + int(a.get("cooldown_days", 90)) * GameSession.HOURS_PER_DAY
+	_state().cooldowns[c.id] = cds
+	var log: Array = _state().conduct.get(c.id, [])
+	log.append("%s: %s" % [session.date.format_iso(), a["name"]])
+	_state().conduct[c.id] = log.slice(maxi(0, log.size() - 12))
+	var home := _world().home_country()
+	if e.has("lie_low_days"):
+		_state().lying_low[c.id] = session.tick + int(e["lie_low_days"]) * GameSession.HOURS_PER_DAY
+	if e.has("grievance"):
+		_state().grievance[c.id] = clampf(grievance_of(c) + float(e["grievance"]), 0.0, 100.0)
+	if e.has("trace"):
+		_trace(0, c.id, str(e["trace"]))
+	if e.has("promotion_chance") and rng.chance(float(e["promotion_chance"])):
+		_state().grievance[c.id] = clampf(grievance_of(c) - 20.0, 0.0, 100.0)
+		_state().influence[c.id] = minf(float(_state().influence.get(c.id, 0.0)) + 10.0, 100.0)
+	if e.has("influence"):
+		_state().influence[c.id] = minf(float(_state().influence.get(c.id, 0.0)) + float(e["influence"]), 100.0)
+	if e.has("wealth"):
+		c.attributes["wealth"] = clampi(c.get_attribute("wealth") + int(e["wealth"]), 0, 100)
+	if e.has("stability"):
+		home.stability = clampi(home.stability + int(e["stability"]), 0, 100)
+	if e.has("oppression") and story != null:
+		var roles := {}
+		story._role("province", roles)
+		var province := int(roles.get("province_index", -1))
+		if _world().history != null and _world().history.provinces.has(province):
+			var pr: Dictionary = _world().history.provinces[province]
+			pr["oppression"] = clampf(float(pr["oppression"]) + float(e["oppression"]), 0.0, 100.0)
+	if e.has("plan"):
+		start_plan(str(e["plan"]), c.id)
+	if e.get("volunteer", false):
+		_volunteer(c)
+	if e.get("flee", false):
+		_flee(c)
+	if e.get("betray_plot", false):
+		var plan := _state().plan_involving(c.id)
+		if not plan.is_empty():
+			plan["members"].erase(c.id)
+			_expose(plan, c)
+	if e.has("news"):
+		_public_news(c, str(e["news"]))
+	if e.has("event") and story != null:
+		var roles := {}
+		roles[str(e.get("event_role", "unionist" if str(e["event"]) == "strike" else "official"))] = c.id
+		story.fire_event(str(e["event"]), roles)
+
+
+## A disloyal official offers their services to a hostile power.
+func _volunteer(c: Character) -> void:
+	var home := _world().home_country()
+	for g: Group in _world().groups.values():
+		var country := _world().get_country(g.country_id)
+		if g.type_id == "foreign_service" and country.bloc != home.bloc:
+			c.secret_employer = country.id
+			var plan := start_plan("recruit_official", g.commander_id, {"target_id": c.id, "sponsor_id": country.id})
+			plan["step"] = 2   # straight to running the agent
+			_schedule_step(plan)
+			_log(plan, "%s walked in and offered secrets." % c.display_name())
+			return
+
+
+func _flee(c: Character) -> void:
+	var plan := _state().plan_involving(c.id)
+	if not plan.is_empty():
+		if plan["owner_id"] == c.id:
+			plan["status"] = "aborted"
+			_log(plan, "%s fled the country." % c.display_name())
+		else:
+			plan["members"].erase(c.id)
+	var where := "abroad"
+	if c.secret_employer != "":
+		where = "to " + _world().get_country(c.secret_employer).name
+	c.status = "exiled"
+	_replace_commander(c)
+	_news(c.id, "%s has left the country" % c.display_name(),
+			"%s has left the country, without notice, and has turned up %s." % [c.display_name(), where])
+
+
+func _public_news(c: Character, kind: String) -> void:
+	var name := c.display_name()
+	match kind:
+		"speak_out":
+			_news(c.id, "%s attacks the government" % name, "%s has publicly attacked the government's record. The article is widely read." % name)
+		"hard_line":
+			_news(c.id, "%s calls for a firm hand" % name, "In cabinet, %s demanded arrests, censorship and order. The government has tightened its grip on the provinces." % name)
+		"reform":
+			_news(c.id, "%s calls for reform" % name, "%s has called for concessions and an open hand. Some in the government listen." % name)

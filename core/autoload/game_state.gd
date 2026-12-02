@@ -140,6 +140,7 @@ func _set_session(new_session: GameSession) -> void:
 	simulation.add_system(story)
 	story.opportunities = opportunities
 	story.actors = actors
+	actors.story = story
 	opportunities.story = story
 	story.report_received.connect(func(r: Dictionary) -> void:
 		if r.get("kind") == "news":

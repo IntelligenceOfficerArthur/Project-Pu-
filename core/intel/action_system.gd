@@ -262,6 +262,7 @@ func _break_network(agent: Character, employer: String) -> void:
 func _take_into_custody(c: Character) -> void:
 	c.status = "arrested"
 	actors._replace_commander(c)
+	actors.spread_fear(c)
 
 
 ## An innocent person was accused. They are released; the evidence against them

@@ -183,14 +183,12 @@ func test_rivals_only_move_against_a_weak_director() -> void:
 	var rival := _home_person(session, "minister")
 	rival.attributes["ambition"] = 95
 	session.actors.grievance[rival.id] = 90.0
+	var action := registry.get_entry("actor_actions", "undermine_director")
+	var needs := {"survival": 10.0, "growth": 90.0, "impact": 10.0}
 	session.service.trust = 90
-	for i in 50:
-		actors._maybe_start_rivalry()
-	assert_eq(session.actors.active_plans("undermine_director").size(), 0, "no intrigue against a trusted Director")
+	assert_false(actors._can(rival, action, needs), "no intrigue against a trusted Director")
 	session.service.trust = 30
-	for i in 50:
-		actors._maybe_start_rivalry()
-	assert_eq(session.actors.active_plans("undermine_director").size(), 1, "a weak Director attracts intrigue")
+	assert_true(actors._can(rival, action, needs), "a weak Director attracts intrigue")
 
 
 func test_actor_state_survives_save_and_load() -> void:
@@ -213,3 +211,65 @@ func test_same_seed_same_history() -> void:
 	(a[1] as Simulation).advance(24 * 365)
 	(b[1] as Simulation).advance(24 * 365)
 	assert_eq(JSON.stringify((a[0] as GameSession).actors.to_dict()), JSON.stringify((b[0] as GameSession).actors.to_dict()), "deterministic")
+
+
+# --- Needs and actions ---------------------------------------------------------
+
+func test_needs_follow_the_world() -> void:
+	var game := _new_game(11)
+	var session: GameSession = game[0]
+	var c := _home_person(session, "general")
+	var calm := Needs.compute(c, session, 30.0, {})
+	session.actors.alerted[c.id] = session.tick + 1000
+	session.actors.fear[c.id] = 1.0
+	var threatened := Needs.compute(c, session, 30.0, {})
+	assert_true(threatened["survival"] > calm["survival"] + 30.0, "being watched and afraid raises the need to survive")
+
+
+func test_motivation_grows_with_needs() -> void:
+	var w := {"survival": 1.0, "growth": 1.0, "impact": 1.0}
+	var low := Needs.motivation({"survival": 20.0, "growth": 20.0, "impact": 20.0}, w)
+	var high := Needs.motivation({"survival": 90.0, "growth": 20.0, "impact": 20.0}, w)
+	assert_true(high > low * 3.0, "one pressing need outweighs several mild ones (squared)")
+
+
+func test_a_frightened_conspirator_flees_or_lies_low() -> void:
+	var fled := 0
+	var hid := 0
+	for seed_value in range(30, 42):
+		var game := _new_game(seed_value)
+		var session: GameSession = game[0]
+		var actors: ActorSystem = game[2]
+		var c := _home_person(session, "general")
+		c.trait_ids.assign(["cowardly", "cautious"])
+		var plan := actors.start_plan("coup_plot", c.id)
+		plan["step"] = 3
+		session.actors.alerted[c.id] = session.tick + 24 * 90
+		session.actors.fear[c.id] = 1.0
+		var needs := Needs.compute(c, session, 70.0, {"fall": 0.0, "crackdown": 0.5, "director": 0.0})
+		var w := Needs.weights(c)
+		var best := ""
+		var best_score := -999.0
+		for a in registry.get_all("actor_actions"):
+			if actors._can(c, a, needs):
+				var score := actors._score(c, a, needs, w, {"fall": 0.0})
+				if score > best_score:
+					best = a["id"]
+					best_score = score
+		if best == "flee":
+			fled += 1
+		elif best in ["lie_low", "betray_plot"]:
+			hid += 1
+	assert_true(fled + hid >= 10, "a cornered coward looks to survival first (%d fled, %d hid or betrayed)" % [fled, hid])
+
+
+func test_actors_act_and_learn() -> void:
+	var game := _new_game(12)
+	var session: GameSession = game[0]
+	var sim: Simulation = game[1]
+	sim.advance(24 * 365)
+	var acted := 0
+	for id in session.actors.conduct:
+		acted += session.actors.conduct[id].size()
+	assert_true(acted >= 5, "people do things over a year (%d actions)" % acted)
+	assert_false(session.actors.experience.is_empty(), "and remember how it went")

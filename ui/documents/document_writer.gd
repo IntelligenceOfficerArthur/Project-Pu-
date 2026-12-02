@@ -201,6 +201,24 @@ static func _debug_person(c: Character) -> String:
 	var plan: Dictionary = GameState.session.actors.plan_involving(c.id)
 	if not plan.is_empty():
 		lines.append("Involved in: %s (%s)" % [Data.get_entry("actor_plans", plan["type"]).get("name", ""), plan["status"]])
+	var state: ActorState = GameState.session.actors
+	var last: Dictionary = state.last_needs.get(c.id, {})
+	if not last.is_empty():
+		var n: Dictionary = last["needs"]
+		lines.append("Needs: survival %d · growth %d · impact %d · motivation %.1f (acts from %d)" % [
+				roundi(n["survival"]), roundi(n["growth"]), roundi(n["impact"]), float(last["motivation"]), roundi(Needs.MOTIVATION_TO_ACT)])
+		var seen: Dictionary = last.get("seen", {})
+		lines.append("Sees ahead: government falls %d%% · crackdown %d%% · Director replaced %d%%" % [
+				roundi(100 * float(seen.get("fall", 0))), roundi(100 * float(seen.get("crackdown", 0))), roundi(100 * float(seen.get("director", 0)))])
+	if state.fear.get(c.id, 0.0) > 0.0 or state.influence.get(c.id, 0.0) > 0.0:
+		lines.append("Fear %.2f · influence %d" % [float(state.fear.get(c.id, 0.0)), roundi(float(state.influence.get(c.id, 0.0)))])
+	if not state.conduct.get(c.id, []).is_empty():
+		lines.append("Did: %s" % "; ".join(state.conduct[c.id]))
+	if not state.experience.get(c.id, {}).is_empty():
+		var learned: Array[String] = []
+		for a in state.experience[c.id]:
+			learned.append("%s %+.1f" % [a, float(state.experience[c.id][a])])
+		lines.append("Learned: %s" % ", ".join(learned))
 	var attrs: Array[String] = []
 	for a in Data.get_all("character_attributes"):
 		attrs.append("%s %d" % [a["name"], c.get_attribute(str(a["id"]))])

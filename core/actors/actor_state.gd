@@ -18,10 +18,31 @@ var _next_plan_id: int = 1
 var alerted: Dictionary = {}
 ## country id -> tick until which that country's service retaliates (plants more).
 var retaliation: Dictionary = {}
+## NEEDS AND ACTIONS (Needs, ActorSystem._act):
+## character id -> fear 0..1 (people close to them were arrested; fades)
+var fear: Dictionary = {}
+## character id -> influence 0..100 (followers, patrons, money in the right places)
+var influence: Dictionary = {}
+## character id -> tick until which they lie low (their plans wait)
+var lying_low: Dictionary = {}
+## character id -> {action id: tick it can be used again}
+var cooldowns: Dictionary = {}
+## character id -> {action id: what it did for them last times (learned, -30..30)}
+var experience: Dictionary = {}
+## character id -> {"action": id, "score": weighted needs before acting} (to learn from next month)
+var pending: Dictionary = {}
+## character id -> {"needs": {...}, "motivation": float, "seen": {...}} (last month; debug view)
+var last_needs: Dictionary = {}
+## character id -> [strings]: what they did (debug view)
+var conduct: Dictionary = {}
 
 
 func is_alerted(character_id: String, now: int) -> bool:
 	return int(alerted.get(character_id, -1)) > now
+
+
+func is_lying_low(character_id: String, now: int) -> bool:
+	return int(lying_low.get(character_id, -1)) > now
 
 
 func new_plan_id() -> int:
@@ -49,6 +70,9 @@ func to_dict() -> Dictionary:
 	return {
 		"grievance": grievance.duplicate(), "plans": plans.values().duplicate(true),
 		"traces": traces.duplicate(true), "next_plan_id": _next_plan_id, "alerted": alerted.duplicate(), "retaliation": retaliation.duplicate(),
+		"fear": fear.duplicate(), "influence": influence.duplicate(), "lying_low": lying_low.duplicate(),
+		"cooldowns": cooldowns.duplicate(true), "experience": experience.duplicate(true), "pending": pending.duplicate(true),
+		"last_needs": last_needs.duplicate(true), "conduct": conduct.duplicate(true),
 	}
 
 
@@ -80,3 +104,22 @@ func load_dict(data: Dictionary) -> void:
 	var rt: Dictionary = data.get("retaliation", {})
 	for key in rt:
 		retaliation[str(key)] = int(rt[key])
+	for key in ["fear", "influence"]:
+		var target: Dictionary = get(key)
+		target.clear()
+		var src: Dictionary = data.get(key, {})
+		for id in src:
+			target[str(id)] = float(src[id])
+	lying_low.clear()
+	var ll: Dictionary = data.get("lying_low", {})
+	for id in ll:
+		lying_low[str(id)] = int(ll[id])
+	for key in ["cooldowns", "experience", "pending", "last_needs", "conduct"]:
+		var target: Dictionary = get(key)
+		target.clear()
+		var src: Dictionary = data.get(key, {})
+		for id in src:
+			target[str(id)] = src[id]
+	for id in cooldowns:
+		for action_id in cooldowns[id]:
+			cooldowns[id][action_id] = int(cooldowns[id][action_id])

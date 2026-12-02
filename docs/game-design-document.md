@@ -188,6 +188,42 @@ line up at once (`core/actors/motives.gd`, true values, hidden from the player):
   apart on their own; about 1 in 7 foreign approaches succeeded (one or two traitors per world);
   dismissals rose from 2 to 3 in 10 compared with no actors, i.e. real but fair pressure.
 
+### 2.2b Needs, motivation and actions (built)
+Inspired by how Espiocracy describes its actors ("allostatic forecasters", Dev Diary #37), but
+built our own way: rules and data instead of trained models, plus actors who learn from
+their own experience.
+
+- **Three needs**, 0-100, always *computed from the world*, never set by actions
+  (`core/actors/needs.gd`): **survival** (being watched, fear after arrests around them,
+  being in a treason plot, a dictatorship's dislike of their faction, poor health, a
+  coming crackdown), **growth** (ambition and grievance against their rank and influence, a
+  government about to fall, the Director's chair coming free) and **impact** (their faction
+  against the regime: liberals and the press under a dictatorship, officers under a
+  democracy, minorities and communists; disloyalty; idealism; a troubled country).
+- **Weights** from traits and attributes (cautious and paranoid people weigh survival,
+  ambitious and greedy ones growth, idealists and the pious impact).
+  **Motivation** = sum of weight x (need/100)^2, scaled to 0-100; from 6 up, a person may
+  act that month (more likely the higher it is).
+- **Forecast**: each month the country's outlook (will the government fall? a crackdown?
+  will the Director be replaced?) is computed; people see it according to their position
+  (a minister sees a lot, a cleric little) and competence, with noise.
+- **15 actions** (`data/actor_actions.json`): lie low, flee abroad, seek a protector, betray
+  the plot, lobby for promotion, build a following, enrich themselves, undermine the
+  Director, offer secrets to a foreign power, speak out, organise protests (a strike),
+  leak to the press (a leak case), push for a hard line, push for reform, plot a coup.
+  Each has predicted effects on the three needs, adjusted by the situation (watched, in a
+  plot, dictatorship, the outlook, stability), trait bonuses and gates (the coup and treason
+  gates of 2.2 still apply: a coup is still a big leap). The person picks the action that
+  best serves their weighted needs; less competent people judge worse (more noise).
+- **Experience**: a month later the person sees whether their needs eased, and remembers it
+  per action; next time that memory counts. People learn what works for them.
+- Actions change the world: traces the service can notice (lobbying, unusual payments,
+  bitter talk, embassy contact), news, stability, oppression of minorities, events (strikes,
+  leaks), plans, a defection or a flight abroad. **Arrests frighten** those close to the
+  arrested (same faction or same plot), who may then lie low, flee or betray the plot.
+- Over a year, about 10-12 actions in a home cast of a dozen people. The developer view (F12)
+  shows each person's needs, outlook, fear, influence, what they did and what they learned.
+
 ### 2.3 Leads are traces
 Opportunities (§8.0) are no longer random. **Each real lead comes from something an actor
 actually did**: the general's driver noticed night meetings *because the general is meeting

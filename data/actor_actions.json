@@ -1,0 +1,142 @@
+[
+  {
+    "id": "lie_low", "name": "Lie low",
+    "description": "Cancel meetings, burn papers, keep to the office. Plans wait.",
+    "roles": "any", "cooldown_days": 60,
+    "predict": {"survival": 14, "growth": -4, "impact": -6},
+    "context": {"survival": {"alerted": 10, "in_treason": 6}},
+    "effects": {"lie_low_days": 60}
+  },
+  {
+    "id": "flee", "name": "Flee abroad",
+    "description": "Leave the country before it is too late.",
+    "roles": "any", "cooldown_days": 365, "min_need": {"survival": 70},
+    "never": ["brave", "loyalist", "stubborn"],
+    "predict": {"survival": 35, "growth": -30, "impact": -25},
+    "context": {"survival": {"in_treason": 15, "dictatorship": 8, "fall_risk": -10}},
+    "effects": {"flee": true}
+  },
+  {
+    "id": "seek_protection", "name": "Seek a protector",
+    "description": "Plead loyalty to the leader or a powerful patron.",
+    "roles": ["minister", "general", "police_chief", "military_intelligence_chief", "industrialist", "cleric", "journalist", "intelligence_officer"],
+    "cooldown_days": 120,
+    "predict": {"survival": 10, "growth": 3, "impact": -2},
+    "context": {"survival": {"fall_risk": -8, "trust_low": 0}},
+    "effects": {"grievance": -5, "trace": "lobbying"}
+  },
+  {
+    "id": "betray_plot", "name": "Betray the plot",
+    "description": "Go to the authorities and give up the other conspirators in return for mercy.",
+    "roles": "any", "cooldown_days": 365, "requires": "in_coup_plot", "min_need": {"survival": 60},
+    "bonus_traits": {"cowardly": 8, "opportunist": 8, "treacherous": 6, "brave": -10},
+    "predict": {"survival": 25, "growth": -10, "impact": -20},
+    "context": {"survival": {"alerted": 10, "fall_risk": -20}},
+    "effects": {"betray_plot": true}
+  },
+  {
+    "id": "lobby_promotion", "name": "Lobby for promotion",
+    "description": "Dinners, favours and flattery in the leader's circle.",
+    "roles": ["minister", "general", "police_chief", "military_intelligence_chief", "intelligence_officer", "industrialist"],
+    "cooldown_days": 120,
+    "bonus_traits": {"ambitious": 5, "charismatic": 3, "well_connected": 5, "withdrawn": -5},
+    "predict": {"survival": 0, "growth": 12, "impact": 2},
+    "context": {"growth": {"fall_risk": -8, "stability": 4}},
+    "effects": {"trace": "lobbying", "promotion_chance": 0.35}
+  },
+  {
+    "id": "build_following", "name": "Build a following",
+    "description": "Collect loyal followers, clients and friends in useful places.",
+    "roles": "any", "cooldown_days": 120,
+    "bonus_traits": {"charismatic": 5, "orator": 4, "nepotist": 4, "loner": -8},
+    "predict": {"survival": 4, "growth": 9, "impact": 4},
+    "context": {"growth": {"fall_risk": 6}},
+    "effects": {"influence": 8}
+  },
+  {
+    "id": "enrich", "name": "Enrich themselves",
+    "description": "Kickbacks, contracts, smuggling. Money is power.",
+    "roles": "any", "cooldown_days": 90, "requires": "corruptible",
+    "bonus_traits": {"greedy": 8, "corrupt": 10, "gambler": 4, "incorruptible": -50, "honest": -20, "ascetic": -15},
+    "predict": {"survival": -4, "growth": 13, "impact": 0},
+    "context": {"growth": {"dictatorship": 4}, "survival": {"alerted": -8}},
+    "effects": {"trace": "unusual_payments", "wealth": 5}
+  },
+  {
+    "id": "undermine_director", "name": "Undermine the Director",
+    "description": "Collect the service's failures and take them to the leader.",
+    "roles": ["minister", "intelligence_officer", "military_intelligence_chief"],
+    "cooldown_days": 180, "requires": "director_weak", "chance": 0.4,
+    "bonus_traits": {"ambitious": 6, "vengeful": 4, "humble": -8},
+    "predict": {"survival": -4, "growth": 18, "impact": 4},
+    "context": {"growth": {"trust_low": 10}},
+    "effects": {"plan": "undermine_director"}
+  },
+  {
+    "id": "volunteer_to_foreigners", "name": "Offer secrets to a foreign power",
+    "description": "Walk into a hostile embassy with an offer. Treason for money or revenge.",
+    "roles": "any", "cooldown_days": 365, "requires": "would_spy", "chance": 0.25,
+    "predict": {"survival": -25, "growth": 22, "impact": 6},
+    "context": {"growth": {"fall_risk": 4}},
+    "effects": {"volunteer": true, "trace": "embassy_contact"}
+  },
+  {
+    "id": "speak_out", "name": "Speak out",
+    "description": "Criticise the government in public: an article, a sermon, a speech.",
+    "roles": ["journalist", "opposition_leader", "cleric", "union_leader"],
+    "cooldown_days": 60,
+    "bonus_traits": {"idealist": 6, "orator": 5, "brave": 4, "cowardly": -10, "cautious": -5},
+    "predict": {"survival": -3, "growth": 5, "impact": 12},
+    "context": {"survival": {"dictatorship": -10}, "impact": {"stability_low": 4}},
+    "effects": {"news": "speak_out", "stability": -1, "trace": "bitter_talk"}
+  },
+  {
+    "id": "organise_protest", "name": "Organise protests",
+    "description": "Call people into the streets: a strike, a march.",
+    "roles": ["union_leader", "opposition_leader", "cleric"],
+    "cooldown_days": 180,
+    "bonus_traits": {"idealist": 6, "charismatic": 5, "reckless": 4, "cautious": -8},
+    "predict": {"survival": -8, "growth": 8, "impact": 20},
+    "context": {"survival": {"dictatorship": -12}, "impact": {"stability_low": 6}},
+    "effects": {"event": "strike"}
+  },
+  {
+    "id": "leak_to_press", "name": "Leak to the press",
+    "description": "Hand a secret paper to a friendly editor, to embarrass rivals or the government.",
+    "roles": ["minister", "general", "military_intelligence_chief", "police_chief", "intelligence_officer"],
+    "cooldown_days": 240, "requires": "in_rivalry",
+    "bonus_traits": {"deceitful": 5, "vengeful": 5, "honest": -10, "loyalist": -10},
+    "predict": {"survival": -6, "growth": 10, "impact": 8},
+    "context": {"growth": {"trust_low": 6}},
+    "effects": {"event": "leak", "event_role": "rival"}
+  },
+  {
+    "id": "push_hard_line", "name": "Push for a hard line",
+    "description": "Demand arrests, censorship and a firm hand in cabinet.",
+    "roles": ["minister", "general", "police_chief", "military_intelligence_chief"],
+    "cooldown_days": 180,
+    "bonus_traits": {"ruthless": 6, "bigot": 5, "merciful": -8, "idealist": -3},
+    "predict": {"survival": 4, "growth": 6, "impact": 10},
+    "context": {"impact": {"stability_low": 8}},
+    "effects": {"news": "hard_line", "oppression": 10, "stability": 1}
+  },
+  {
+    "id": "push_reform", "name": "Push for reform",
+    "description": "Argue in cabinet and in public for concessions and an open hand.",
+    "roles": ["minister", "opposition_leader", "cleric", "journalist"],
+    "cooldown_days": 180,
+    "bonus_traits": {"idealist": 6, "merciful": 5, "ruthless": -8},
+    "predict": {"survival": -2, "growth": 4, "impact": 11},
+    "context": {"survival": {"dictatorship": -6}, "impact": {"stability_low": 5}},
+    "effects": {"news": "reform", "oppression": -10, "stability": 1}
+  },
+  {
+    "id": "plot_coup", "name": "Plot a coup",
+    "description": "The big leap: conspire to overthrow the government.",
+    "roles": ["general", "military_intelligence_chief", "police_chief", "minister"],
+    "cooldown_days": 365, "requires": "would_plot", "chance": 0.15,
+    "predict": {"survival": -30, "growth": 30, "impact": 30},
+    "context": {"growth": {"fall_risk": 10}, "survival": {"dictatorship": -5}},
+    "effects": {"plan": "coup_plot"}
+  }
+]

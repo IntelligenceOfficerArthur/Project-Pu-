@@ -26,9 +26,9 @@ static func capacity(session: GameSession) -> float:
 
 static func used(session: GameSession) -> float:
 	var service := session.service
-	var total := float(service.orders.size()) * float(WEIGHTS["order"])
+	var total := float(service.orders.size() + service.active_operations().size()) * float(WEIGHTS["order"])
 	for c in service.open_cases():
-		total += float(WEIGHTS["case"]) * (0.5 if c["goal"] == "look_into" else 1.0)
+		total += float(WEIGHTS["case"]) * (0.5 if InvestigationSystem.is_holder(c) else 1.0)
 	total += float(service.active_sources().size()) * float(WEIGHTS["source"])
 	if not service.personal_contact.is_empty() and not service.personal_contact.get("established", false):
 		total += float(WEIGHTS["contact"])

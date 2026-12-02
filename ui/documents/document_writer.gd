@@ -59,6 +59,10 @@ static func person_body(c: Character) -> String:
 		if not case.is_empty():
 			lines.append("[b]Under investigation:[/b] case %d, goal: %s, %s." % [int(case["id"]),
 					GameState.investigations.goal_name(str(case["goal"])).to_lower(), GameState.investigations.progress_words(case)])
+	if GameState.operations != null:
+		var op: Dictionary = GameState.operations.operation_on(c.id)
+		if not op.is_empty():
+			lines.append("[b]Operation under way:[/b] %s. %s" % [GameState.operations.type_name(str(op["type"])).to_lower(), GameState.operations.status_words(op)])
 	if GameState.captives != null:
 		var captive: Dictionary = GameState.captives.captive_of(c.id)
 		if not captive.is_empty():
@@ -657,11 +661,43 @@ static func stations_document() -> Dictionary:
 		lines.append("[b]%s[/b]: %s." % [person.display_name() if person != null else "?", source_line(src)])
 		if GameState.debug_reveal and src["dangle"]:
 			lines.append("[color=%s]DEBUG: a dangle of the %s service[/color]" % [DEBUG_COLOR, src["dangle_by"]])
+	lines.append("")
+	lines.append(operations_text())
 	return {
 		"classification": "TOP SECRET", "file": "STATIONS", "date": session.date.format_long(),
 		"title": "Sections and stations", "subject": "Our people in the field", "body": "\n".join(lines),
 		"signature": "Foreign Operations Directorate",
 	}
+
+
+## Operations under way and lately ended, and the embassies we listen to.
+static func operations_text() -> String:
+	var session: GameSession = GameState.session
+	var ops: OperationSystem = GameState.operations
+	if ops == null:
+		return ""
+	var lines: Array[String] = ["[b]OPERATIONS[/b]  [i](launch one from a person's file, or a country's for an embassy)[/i]"]
+	var shown := 0
+	for i in range(session.service.operations.size() - 1, -1, -1):
+		var op: Dictionary = session.service.operations[i]
+		var recent: bool = op["status"] == "active" or int(op["log"][-1]["tick"]) > session.tick - 30 * GameSession.HOURS_PER_DAY
+		if not recent or shown >= 8:
+			continue
+		shown += 1
+		lines.append("[b]%s[/b] (%s): %s" % [ops.type_name(str(op["type"])), ops._target_name(str(op["target_id"])), ops.status_words(op)])
+		if GameState.debug_reveal and op["status"] == "active":
+			lines.append("[color=%s]DEBUG: readiness %.0f, detection %.0f, failure at the next point %.0f%%[/color]" % [DEBUG_COLOR,
+					float(op["readiness"]), float(op["detection"]), 100.0 * ops.failure_chance(op, "action" if op["phase"] in ["prepare", "approach"] else str(op["phase"]))])
+	if shown == 0:
+		lines.append("[i]None.[/i]")
+	var posts: Array[String] = []
+	for key in session.service.listening_posts:
+		if not str(key).ends_with(":fed") and int(session.service.listening_posts[key]) > session.tick:
+			var c := session.world.get_country(str(key))
+			posts.append("the %s embassy (until %s)" % [c.adjective if c != null else "?", session.date_at(int(session.service.listening_posts[key])).format_long()])
+	if not posts.is_empty():
+		lines.append("Listening to: %s." % ", ".join(posts))
+	return "\n".join(lines)
 
 
 ## "source HERON, an agent in place (B: usually reliable); moved by money; unsuspected"

@@ -27,6 +27,9 @@ extends RefCounted
 ## contact; a resentful one may report us), BURN (spend them on one last,
 ## reckless haul; they are lost).
 
+## Proof of a secret (a black-bag job, a leak) makes a pitch easier.
+const LEVERAGE_BONUS := 0.25
+
 signal sources_changed()
 signal report_received(report: Dictionary)
 signal resources_changed()
@@ -179,7 +182,8 @@ func best_motive(c: Character) -> String:
 
 func pitch_chance(c: Character) -> float:
 	var score := float(motive_scores(c)[best_motive(c)])
-	return clampf(0.1 + 0.6 * minf(score, 1.0) - c.get_attribute("recruit_difficulty") / 250.0, 0.05, 0.8)
+	var leverage := LEVERAGE_BONUS if _service().evidence.has(c.id) else 0.0
+	return clampf(0.1 + 0.6 * minf(score, 1.0) + leverage - c.get_attribute("recruit_difficulty") / 250.0, 0.05, 0.85)
 
 
 # --- Monthly life of a source ---------------------------------------------------

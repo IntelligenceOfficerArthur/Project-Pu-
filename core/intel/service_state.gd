@@ -69,6 +69,14 @@ var memos_sent: Array = []
 var captives: Array[Dictionary] = []
 ## Our people held abroad: {character_id, country_id, since, what, status}.
 var held_abroad: Array[Dictionary] = []
+## Operations (OperationSystem): {id, type, target_id, country_id, phase, ...}.
+var operations: Array[Dictionary] = []
+var _next_operation_id: int = 1
+## Bugged embassies at home: country id -> tick the listening post goes quiet.
+var listening_posts: Dictionary = {}
+## Evidence of people's secrets: character id -> [{kind, level, tick, true, what}].
+## level: "allegation" (word of mouth) or "document" (photographs, recordings).
+var evidence: Dictionary = {}
 
 
 func new_case_id() -> int:
@@ -92,7 +100,22 @@ func field_man_hours() -> int:
 		total += int(c.get("man_hours", 0))
 	for s in active_sources():
 		total += int(s.get("man_hours", 0))
+	for o in active_operations():
+		total += int(o.get("man_hours", 0))
 	return total
+
+
+func new_operation_id() -> int:
+	_next_operation_id += 1
+	return _next_operation_id - 1
+
+
+func active_operations() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for o in operations:
+		if o["status"] == "active":
+			result.append(o)
+	return result
 
 
 func new_source_id() -> int:
@@ -136,6 +159,8 @@ func to_dict() -> Dictionary:
 		"signal_cooldowns": signal_cooldowns.duplicate(), "signals_in": signals_in.duplicate(true),
 		"memos_sent": memos_sent.duplicate(),
 		"captives": captives.duplicate(true), "held_abroad": held_abroad.duplicate(true),
+		"operations": operations.duplicate(true), "next_operation_id": _next_operation_id,
+		"listening_posts": listening_posts.duplicate(), "evidence": evidence.duplicate(true),
 	}
 
 
@@ -207,6 +232,26 @@ func load_dict(data: Dictionary) -> void:
 	held_abroad.clear()
 	for c in data.get("held_abroad", []):
 		held_abroad.append(_ints(c, ["since"]))
+	operations.clear()
+	for o in data.get("operations", []):
+		var op := _ints(o, ["id", "started", "bribes"])
+		var log: Array = []
+		for line in op.get("log", []):
+			log.append(_ints(line, ["tick"]))
+		op["log"] = log
+		operations.append(op)
+	_next_operation_id = int(data.get("next_operation_id", 1))
+	listening_posts.clear()
+	var lp: Dictionary = data.get("listening_posts", {})
+	for key in lp:
+		listening_posts[str(key)] = int(lp[key])
+	evidence.clear()
+	var ev: Dictionary = data.get("evidence", {})
+	for key in ev:
+		var items: Array = []
+		for item in ev[key]:
+			items.append(_ints(item, ["tick"]))
+		evidence[str(key)] = items
 	buried.clear()
 	var b: Dictionary = data.get("buried", {})
 	for key in b:

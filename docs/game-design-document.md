@@ -1398,3 +1398,49 @@ section chief caught under illegal cover (and, with operations, a team caught in
 They are listed under OURS HELD ABROAD and can be bought back by exchange. Held by a
 dictatorship, junta or one-party state they are executed at 3% a month (-2 trust, "the
 government asks why nothing was done").
+
+## 24. Simulated operations (built)
+
+An operation is not one roll of the dice but a small simulation that runs day by day
+(`core/intel/operation_system.gd`, types in `data/operations.json`, state in
+`ServiceState.operations`).
+
+**Types.**
+
+| Operation | Target | Cost | Days (prepare/approach/action/withdraw) | Yields |
+| --- | --- | --- | --- | --- |
+| Black-bag job | a person, at home or abroad | 0.12M, 10 h | 10/2/1/2 | photographs of their papers: hidden traits learned, three attributes observed closely, letters from a handler (foreign agent +0.6), a plot's lists (conspiracy +0.6); each kept as **document evidence** |
+| Bug their embassy | a foreign country's embassy in our capital | 0.18M, 8 h | 7/1/1/1 | a 180-day **listening post**: each week a chance to overhear the name of one of their agents here (+0.35) |
+| Snatch and bring home | a traitor who fled (found with his masters), or an officer of a foreign service abroad | 0.30M, 14 h | 14/2/1/3 | a **prisoner** (section 23); +3 trust; a 180-day fight |
+
+At home a black-bag job or a bugging needs a **warrant**; without one it can still be done,
+illegally (a skeleton). Abroad a team is needed: a section in the country (its tradecraft) or a
+station (its network). At home the team is always there.
+
+**Readiness against detection.** While preparing, our READINESS grows by 5 x team skill a day.
+Every day the defender's DETECTION grows by 3 x their security / 100 (counter-intelligence
+strength abroad, 25 at home). The pace scales both: fast = x1.5 progress, x1.6 detection; lying
+low = x0.6 progress, x0.5 detection. The Director's attention slows progress too.
+
+**Risk points** at the end of the approach (weight 0.5), the action (0.8) and the withdrawal
+(0.4; 0.15 at home): failure = detection/100 x weight - readiness/200 - bribe, within 2-90%.
+When it fails, what the defender saw decides what they do:
+
+- detection under 35: the team breaks off and comes home (aborted);
+- 35 to 65 (not on the withdrawal, not for a snatch): they **follow** and let it run. It looks
+  like success, but what we get is theirs: a black-bag job finds forged letters that point at an
+  innocent (false evidence), a bug is fed lies that name loyal people;
+- above 65: **ambush**. Abroad one of ours is taken (a section chief there, else an officer),
+  -3 trust, a 270-day fight. At home the team is caught in the act: -4 trust, a skeleton, the
+  target alerted.
+
+A clean success abroad with detection over 40 still leaves breadcrumbs: a 90-day fight.
+
+**Steering.** From the target's file (or the country's, for an embassy): the pace, **bribe a
+guard** (0.09M: -12% at the next risk point; 15% he sells us out, +20 detection, unseen), or
+**call it off** (before the action it simply stops; after it, the team must still withdraw).
+The stations document lists operations and listening posts; the file shows the phase, the pace
+and the risk in words.
+
+**Chains.** Document evidence makes a recruitment pitch easier (+0.25 to the chance, any motive);
+secrets and leaks (section 25) use it too. A snatch fills the prisoners' list.

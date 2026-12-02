@@ -1,0 +1,23 @@
+[
+    {
+        "id": "burglary", "name": "Black-bag job",
+        "description": "Officers enter the target's home or office at night and photograph their papers: proof of what they hide, and leverage over them.",
+        "target": "person", "cost": {"money": 20, "man_hours": 10, "red_tape": 0},
+        "warrant_at_home": true,
+        "phases": {"prepare": 10, "approach": 2, "action": 1, "withdraw": 2}
+    },
+    {
+        "id": "bugging", "name": "Bug their embassy",
+        "description": "Microphones in a foreign embassy in our capital. For half a year we hear what their officers say to each other: the names of their agents, the leads they plant.",
+        "target": "country", "cost": {"money": 30, "man_hours": 8, "red_tape": 0},
+        "warrant_at_home": true,
+        "phases": {"prepare": 7, "approach": 1, "action": 1, "withdraw": 1}
+    },
+    {
+        "id": "snatch", "name": "Snatch and bring home",
+        "description": "Seize the target abroad and bring them home across the border: a traitor who fled, or an officer of a foreign service. Whatever they know becomes ours.",
+        "target": "person", "cost": {"money": 50, "man_hours": 14, "red_tape": 0},
+        "warrant_at_home": false,
+        "phases": {"prepare": 14, "approach": 2, "action": 1, "withdraw": 3}
+    }
+]

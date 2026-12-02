@@ -458,6 +458,7 @@ func _refresh_order_bar() -> void:
 				person = subject
 		"country":
 			_station_buttons(world.get_country(_shown["id"]))
+			_operation_buttons(str(_shown["id"]), ["bugging"])
 		"stations":
 			_section_buttons()
 		"ci":
@@ -477,6 +478,9 @@ func _refresh_order_bar() -> void:
 		return
 	if not GameState.captives.captive_of(person.id).is_empty():
 		_captive_buttons(person)
+		return
+	_operation_buttons(person.id, ["burglary", "snatch"])
+	if person.status != "active":
 		return
 	_investigate_buttons(person)
 	_contact_button(person)
@@ -647,6 +651,52 @@ func _open_case_panel(person: Character) -> void:
 		row.add_child(b)
 		box.add_child(row)
 	_close_panel_button(box)
+
+
+## Launch an operation against this target, or steer the one under way.
+func _operation_buttons(target_id: String, types: Array) -> void:
+	var ops: OperationSystem = GameState.operations
+	var redo := func() -> void:
+		_refresh_service()
+		_refresh_document()
+	var op := ops.operation_on(target_id)
+	if not op.is_empty():
+		var id := int(op["id"])
+		for pace in OperationSystem.PACES:
+			var p: String = pace
+			_small_button("Pace: " + OperationSystem.pace_words(p), func() -> void:
+				ops.set_pace(id, p)
+				redo.call(), op["pace"] == p, "Fast: done sooner, seen more. Lying low: slow, but hard to notice.")
+		var why_bribe := ops.bribe_blocker(op)
+		_small_button("Bribe a guard  (%s)" % ServiceText.millions(OperationSystem.BRIBE_COST * ServiceState.MONEY_SCALE), func() -> void:
+			ops.bribe(id)
+			redo.call(), why_bribe != "", "Safer at the next risk point. A guard may also sell us out.\n" + why_bribe)
+		_small_button("Call it off", func() -> void:
+			ops.abort(id)
+			redo.call(), false, "Before the action it simply stops; after, the team must still get out.")
+		return
+	var country_id := ""
+	for type_id in types:
+		var t: String = type_id
+		var why := ops.blocker(t, target_id)
+		if why.begins_with("Only") or why == "Not possible." or why == "Nobody to take.":
+			continue
+		var data := Data.get_entry("operations", t)
+		country_id = ops.where(t, target_id)
+		var cost := ops.cost_for(t)
+		var warrant := ops.needs_warrant(t, country_id)
+		if warrant:
+			cost["red_tape"] = 1
+		_small_button("%s  (%s)" % [data["name"], ServiceText.cost_short(cost)], func() -> void:
+			if not ops.launch(t, target_id).is_empty():
+				_status_label.text = "Operation launched: %s." % data["name"]
+			redo.call(), why != "", str(data["description"]) + ("\n" + why if why != "" else ""))
+		if warrant and why == "Not enough warrants.":
+			var why_illegal := ops.blocker(t, target_id, true)
+			_small_button("%s without a warrant" % data["name"], func() -> void:
+				if not ops.launch(t, target_id, true).is_empty():
+					_status_label.text = "Operation launched, without a warrant."
+				redo.call(), why_illegal != "", "Illegal: a skeleton in the service's closet.\n" + why_illegal)
 
 
 ## A foreign agent in our hands: what to do with them.

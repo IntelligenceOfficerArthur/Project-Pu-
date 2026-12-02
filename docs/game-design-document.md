@@ -18,6 +18,8 @@ secretly working for the other side, or a minister who wants your job.
 
 Tone: dry, archival and information-heavy, in the spirit of Espiocracy. That game is a
 genre neighbour, not a template: PUČ has its own world, systems and look (see §1.4).
+Notes from reading all of its dev diaries, with lessons for PUČ, are in
+`docs/research/espiocracy-devlogs.md`.
 
 ### 1.1 Design pillars
 1. **Information is never certain.** Every report has a source, an age and a reliability.

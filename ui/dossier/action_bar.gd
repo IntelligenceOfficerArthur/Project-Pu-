@@ -88,9 +88,9 @@ func _menu(group: String, buttons: Array) -> MenuButton:
 
 func _style(control: Control, primary: bool) -> void:
 	control.add_theme_font_size_override("font_size", 13)
-	control.add_theme_color_override("font_color", Color("#f3ead2") if primary else Color("#d9ceb2"))
+	control.add_theme_color_override("font_color", Color("#eef0f2") if primary else Color("#c9ccd1"))
 	control.add_theme_color_override("font_hover_color", Color.WHITE)
-	control.add_theme_color_override("font_disabled_color", Color("#6b6456"))
+	control.add_theme_color_override("font_disabled_color", Color("#8b919a"))
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color("#3a2a22") if primary else Color("#2a2a2c")
@@ -100,7 +100,7 @@ func _style(control: Control, primary: bool) -> void:
 			box.bg_color = Color("#222224")
 		elif state == "focus":
 			box.draw_center = false
-		box.border_color = Color("#9b1c1c") if primary else Color("#4a4a4e")
+		box.border_color = Color("#d9573f") if primary else Color("#4a4a4e")
 		box.set_border_width_all(1)
 		box.set_corner_radius_all(2)
 		box.content_margin_left = 10

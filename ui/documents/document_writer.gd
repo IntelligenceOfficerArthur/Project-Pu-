@@ -852,7 +852,7 @@ static func report(r: Dictionary) -> Dictionary:
 		"to": "The Director",
 		"from": "Operations Directorate",
 		"subject": subject.display_name() if subject != null else str(r["title"]),
-		"body": str(r["body"]).replace("\n", "\n\n") + ("\n\n[color=#9b1c1c][b]STRUCK FROM THE FILES.[/b] This report is no longer considered reliable.[/color]" if r.get("discredited", false) else ""),
+		"body": str(r["body"]).replace("\n", "\n\n") + ("\n\n[color=#d9573f][b]STRUCK FROM THE FILES.[/b] This report is no longer considered reliable.[/color]" if r.get("discredited", false) else ""),
 		"signature": "Duty officer, Operations Directorate",
 	}
 	match r.get("kind", "intel"):
@@ -905,7 +905,7 @@ static func opportunity(o: Dictionary) -> Dictionary:
 		var missing: String = GameState.opportunities.shortfall(o)
 		if missing != "":
 			lines.append("")
-			lines.append("[color=#9b1c1c]%s[/color]" % missing)
+			lines.append("[color=#d9573f]%s[/color]" % missing)
 	else:
 		lines.append("[b]Under way.[/b] Report expected %s." % session.date_at(int(o["completes"])).format_long())
 		stamp = "IN HAND"

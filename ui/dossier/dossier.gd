@@ -29,7 +29,7 @@ func _init() -> void:
 	add_child(_order_bar)
 	_status_label = Label.new()
 	_status_label.add_theme_font_size_override("font_size", 12)
-	_status_label.add_theme_color_override("font_color", Color("#d9ceb2"))
+	_status_label.add_theme_color_override("font_color", Color("#c9ccd1"))
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_status_label)
 
@@ -375,7 +375,7 @@ func _case_buttons(person: Character) -> void:
 func _open_case_panel(person: Character) -> void:
 	var inv: InvestigationSystem = GameState.investigations
 	var box := _new_panel("A COUNTER-INTELLIGENCE CASE: %s" % person.display_name().to_upper())
-	var ink := Color("#22201c")
+	var ink := Color("#e3e1db")
 	var aggr_state := [2]
 	var info := Label.new()
 	info.add_theme_color_override("font_color", ink)
@@ -677,7 +677,7 @@ func _new_panel(title_text: String) -> VBoxContainer:
 		_station_panel.queue_free()
 	_station_panel = PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#efe7d2")
+	style.bg_color = Color("#191d23")
 	style.set_border_width_all(2)
 	style.border_color = Palette.ACCENT
 	style.set_content_margin_all(16)
@@ -720,7 +720,7 @@ func _panel_done(text: String) -> void:
 func _open_station_panel(country: Country) -> void:
 	var system: StationSystem = GameState.stations
 	var box := _new_panel("A NEW STATION IN %s" % country.name.to_upper())
-	var ink := Color("#22201c")
+	var ink := Color("#e3e1db")
 	var size_state := [2]
 	var aggr_state := [5]
 	var info := Label.new()
@@ -774,7 +774,7 @@ func _open_chief_panel(section_id: int) -> void:
 		sections.offer_candidates()
 	var section := sections.get_section(section_id)
 	var box := _new_panel("A NEW SECTION" if section.is_empty() else "A NEW CHIEF FOR THE %s" % str(section["name"]).to_upper())
-	var ink := Color("#22201c")
+	var ink := Color("#e3e1db")
 	var hint := Label.new()
 	hint.text = "Choose the Section Chief. He brings his officers; what he is worth, we will learn from his work." \
 			+ (" The section forms in the capital." if section.is_empty() else "")

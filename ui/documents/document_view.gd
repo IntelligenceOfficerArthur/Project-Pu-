@@ -1,17 +1,17 @@
 class_name DocumentView
 extends ScrollContainer
-## A sheet of paper showing one document: classification marking, file number
-## and date, a title, To/From/Subject lines, the typed body, a signature and an
-## optional rubber stamp. Documents are plain dictionaries made by
+## One document on a flat dark card: a classification tag, file number and
+## date, a title, To/From/Subject lines, the body, a signature and an optional
+## status tag. Documents are plain dictionaries made by
 ## DocumentWriter:
 ##   classification, file, date, title, to, from, subject, body (BBCode),
 ##   signature, stamp, stamp_color (Color, optional)
 
-const PAPER := Color("#efe7d2")
-const PAPER_EDGE := Color("#c9bc98")
-const INK := Color("#22201c")
-const INK_FADED := Color("#6b6456")
-const RED := Color("#9b1c1c")
+const PAPER := Palette.PANEL
+const PAPER_EDGE := Palette.LINE
+const INK := Palette.TEXT
+const INK_FADED := Palette.TEXT_DIM
+const RED := Palette.ACCENT
 
 var _classification: Label
 var _file_label: Label
@@ -44,13 +44,12 @@ func _init() -> void:
 	style.bg_color = PAPER
 	style.border_color = PAPER_EDGE
 	style.set_border_width_all(1)
-	style.shadow_color = Color(0, 0, 0, 0.45)
-	style.shadow_size = 10
-	style.shadow_offset = Vector2(4, 6)
-	style.content_margin_left = 44
-	style.content_margin_right = 44
-	style.content_margin_top = 28
-	style.content_margin_bottom = 36
+	style.border_width_top = 3
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 28
+	style.content_margin_right = 28
+	style.content_margin_top = 20
+	style.content_margin_bottom = 24
 	paper.add_theme_stylebox_override("panel", style)
 	margin.add_child(paper)
 
@@ -60,25 +59,30 @@ func _init() -> void:
 
 	var top := HBoxContainer.new()
 	column.add_child(top)
-	_classification = _label(Typewriter.stamp(), 20, RED)
-	_classification.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_classification = _label(Typewriter.bold(), 11, RED)
+	_classification.add_theme_stylebox_override("normal", _tag_style(RED))
+	_classification.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(_classification)
-	_file_label = _label(Typewriter.regular(), 13, INK_FADED)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(gap)
+	_file_label = _label(Typewriter.regular(), 12, INK_FADED)
 	_file_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top.add_child(_file_label)
 
 	var title_row := HBoxContainer.new()
 	column.add_child(title_row)
-	_title = _label(Typewriter.bold(), 22, INK)
+	_title = _label(Typewriter.bold(), 21, INK)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(_title)
 
-	_header = _rich(14)
+	_header = _rich(13)
+	_header.add_theme_color_override("default_color", INK_FADED)
 	column.add_child(_header)
 	var rule := HSeparator.new()
 	var rule_style := StyleBoxLine.new()
-	rule_style.color = INK_FADED
+	rule_style.color = PAPER_EDGE
 	rule_style.thickness = 1
 	rule.add_theme_stylebox_override("separator", rule_style)
 	column.add_child(rule)
@@ -88,21 +92,13 @@ func _init() -> void:
 	_body.meta_clicked.connect(_on_meta)
 	column.add_child(_body)
 
-	_signature = _label(Typewriter.italic(), 14, INK_FADED)
+	_signature = _label(Typewriter.italic(), 12, INK_FADED)
 	_signature.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	column.add_child(_signature)
 
-	# A rubber stamp at the end of the title row, slightly askew.
-	_stamp = _label(Typewriter.stamp(), 22, RED)
-	var stamp_style := StyleBoxFlat.new()
-	stamp_style.bg_color = Color(0, 0, 0, 0)
-	stamp_style.border_color = RED
-	stamp_style.set_border_width_all(3)
-	stamp_style.set_corner_radius_all(4)
-	stamp_style.set_content_margin_all(6)
-	_stamp.add_theme_stylebox_override("normal", stamp_style)
-	_stamp.rotation = deg_to_rad(-7.0)
-	_stamp.modulate.a = 0.8
+	# A status tag at the end of the title row.
+	_stamp = _label(Typewriter.bold(), 12, RED)
+	_stamp.add_theme_stylebox_override("normal", _tag_style(RED))
 	_stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(_stamp)
 
@@ -110,17 +106,18 @@ func _init() -> void:
 
 
 func show_document(doc: Dictionary) -> void:
-	_classification.text = " ".join(str(doc.get("classification", "")).split(""))
+	_classification.text = str(doc.get("classification", "")).to_upper()
+	_classification.visible = _classification.text != ""
 	var file_line: Array[String] = []
 	for key in ["file", "date"]:
 		if str(doc.get(key, "")) != "":
 			file_line.append(str(doc[key]))
-	_file_label.text = "\n".join(file_line)
-	_title.text = str(doc.get("title", "")).to_upper()
+	_file_label.text = "  ·  ".join(file_line)
+	_title.text = _sentence(str(doc.get("title", "")))
 	var header: Array[String] = []
 	for key in ["to", "from", "subject"]:
 		if str(doc.get(key, "")) != "":
-			header.append("[b]%s:[/b]  %s" % [key.to_upper(), doc[key]])
+			header.append("%s  [color=#e3e1db]%s[/color]" % [key.capitalize(), doc[key]])
 	_header.text = "\n".join(header)
 	_header.visible = not header.is_empty()
 	_doc = doc
@@ -130,8 +127,9 @@ func show_document(doc: Dictionary) -> void:
 	_stamp.text = str(doc.get("stamp", ""))
 	_stamp.visible = _stamp.text != ""
 	var stamp_color: Color = doc.get("stamp_color", RED)
+	stamp_color = _on_dark(stamp_color)
 	_stamp.add_theme_color_override("font_color", stamp_color)
-	(_stamp.get_theme_stylebox("normal") as StyleBoxFlat).border_color = stamp_color
+	_stamp.add_theme_stylebox_override("normal", _tag_style(stamp_color))
 	scroll_vertical = 0
 
 
@@ -153,8 +151,21 @@ func _key(index: int) -> String:
 	return "%s/%s" % [str(_doc.get("title", "")), str(_sections[index].get("name", index))]
 
 
+## Short documents never fold.
+const FOLD_LINES := 16
+
+
+func _folds() -> bool:
+	if _sections.size() <= 3:
+		return false
+	var lines := 0
+	for sec: Dictionary in _sections:
+		lines += (sec["lines"] as Array).size() + 1
+	return lines > FOLD_LINES
+
+
 func _is_open(index: int) -> bool:
-	if index == 0 or _sections.size() <= 3:
+	if index == 0 or not _folds():
 		return true
 	var key := _key(index)
 	if _remembered.has(key):
@@ -172,19 +183,50 @@ func _render_body() -> void:
 		if i == 0:
 			out.append_array(lines)
 			continue
-		if _sections.size() <= 3:
-			out.append(sec["heading"])
+		if not _folds():
+			out.append(_heading(sec["heading"]))
 			out.append_array(lines)
 			out.append("")
 			continue
 		var open := _is_open(i)
 		var count := lines.filter(func(l: Variant) -> bool: return str(l).strip_edges() != "").size()
-		out.append("[url=%d][color=#22201c]%s %s[/color][/url]%s" % [i, "▾" if open else "▸", sec["heading"],
-				"" if open or count == 0 else "  [color=#6b6456][i](%d)[/i][/color]" % count])
+		out.append("[url=%d][color=#e3e1db]%s %s[/color][/url]%s" % [i, "▾" if open else "▸", _heading(sec["heading"]),
+				"" if open or count == 0 else "  [color=#8b919a][i](%d)[/i][/color]" % count])
 		if open:
 			out.append_array(lines)
 			out.append("")
 	_body.text = "\n".join(out).strip_edges()
+
+
+## A body heading as a small accent-coloured caption.
+static func _heading(line: String) -> String:
+	return "[font_size=12][color=#d9573f]%s[/color][/font_size]" % line
+
+
+## Titles were typed in capitals; shown now in sentence case.
+static func _sentence(text: String) -> String:
+	if text == "" or text != text.to_upper():
+		return text
+	var low := text.to_lower()
+	return low.left(1).to_upper() + low.substr(1)
+
+
+## Stamp colours were chosen for paper; brighten dark ones for the dark card.
+static func _on_dark(c: Color) -> Color:
+	return c if c.get_luminance() > 0.35 else c.lightened(0.45)
+
+
+static func _tag_style(color: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(color, 0.12)
+	s.border_color = Color(color, 0.7)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(3)
+	s.content_margin_left = 8
+	s.content_margin_right = 8
+	s.content_margin_top = 2
+	s.content_margin_bottom = 2
+	return s
 
 
 func _on_meta(meta: Variant) -> void:
@@ -218,4 +260,5 @@ func _rich(size: int) -> RichTextLabel:
 	for kind in ["normal_font_size", "bold_font_size", "italics_font_size"]:
 		rich.add_theme_font_size_override(kind, size)
 	rich.add_theme_color_override("default_color", INK)
+	rich.add_theme_constant_override("line_separation", 3)
 	return rich

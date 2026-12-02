@@ -2,8 +2,8 @@ extends Control
 ## Founding the agency (its name, where its strength lies, its first chief), or,
 ## after a dismissal, choosing the next chief from three candidates.
 
-const DESK := Color("#2a2420")
-const DESK_LIGHT := Color("#d9ceb2")
+const DESK := Color("#0f1216")
+const DESK_LIGHT := Color("#c9ccd1")
 
 var _succession := false
 var _agency: AgencySystem

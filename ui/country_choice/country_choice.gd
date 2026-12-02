@@ -4,8 +4,8 @@ extends Control
 ## be chosen: click it to read its dossier (strengths and weaknesses,
 ## CountryProfile), then accept. A few countries are suggested as offers.
 
-const DESK := Color("#2a2420")
-const DESK_LIGHT := Color("#d9ceb2")
+const DESK := Color("#0f1216")
+const DESK_LIGHT := Color("#c9ccd1")
 const COUNTRY_IDS := preload("res://assets/map/countries.png")
 const TERRAIN := preload("res://assets/map/terrain.png")
 const MAP_SHADER := preload("res://ui/country_choice/choice_map.gdshader")
@@ -26,6 +26,7 @@ var _hover_label: Label
 
 
 func _ready() -> void:
+	theme = Typewriter.theme()
 	var background := ColorRect.new()
 	background.color = DESK
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -1547,3 +1547,27 @@ The map is now the main screen. Everything else opens over it and closes back to
 - `ui/dossier/action_bar.gd` (ActionBar) lays out the grouped actions.
 - `ui/documents/document_view.gd` does the folding.
 - The rail icons are in `assets/icons/rail_*.png`.
+
+## 28. The flat dark look (built)
+
+The paper and typewriter style is gone. Every screen now uses a flat, dark operations-room interface. This replaces the dossier colours of section 11; that section's document *structure* (classification, file number, To/From/Subject, signature) still applies.
+
+**Look**
+- **Font:** IBM Plex Sans, regular, semibold and italic, with Latin-Extended fallbacks. It is free under the SIL Open Font License; the licence is in `assets/fonts/LICENSE-IBMPlexSans.txt`. Courier Prime and Special Elite remain in `assets/fonts/` but are no longer used.
+- **Colours** (`ui/common/palette.gd`): background `#0f1216`; panels `#191d23`; raised rows and buttons `#222831`; lines `#2e353f`; text `#e3e1db`, dim text `#8b919a`; a signal red `#d9573f` for alerts, headings and classification; green `#6fbf73`; gold `#d8b45a`. The old names `PAPER` and `INK` now point to the panel and text colours, so older code follows the new look.
+- **Theme** (`Typewriter.theme()`, despite the old class name): one theme for every screen.
+  - Flat buttons with thin borders.
+  - Dark popups, tooltips and lists.
+  - Thin scrollbars.
+  - Rounded corners of 3 px.
+
+**Documents** (`DocumentView`)
+- A flat dark card with a thicker top edge.
+- The classification is a small red tag, and the file number and date sit on one dim line.
+- The title is in sentence case instead of capitals.
+- To/From/Subject show in dim labels.
+- Body headings are small red captions.
+- The old rotated rubber stamp is now a status tag in the stamp's colour, brightened when that colour is too dark for the panel.
+- Only documents longer than 16 lines fold their sections.
+
+**Map screen:** the hover card, actor bar and section panel use the dark panel style. The rail's counts are red badges in the icon's corner. The actor icons were redrawn in light strokes.

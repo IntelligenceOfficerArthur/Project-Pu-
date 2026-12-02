@@ -40,7 +40,7 @@ static func agenda_bbcode() -> String:
 		return "[i]No agenda yet.[/i]"
 	var lines: Array[String] = [
 		"[b]GOVERNMENT AGENDA[/b]",
-		"[color=#8b1a1a]Review on %s[/color]" % s.date_at(int(agenda["review"])).format_long(),
+		"[color=#d9573f]Review on %s[/color]" % s.date_at(int(agenda["review"])).format_long(),
 	]
 	for priority_id in agenda["priorities"]:
 		var priority := Data.get_entry("agenda_priorities", priority_id)
@@ -52,8 +52,8 @@ static func agenda_bbcode() -> String:
 				continue
 			var p: Array[int] = GameState.agenda.progress(o)
 			var done := p[0] >= p[1]
-			var mark := "[color=#2e6b34][x][/color]" if done else "[ ]"
-			lines.append("%s %s  [color=#5a554c](%d of %d)[/color]" % [mark, o["text"], p[0], p[1]])
+			var mark := "[color=#6fbf73][x][/color]" if done else "[ ]"
+			lines.append("%s %s  [color=#8b919a](%d of %d)[/color]" % [mark, o["text"], p[0], p[1]])
 	lines.append("")
 	lines.append("[i]The government's confidence: %s.[/i]" % trust_words(s.service.trust))
 	return "\n".join(lines)
@@ -92,7 +92,7 @@ static func pending_bbcode() -> String:
 	if not waiting.is_empty():
 		lines.append("[b]WAITING FOR YOUR DECISION[/b] (open the Desk)")
 		for t in waiting:
-			lines.append("[color=#8b1a1a]%s[/color], by %s" % [t["title"], session.date_at(int(t["decide_by"])).format_long()])
+			lines.append("[color=#d9573f]%s[/color], by %s" % [t["title"], session.date_at(int(t["decide_by"])).format_long()])
 		lines.append("")
 	var news: Array = session.knowledge.reports.filter(func(r: Dictionary) -> bool: return r.get("kind") == "news")
 	if not news.is_empty():

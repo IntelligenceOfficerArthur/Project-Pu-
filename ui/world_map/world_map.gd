@@ -388,9 +388,9 @@ func _select(index: int) -> void:
 
 # --- Overlay UI --------------------------------------------------------------
 
-const BAR := Color("#16181c")
-const BAR_TEXT := Color("#e6dcc3")
-const BAR_FADED := Color("#9a917e")
+const BAR := Color("#13171c")
+const BAR_TEXT := Color("#e3e1db")
+const BAR_FADED := Color("#8b919a")
 const DOCK_WIDTH := 0.4      ## of the window
 const RAIL := [
 	{"id": "inbox", "name": "Inbox: decisions, proposals and news", "icon": "rail_inbox"},
@@ -488,11 +488,29 @@ func _build_overlay() -> void:
 		b.tooltip_text = item["name"]
 		b.flat = true
 		b.add_theme_font_size_override("font_size", 15)
-		b.add_theme_color_override("font_color", Palette.PAPER)
+		b.add_theme_color_override("font_color", Palette.ACCENT)
 		var id: String = item["id"]
 		b.pressed.connect(_on_rail.bind(id))
 		rail_box.add_child(b)
 		_rail_buttons[id] = b
+		# A small count in the corner (inbox) or "!" (powers).
+		var badge := Label.new()
+		badge.name = "Badge"
+		badge.add_theme_font_size_override("font_size", 11)
+		badge.add_theme_color_override("font_color", Color.WHITE)
+		var badge_style := StyleBoxFlat.new()
+		badge_style.bg_color = Palette.ACCENT
+		badge_style.set_corner_radius_all(8)
+		badge_style.content_margin_left = 5
+		badge_style.content_margin_right = 5
+		badge.add_theme_stylebox_override("normal", badge_style)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.visible = false
+		b.add_child(badge)
+		badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		badge.position = Vector2(30, 2)
 
 	# --- The drawer that opens beside the rail (inbox, case files).
 	_drawer = PanelContainer.new()
@@ -763,11 +781,14 @@ func _refresh_rail() -> void:
 	var session: GameSession = GameState.session
 	var waiting := session.story.open_threads().filter(func(t: Dictionary) -> bool: return str(t["stage"]) != "" and int(t["busy_until"]) <= 0).size()
 	waiting += session.opportunities.entries.values().filter(func(o: Dictionary) -> bool: return o["status"] == OpportunityBoard.OPEN).size()
-	var inbox: Button = _rail_buttons["inbox"]
-	inbox.text = str(waiting) if waiting > 0 else ""
-	inbox.add_theme_color_override("font_color", Palette.ACCENT.lightened(0.4))
-	var powers: Button = _rail_buttons["powers"]
-	powers.text = "!" if GameState.escalation != null and not GameState.escalation.pending().is_empty() else ""
+	_badge("inbox", str(waiting) if waiting > 0 else "")
+	_badge("powers", "!" if GameState.escalation != null and not GameState.escalation.pending().is_empty() else "")
+
+
+func _badge(id: String, text: String) -> void:
+	var badge: Label = (_rail_buttons[id] as Button).get_node("Badge")
+	badge.text = text
+	badge.visible = text != ""
 
 
 func _toast(text: String, what: Dictionary) -> void:
@@ -797,10 +818,11 @@ func _toast(text: String, what: Dictionary) -> void:
 
 func _paper_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(Palette.PAPER, 0.93)
+	style.bg_color = Color(Palette.PANEL, 0.95)
 	style.set_content_margin_all(10)
-	style.border_color = Palette.INK_FADED
+	style.border_color = Palette.LINE
 	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
 	return style
 
 
@@ -844,9 +866,9 @@ func _refresh_info() -> void:
 	var leader := world.get_character(c.leader_id)
 	var tags := ""
 	if c.id == world.home_country_id:
-		tags = "  [color=#8b1a1a]HOME[/color]"
+		tags = "  [color=#d9573f]HOME[/color]"
 	elif c.is_superpower:
-		tags = "  [color=#8b1a1a]SUPERPOWER[/color]"
+		tags = "  [color=#d9573f]SUPERPOWER[/color]"
 	var history: History = world.history
 	if _mode == Mode.PEOPLES and history != null:
 		var province: Dictionary = history.provinces[index]
@@ -868,7 +890,7 @@ func _refresh_info() -> void:
 		var days: int = sections.journey_days(moving, _hovered_index)
 		var cover: String = sections.cover_for(moving, sections.country_of_region(_hovered_index))
 		var centre: String = sections.centre_of_gravity(_hovered_index, str(moving["mission"]))
-		order_hint = "\n[color=#1d4a2a][b]Right-click: send the %s to %s (%d day%s%s).[/b]%s[/color]" % [moving["name"],
+		order_hint = "\n[color=#6fbf73][b]Right-click: send the %s to %s (%d day%s%s).[/b]%s[/color]" % [moving["name"],
 				sections.region_name(_hovered_index), days, "" if days == 1 else "s",
 				", under %s, %s" % [SectionSystem.cover_words(cover), ServiceText.millions(int(SectionSystem.COVER_COST[cover]))] if cover != "" else "",
 				"\nA centre of gravity: %s." % centre if centre != "" else ""]
@@ -877,7 +899,7 @@ func _refresh_info() -> void:
 		"[b][font_size=20]%s[/font_size][/b]%s" % [c.name, tags],
 		"%s · %s" % [Data.get_entry("regime_types", c.regime_type).get("name", ""), leader.display_name() if leader != null else "leader unknown"],
 		"[i]%s[/i]" % DocumentWriter.situation_words(c.stability).left(1).to_upper() + DocumentWriter.situation_words(c.stability).substr(1),
-		ours if ours != "" else "[color=#6b6456]No station of ours.[/color]",
+		ours if ours != "" else "[color=#8b919a]No station of ours.[/color]",
 	])
 
 
@@ -1141,9 +1163,8 @@ func _refresh_actor_bar() -> void:
 		b.text = str(people.size())
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_color_override("font_color", Palette.INK)
+		b.add_theme_color_override("font_color", Palette.TEXT)
 		b.add_theme_font_size_override("font_size", 12)
-		b.add_theme_stylebox_override("normal", _paper_style())
 		b.tooltip_text = "%s of %s: %d known" % [cat["name"], country.name, people.size()]
 		b.disabled = people.is_empty()
 		b.pressed.connect(_toggle_actor_list.bind(str(cat["id"]), country))
@@ -1220,7 +1241,7 @@ class StationPin extends Control:
 # right-click any province to send it there (it arrives after some days), and
 # choose its mission in the panel.
 
-const SECTION_COLOUR := Color("#1d4a2a")
+const SECTION_COLOUR := Color("#6fbf73")
 var _selected_section := -1
 var _section_panel: PanelContainer
 var _section_body: VBoxContainer
@@ -1295,7 +1316,7 @@ func _refresh_section_panel() -> void:
 	text.bbcode_enabled = true
 	text.fit_content = true
 	text.custom_minimum_size = Vector2(340, 0)
-	text.add_theme_color_override("default_color", Color("#22201c"))
+	text.add_theme_color_override("default_color", Color("#e3e1db"))
 	text.text = "\n".join([
 		"[b][font_size=18]%s[/font_size][/b]" % sec["name"],
 		"Section Chief: %s" % (chief.display_name() if chief != null else "[i]none; the deputy commands[/i]"),
@@ -1323,7 +1344,7 @@ func _refresh_section_panel() -> void:
 		row.add_child(b)
 	var cover_label := Label.new()
 	cover_label.text = "Cover in hostile countries:"
-	cover_label.add_theme_color_override("font_color", Color("#22201c"))
+	cover_label.add_theme_color_override("font_color", Color("#e3e1db"))
 	_section_body.add_child(cover_label)
 	var cover_row := HBoxContainer.new()
 	_section_body.add_child(cover_row)
@@ -1379,5 +1400,5 @@ class TravelLine extends Control:
 
 	func _draw() -> void:
 		draw_dashed_line(from, to, Color(1, 1, 1, 0.8), 4.0, 9.0)
-		draw_dashed_line(from, to, Color("#1d4a2a"), 2.0, 9.0)
-		draw_circle(to, 4.0, Color("#1d4a2a"))
+		draw_dashed_line(from, to, Color("#6fbf73"), 2.0, 9.0)
+		draw_circle(to, 4.0, Color("#6fbf73"))

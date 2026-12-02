@@ -3,9 +3,9 @@ extends Control
 ## files and people in the middle, the open document on the right, typed on paper.
 ## Keys: Space = pause/resume, 1-4 = speed, F12 = developer view (debug builds).
 
-const DESK := Color("#2a2420")
-const DESK_LIGHT := Color("#d9ceb2")
-const LIST_BG := Color("#3a322b")
+const DESK := Color("#0f1216")
+const DESK_LIGHT := Color("#c9ccd1")
+const LIST_BG := Color("#191d23")
 
 var _clock_label: Label
 var _pause_button: Button

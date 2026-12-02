@@ -460,13 +460,14 @@ func _refresh_order_bar() -> void:
 			for r in GameState.session.knowledge.reports:
 				if int(r["id"]) == int(_shown["id"]):
 					var blocker := actions.report_blocker(r)
-					if r.get("kind", "") == "intel" and (str(r.get("sign", "")) != "" or r.get("confirmed", false)):
+					if r.get("kind", "") == "intel" and (str(r.get("sign", "")) != "" or r.get("confirmed", false) or int(r.get("source_id", 0)) > 0):
 						_add_order_button("reexamine", blocker, actions.cost_for("reexamine"),
 								func() -> void: _give_order(actions.reexamine(r), "Re-examine the source"))
 	if person == null or person.id == world.player_character_id:
 		return
 	_investigate_buttons(person)
 	if person.country_id != world.home_country_id:
+		_source_buttons(person)
 		return
 	_case_buttons(person)
 	for action_id in ["arrest", "turn", "warn"]:
@@ -477,6 +478,39 @@ func _refresh_order_bar() -> void:
 		var id: String = action_id
 		_add_order_button(id, blocker, actions.cost_for(id, person),
 				func() -> void: _give_order(actions.order_against(id, person), order_name))
+
+
+## Abroad: cultivate a person, or run (and end) a source we have.
+func _source_buttons(person: Character) -> void:
+	var sources: SourceSystem = GameState.sources
+	var src := sources.source_of(person.id)
+	var redo := func() -> void:
+		_refresh_service()
+		_refresh_document()
+	if src.is_empty():
+		var why := sources.cultivate_blocker(person)
+		_small_button("Cultivate as a contact  (%s)" % ServiceText.cost_short(sources.cultivate_cost()), func() -> void:
+			if not sources.cultivate(person).is_empty():
+				_status_label.text = "Our officers begin cultivating %s." % person.display_name()
+			redo.call(), why != "", why)
+		return
+	var id := int(src["id"])
+	var why_test := sources.test_blocker(src)
+	_small_button("Test the source (barium meal, %s)" % ServiceText.cost_short(sources.test_cost()), func() -> void:
+		sources.test_source(id)
+		redo.call(), why_test != "", "Feed a marked detail only to this source and listen for it on the other side.\n" + why_test)
+	var why_ex := sources.exit_blocker(src, "exfiltrate")
+	_small_button("Bring them out  (%s)" % ServiceText.cost_short(sources.exfil_cost()), func() -> void:
+		sources.exfiltrate(id)
+		redo.call(), why_ex != "", "Exfiltrate: a last full debrief at home. Riskier the more exposed they are.\n" + why_ex)
+	var why_burn := sources.exit_blocker(src, "burn")
+	_small_button("Burn them", func() -> void:
+		sources.burn(id)
+		_status_label.text = "One last haul from %s." % SourceSystem.codename(src)
+		redo.call(), why_burn != "", "One last reckless haul of everything they can reach. They will be lost.\n" + why_burn)
+	_small_button("Drop them", func() -> void:
+		sources.drop(id)
+		redo.call(), sources.exit_blocker(src, "drop") != "", "End the contact. A resentful source may report us.")
 
 
 ## Counter-intelligence: open a case on a suspect, or steer the one that is open.

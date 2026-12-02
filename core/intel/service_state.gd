@@ -47,6 +47,12 @@ var _next_case_id: int = 1
 var threat_files: Dictionary = {}
 ## Character id -> tick until which the service ignores new leads on them (a buried case).
 var buried: Dictionary = {}
+## Human sources abroad (SourceSystem):
+## {id, character_id, country_id, rank: contact/source/agent, motive, since, progress,
+##  loyalty, exposure, status: active/exfiltrated/dropped/burned/lost/quit,
+##  dangle (hidden), dangle_by (hidden), dangle_known, confirmed, refuted, man_hours, months, log}
+var sources: Array[Dictionary] = []
+var _next_source_id: int = 1
 
 
 func new_case_id() -> int:
@@ -62,12 +68,28 @@ func open_cases() -> Array[Dictionary]:
 	return result
 
 
-## Man-hours a week tied up by open counter-intelligence cases.
-func case_man_hours() -> int:
+## Man-hours a week tied up by open counter-intelligence cases and by
+## handling sources.
+func field_man_hours() -> int:
 	var total := 0
 	for c in open_cases():
 		total += int(c.get("man_hours", 0))
+	for s in active_sources():
+		total += int(s.get("man_hours", 0))
 	return total
+
+
+func new_source_id() -> int:
+	_next_source_id += 1
+	return _next_source_id - 1
+
+
+func active_sources() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for s in sources:
+		if s["status"] == "active":
+			result.append(s)
+	return result
 
 
 func new_order_id() -> int:
@@ -93,6 +115,7 @@ func to_dict() -> Dictionary:
 		"double_agents": double_agents.duplicate(true),
 		"cases": cases.duplicate(true), "next_case_id": _next_case_id,
 		"threat_files": threat_files.duplicate(true), "buried": buried.duplicate(),
+		"sources": sources.duplicate(true), "next_source_id": _next_source_id,
 	}
 
 
@@ -135,6 +158,15 @@ func load_dict(data: Dictionary) -> void:
 	var tf: Dictionary = data.get("threat_files", {})
 	for key in tf:
 		threat_files[str(key)] = _ints(tf[key], ["level", "opened", "updated", "plan_id"])
+	sources.clear()
+	for src in data.get("sources", []):
+		var entry := _ints(src, ["id", "since", "confirmed", "refuted", "man_hours", "months"])
+		var log: Array = []
+		for line in entry.get("log", []):
+			log.append(_ints(line, ["tick"]))
+		entry["log"] = log
+		sources.append(entry)
+	_next_source_id = int(data.get("next_source_id", 1))
 	buried.clear()
 	var b: Dictionary = data.get("buried", {})
 	for key in b:

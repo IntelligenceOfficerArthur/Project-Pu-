@@ -24,6 +24,7 @@ var agency: AgencySystem = null
 var stations: StationSystem = null
 var sections: SectionSystem = null
 var investigations: InvestigationSystem = null
+var sources: SourceSystem = null
 ## The world map (provinces, distances), loaded once.
 var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
@@ -213,6 +214,18 @@ func _set_session(new_session: GameSession) -> void:
 	investigations.resources_changed.connect(EventBus.resources_changed.emit)
 	investigations.cases_changed.connect(EventBus.threads_changed.emit)
 	investigations.report_received.connect(EventBus.report_received.emit)
+	sources = SourceSystem.new(simulation, Data.registry)
+	sources.stations = stations
+	sources.sections = sections
+	sources.opportunities = opportunities
+	actions.sources = sources
+	simulation.add_system(sources)
+	sources.resources_changed.connect(EventBus.resources_changed.emit)
+	sources.sources_changed.connect(EventBus.threads_changed.emit)
+	sources.report_received.connect(func(r: Dictionary) -> void:
+		if r.get("kind") == "news":
+			EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
 	actors.news.connect(func(r: Dictionary) -> void:
 		EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

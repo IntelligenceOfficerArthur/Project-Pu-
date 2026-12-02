@@ -53,6 +53,8 @@ var data: DataRegistry
 var actors: ActorSystem
 ## Set by GameState (to start tradecraft fights). Optional.
 var opportunities: OpportunitySystem = null
+## Set by GameState: re-examining a source's report grades the source.
+var sources: SourceSystem = null
 
 
 func _init(p_sim: Simulation, p_data: DataRegistry, p_actors: ActorSystem) -> void:
@@ -91,7 +93,7 @@ func report_blocker(r: Dictionary) -> String:
 		return "Only intelligence reports can be re-examined."
 	if r.get("discredited", false):
 		return "Already struck from the files."
-	if str(r.get("sign", "")) == "" and not r.get("confirmed", false):
+	if str(r.get("sign", "")) == "" and not r.get("confirmed", false) and int(r.get("source_id", 0)) == 0:
 		return "Nothing in this report to re-examine."
 	if has_order_on("report_%d" % int(r["id"])):
 		return "Already being re-examined."
@@ -125,7 +127,7 @@ func shortfall(cost: Dictionary) -> String:
 			used += int(o.get("cost", {}).get("man_hours", 0))
 		for order in service.orders:
 			used += int(order.get("cost", {}).get("man_hours", 0))
-		used += service.case_man_hours()
+		used += service.field_man_hours()
 		free = ServiceState.man_hours_capacity(sim.session.world, int(sim.session.mod("man_hours"))) - used
 	var missing: Array[String] = []
 	if int(cost.get("money", 0)) > service.money:
@@ -424,6 +426,8 @@ func _reexamine(report_id: int) -> Dictionary:
 	if original.is_empty():
 		return {}
 	var subject := sim.session.world.get_character(original["character_id"])
+	if sources != null and int(original.get("source_id", 0)) > 0:
+		sources.on_reexamined(original, original.get("planted", false))
 	if original.get("planted", false):
 		knowledge.discredit(report_id)
 		var country := sim.session.world.get_country(str(original.get("planted_by", "")))

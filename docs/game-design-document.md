@@ -1238,3 +1238,45 @@ A file at WHAT can be **looked into** (0.012M, 10 man-hours, 21 days): half the 
 ends. Desk: the **Counter-intel** button lists the files and open cases; a suspect's file
 has "Open a counter-intelligence case..." (choose the goal and aggressiveness) and, once open,
 buttons to change the goal or the aggressiveness, or to bury it.
+
+## 20. Human sources abroad (built)
+`core/intel/source_system.gd`, saved in `ServiceState.sources`.
+
+**The ladder.** From a foreign person's file ("Cultivate as a contact", 0.024M, 2 man-hours
+a week), where we have a station or a section to meet them. A **contact** is developed for a
+few months (30 a month x the handler's strength: station network and our best section's
+tradecraft there), then **pitched** with whatever moves them most, the classic four: money,
+conviction, pressure, pride (from their hidden traits and attributes; `recruit_difficulty`
+makes it harder; 5-80%). A refusal may be reported to their security service (40%, a 90-day
+tradecraft fight). A **source** reports every month (observations on someone in their circle);
+after six loyal months it becomes an **agent in place**: two reports a month, better quality,
+and sometimes it learns which of *our* officials their service runs (a strong lead at home).
+
+**Upkeep and loyalty.** Sources cost 0.012M a month (agents 0.024M; double if moved by money);
+unpaid, loyalty falls. Pressure wears loyalty down every month, conviction builds it up, pride
+wants to matter. Below 15 loyalty they break off contact, and may report us.
+
+**Exposure** grows every month (more for agents, with the host's security, less with a
+strong handler). At 100 their service arrests them: trust -2 and a tradecraft fight. Shown in
+words: unsuspected, perhaps noticed, probably watched, in danger.
+
+**Grading (the Admiralty system).** Every source has a reliability letter earned from its
+record: F (cannot be judged) until something is checked; C, B, A after 1, 3, 5 confirmations;
+D or E once it has been caught lying. Every report carries a credibility digit: 2 if it agrees
+with what we already know, 4 if it contradicts it, 6 if there is nothing to compare it with.
+
+**Falsehood is deliberate.** Honest sources only make honest mistakes (noise). A **dangle**
+(the other service lets us recruit one of its own: 15% for a hostile superpower, 45% during a
+tradecraft fight) lies on purpose: mirrored observations, and now and then a false accusation
+against one of our officials. It is found out by **re-examining** one of its reports or by a
+**barium meal** ("Test the source", 0.012M, 30 days: a marked detail fed only to it; if it
+comes back from the other side, the source is theirs; if not, the source earns two
+confirmations). A dangle found out is **attributed**: every one of its reports is struck off
+and its false observations are taken back out of our estimates (`Knowledge.unobserve`).
+
+**Ways out.** **Bring them out** (0.06M, 14 days; success 90% minus exposure/2; a last full
+debrief and +3 confidence for an agent; failure means arrest). **Drop them** (a resentful one,
+loyalty under 40, may report us). **Burn them**: one last reckless haul (four rounds of
+reports and their circle's secret habits), then they are lost and their service turns on us.
+
+The Stations page lists our sources; a source's personal file says so.

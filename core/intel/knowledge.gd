@@ -52,6 +52,22 @@ func observe(character_id: String, attribute: Dictionary, value: float, sd: floa
 	table[attribute["id"]] = [new_mean, new_var]
 
 
+## Takes back an observation (it came from a source now known to be false).
+## Inverse-variance combination is reversible: remove its weight and its pull.
+func unobserve(character_id: String, attribute: Dictionary, value: float, sd: float) -> void:
+	var table: Dictionary = _estimates.get(character_id, {})
+	if not table.has(attribute["id"]):
+		return
+	var e: Array = table[attribute["id"]]
+	var obs_var := maxf(sd * sd, 0.0001)
+	var precision := 1.0 / float(e[1]) - 1.0 / obs_var
+	var p := prior(attribute)
+	precision = maxf(precision, 1.0 / float(p[1]))
+	var new_var := 1.0 / precision
+	var new_mean := new_var * (float(e[0]) / float(e[1]) - value / obs_var)
+	table[attribute["id"]] = [clampf(new_mean, float(attribute["min"]), float(attribute["max"])), new_var]
+
+
 ## For things the service knows for certain (e.g. the Director about themselves).
 func set_exact(character_id: String, attribute: Dictionary, value: float) -> void:
 	if not _estimates.has(character_id):
@@ -208,6 +224,8 @@ func load_dict(data: Dictionary) -> void:
 			"sign": str(r.get("sign", "")), "confirmed": bool(r.get("confirmed", false)),
 			"discredited": bool(r.get("discredited", false)),
 			"planted_by": str(r.get("planted_by", "")), "stamp": str(r.get("stamp", "")),
+			"source_id": int(r.get("source_id", 0)), "grade": str(r.get("grade", "")),
+			"case_id": int(r.get("case_id", 0)), "falsehoods": Array(r.get("falsehoods", [])),
 		})
 	_next_report_id = int(data.get("next_report_id", reports.size() + 1))
 	suspicions.clear()

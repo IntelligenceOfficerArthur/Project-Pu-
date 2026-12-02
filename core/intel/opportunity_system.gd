@@ -394,7 +394,7 @@ func man_hours_in_use() -> int:
 		total += int(o.get("cost", {}).get("man_hours", 0))
 	for order in sim.session.service.orders:
 		total += int(order.get("cost", {}).get("man_hours", 0))
-	total += sim.session.service.case_man_hours()
+	total += sim.session.service.field_man_hours()
 	if story != null:
 		total += story.man_hours_in_use()
 	if stations != null:

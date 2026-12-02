@@ -60,7 +60,7 @@ func test_a_case_needs_grounds_and_costs() -> void:
 	var case := inv.open_case(minister, "learn", 4)
 	assert_false(case.is_empty(), "opened")
 	assert_true(session.service.money < money, "costs money")
-	assert_eq(session.service.case_man_hours(), int(case["man_hours"]), "ties up man-hours")
+	assert_eq(session.service.field_man_hours(), int(case["man_hours"]), "ties up man-hours")
 	assert_ne(inv.open_blocker(minister, "learn"), "", "one case per person")
 
 
@@ -145,7 +145,7 @@ func test_goal_and_aggression_can_change_and_bury_closes() -> void:
 	inv.bury(int(case["id"]))
 	assert_eq(case["status"], "closed")
 	assert_true(int(session.service.buried.get(minister.id, 0)) > session.tick, "leads on them are ignored for a while")
-	assert_eq(session.service.case_man_hours(), 0, "officers freed")
+	assert_eq(session.service.field_man_hours(), 0, "officers freed")
 
 
 func test_threat_files_go_from_what_to_who_to_how() -> void:
@@ -183,12 +183,12 @@ func test_looking_into_an_indication() -> void:
 	var plan := actors.start_plan("coup_plot", general.id)
 	inv._raise_file(plan, 1)
 	assert_true(inv.look_into(int(plan["id"])))
-	assert_true(session.service.case_man_hours() > 0, "officers busy")
+	assert_true(session.service.field_man_hours() > 0, "officers busy")
 	assert_false(inv.look_into(int(plan["id"])), "only once at a time")
 	sim.advance(InvestigationSystem.LOOK_INTO_DAYS * 24 + 1)
 	var f: Dictionary = session.service.threat_files[str(plan["id"])]
 	assert_false(f.get("busy", false))
-	assert_eq(session.service.case_man_hours(), 0)
+	assert_eq(session.service.field_man_hours(), 0)
 	if int(f["level"]) == 2:
 		assert_true(session.knowledge.suspicion(general.id, "conspiracy") > 0.0, "named")
 

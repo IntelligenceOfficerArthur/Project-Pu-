@@ -50,6 +50,15 @@ static func person_body(c: Character) -> String:
 		lines.append("[b]Family:[/b] %s" % c.heritage)
 	if c.status != "active":
 		lines.append("[b]Status:[/b] %s" % c.status)
+	if GameState.sources != null:
+		var src: Dictionary = GameState.sources.source_of(c.id)
+		if not src.is_empty():
+			lines.append("[b]Ours:[/b] %s" % source_line(src))
+	if GameState.investigations != null:
+		var case: Dictionary = GameState.investigations.case_on(c.id)
+		if not case.is_empty():
+			lines.append("[b]Under investigation:[/b] case %d, goal: %s, %s." % [int(case["id"]),
+					GameState.investigations.goal_name(str(case["goal"])).to_lower(), GameState.investigations.progress_words(case)])
 
 	lines.append("")
 	lines.append("[b]ASSESSMENT[/b]")
@@ -596,11 +605,31 @@ static func stations_document() -> Dictionary:
 				StationSystem.network_words(float(s["network"])), ServiceText.millions(system.upkeep(s))])
 		if GameState.debug_reveal:
 			lines.append("[color=%s]DEBUG: network %.0f[/color]" % [DEBUG_COLOR, float(s["network"])])
+	lines.append("")
+	lines.append("[b]SOURCES[/b]  [i](cultivate one from a foreign person's file, where we have a station or a section)[/i]")
+	if session.service.active_sources().is_empty():
+		lines.append("[i]No sources.[/i]")
+	for src: Dictionary in session.service.active_sources():
+		var person := world.get_character(str(src["character_id"]))
+		lines.append("[b]%s[/b]: %s, %s." % [SourceSystem.codename(src), person.display_name() if person != null else "?", source_line(src)])
+		if GameState.debug_reveal and src["dangle"]:
+			lines.append("[color=%s]DEBUG: a dangle of the %s service[/color]" % [DEBUG_COLOR, src["dangle_by"]])
 	return {
 		"classification": "TOP SECRET", "file": "STATIONS", "date": session.date.format_long(),
 		"title": "Sections and stations", "subject": "Our people in the field", "body": "\n".join(lines),
 		"signature": "Foreign Operations Directorate",
 	}
+
+
+## "source HERON, an agent in place (B: usually reliable); moved by money; unsuspected"
+static func source_line(src: Dictionary) -> String:
+	var country: Country = GameState.session.world.get_country(str(src["country_id"]))
+	var text := "%s in %s, code name %s" % [SourceSystem.rank_words(str(src["rank"])), country.name if country != null else "?", SourceSystem.codename(src)]
+	if src["rank"] == "contact":
+		return text + "; the pitch is still to come"
+	return "%s (%s: %s); moved by %s; %s%s" % [text, SourceSystem.reliability_letter(src), SourceSystem.reliability_words(src),
+			SourceSystem.motive_words(str(src["motive"])), SourceSystem.exposure_words(float(src["exposure"])),
+			"; " + {"exfiltrate": "being brought out", "test": "being tested"}.get(str(src.get("busy", "")), "") if str(src.get("busy", "")) != "" else ""]
 
 
 static func station_line(c: Country) -> String:

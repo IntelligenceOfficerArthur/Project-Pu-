@@ -36,9 +36,9 @@ var _clock_label: Label
 var _pause_button: Button
 var _speed_buttons: Array[Button] = []
 var _info: RichTextLabel
+var _card: PanelContainer
 var _legend: Label
 var _resources_label: Label
-var _agenda_text: RichTextLabel
 var _game_over_panel: PanelContainer
 
 var _mode: int = Mode.POLITICAL
@@ -96,9 +96,14 @@ func _ready() -> void:
 	EventBus.threads_changed.connect(_rebuild_markers)
 	EventBus.threads_changed.connect(_refresh_section_panel)
 	EventBus.day_started.connect(func(_d: GameDate) -> void: _refresh_section_panel())
-	# A new directive, or a review, opens the dossier.
-	EventBus.agenda_set.connect(func(_a: Dictionary) -> void: _show_directive(true))
-	EventBus.review_completed.connect(func(_r: Dictionary) -> void: _show_directive(true))
+	# A new directive, or a review, opens it in the dock.
+	EventBus.agenda_set.connect(func(_a: Dictionary) -> void: _open_file({"kind": "agenda", "id": ""}))
+	EventBus.review_completed.connect(func(_r: Dictionary) -> void: _open_file({"kind": "agenda", "id": ""}))
+	EventBus.report_received.connect(func(r: Dictionary) -> void:
+		var what := {"kind": "thread", "id": int(r["thread_id"])} if r.has("thread_id") else {"kind": "report", "id": int(r["id"])}
+		_toast(str(r["title"]), what))
+	EventBus.threads_changed.connect(func() -> void: _dossier.refresh_if(["stations", "country", "ci", "thread", "character"]))
+	EventBus.opportunities_changed.connect(func() -> void: _dossier.refresh_if(["opportunity", "order"]))
 	EventBus.day_started.connect(func(_d: GameDate) -> void: _rebuild_markers())
 	_rebuild_markers()
 	_refresh_service()
@@ -298,7 +303,11 @@ func _on_map_input(event: InputEvent) -> void:
 				else:
 					_dragging = false
 					if button.button_index == MOUSE_BUTTON_LEFT and _drag_moved < 6.0:
-						_select(_index_at(button.position))
+						var index := _index_at(button.position)
+						_select(index)
+						var picked: Country = _country_by_index.get(index)
+						if picked != null and _selected_section < 0:
+							_open_file({"kind": "country", "id": picked.id})
 					elif button.button_index == MOUSE_BUTTON_RIGHT and _drag_moved < 6.0 and _selected_section >= 0:
 						_order_section_to(_index_at(button.position))
 		return
@@ -335,9 +344,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F12:
 			GameState.toggle_debug_reveal()
 		KEY_ESCAPE:
-			if _selected_section < 0:
+			if _selected_section >= 0:
+				_select_section(-1)
+			elif _dock.visible:
+				_close_file()
+			elif _drawer.visible:
+				_drawer.visible = false
+				_drawer_open = ""
+			else:
 				return
-			_select_section(-1)
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -373,76 +388,217 @@ func _select(index: int) -> void:
 
 # --- Overlay UI --------------------------------------------------------------
 
+const BAR := Color("#16181c")
+const BAR_TEXT := Color("#e6dcc3")
+const BAR_FADED := Color("#9a917e")
+const DOCK_WIDTH := 0.4      ## of the window
+const RAIL := [
+	{"id": "inbox", "name": "Inbox: decisions, proposals and news", "icon": "rail_inbox"},
+	{"id": "files", "name": "Case files", "icon": "rail_files"},
+	{"id": "agency", "name": "The agency: directorates, the Director's position", "icon": "rail_agency"},
+	{"id": "stations", "name": "Stations, sections, sources and operations", "icon": "rail_stations"},
+	{"id": "ci", "name": "Counter-intelligence: threats, cases, prisoners", "icon": "rail_ci"},
+	{"id": "powers", "name": "The great powers: the escalation ladder", "icon": "rail_powers"},
+	{"id": "directive", "name": "The government's directive", "icon": "rail_directive"},
+	{"id": "archives", "name": "Archives: history, peoples, who's who", "icon": "rail_archives"},
+]
+
+var _dossier: Dossier
+var _dock: PanelContainer
+var _rail_buttons := {}
+var _drawer: PanelContainer
+var _drawer_title: Label
+var _drawer_list: ItemList
+var _drawer_entries: Array = []
+var _drawer_open := ""
+var _toasts: VBoxContainer
+var _mode_button: OptionButton
+
+
+func _dark_style(alpha: float = 0.94) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(BAR, alpha)
+	style.set_content_margin_all(8)
+	return style
+
+
 func _build_overlay() -> void:
+	# --- Top bar: time on the left, resources in the middle, view and menu on the right.
 	var bar := PanelContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	bar.add_theme_stylebox_override("panel", _paper_style())
+	var bar_style := _dark_style()
+	bar_style.content_margin_top = 4
+	bar_style.content_margin_bottom = 4
+	bar_style.border_color = Color(Palette.ACCENT, 0.9)
+	bar_style.border_width_bottom = 2
+	bar.add_theme_stylebox_override("panel", bar_style)
 	add_child(bar)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 6)
 	bar.add_child(row)
 	_clock_label = Label.new()
-	_clock_label.custom_minimum_size = Vector2(290, 0)
-	_clock_label.add_theme_font_size_override("font_size", 17)
-	_clock_label.add_theme_color_override("font_color", Palette.INK)
+	_clock_label.custom_minimum_size = Vector2(250, 0)
+	_clock_label.add_theme_font_size_override("font_size", 16)
+	_clock_label.add_theme_color_override("font_color", BAR_TEXT)
 	row.add_child(_clock_label)
-	_pause_button = _make_button(row, "Pause", GameState.toggle_pause)
+	_pause_button = _bar_button(row, "Pause", GameState.toggle_pause, "Space")
 	for i in range(1, GameState.MAX_SPEED + 1):
-		_speed_buttons.append(_make_button(row, ">".repeat(i), GameState.set_speed.bind(i)))
+		_speed_buttons.append(_bar_button(row, ">".repeat(i), GameState.set_speed.bind(i), "Speed %d (key %d)" % [i, i]))
 	_resources_label = Label.new()
-	_resources_label.add_theme_color_override("font_color", Palette.INK)
-	_resources_label.add_theme_font_size_override("font_size", 12)
+	_resources_label.add_theme_color_override("font_color", BAR_TEXT)
+	_resources_label.add_theme_font_size_override("font_size", 13)
 	_resources_label.clip_text = true
 	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_resources_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_resources_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(_resources_label)
-	_make_button(row, "Political", _set_mode.bind(Mode.POLITICAL))
-	_make_button(row, "Blocs", _set_mode.bind(Mode.BLOCS))
-	_make_button(row, "Stability", _set_mode.bind(Mode.STABILITY))
-	_make_button(row, "Peoples", _set_mode.bind(Mode.PEOPLES))
-	_make_button(row, "Terrain", _set_mode.bind(Mode.TERRAIN))
-	_make_button(row, "Directive", _toggle_directive)
-	_make_button(row, "Desk", func() -> void: get_tree().change_scene_to_file(PhaseManager.DESK_SCENE))
-	_make_button(row, "Save", func() -> void: GameState.save_game())
-	_make_button(row, "Menu", PhaseManager.return_to_main_menu)
+	_mode_button = OptionButton.new()
+	for m in [["Political map", Mode.POLITICAL], ["Blocs", Mode.BLOCS], ["Stability", Mode.STABILITY], ["Peoples", Mode.PEOPLES], ["Terrain", Mode.TERRAIN]]:
+		_mode_button.add_item(m[0], m[1])
+	_mode_button.add_theme_font_size_override("font_size", 13)
+	_mode_button.item_selected.connect(func(i: int) -> void: _set_mode(_mode_button.get_item_id(i)))
+	row.add_child(_mode_button)
+	var menu := MenuButton.new()
+	menu.text = "Menu  ▾"
+	menu.flat = false
+	menu.add_theme_font_size_override("font_size", 13)
+	var popup := menu.get_popup()
+	popup.add_item("Save", 0)
+	popup.add_item("Desk view (all lists)", 1)
+	popup.add_item("Main menu", 2)
+	popup.id_pressed.connect(_on_menu)
+	row.add_child(menu)
 
+	# --- Left rail: one icon per kind of file.
+	var rail := PanelContainer.new()
+	rail.add_theme_stylebox_override("panel", _dark_style(0.9))
+	add_child(rail)
+	rail.anchor_bottom = 0.0
+	rail.offset_left = 0
+	rail.offset_top = 52
+	var rail_box := VBoxContainer.new()
+	rail_box.add_theme_constant_override("separation", 4)
+	rail.add_child(rail_box)
+	for item in RAIL:
+		var b := Button.new()
+		b.icon = load("res://assets/icons/%s.png" % item["icon"])
+		b.expand_icon = true
+		b.custom_minimum_size = Vector2(46, 46)
+		b.tooltip_text = item["name"]
+		b.flat = true
+		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_color_override("font_color", Palette.PAPER)
+		var id: String = item["id"]
+		b.pressed.connect(_on_rail.bind(id))
+		rail_box.add_child(b)
+		_rail_buttons[id] = b
+
+	# --- The drawer that opens beside the rail (inbox, case files).
+	_drawer = PanelContainer.new()
+	var drawer_style := _dark_style(0.92)
+	drawer_style.border_color = Color(BAR_FADED, 0.5)
+	drawer_style.border_width_right = 1
+	_drawer.add_theme_stylebox_override("panel", drawer_style)
+	_drawer.visible = false
+	add_child(_drawer)
+	_drawer.anchor_bottom = 1.0
+	_drawer.offset_left = 62
+	_drawer.offset_right = 62 + 380
+	_drawer.offset_top = 52
+	_drawer.offset_bottom = -16
+	var drawer_box := VBoxContainer.new()
+	_drawer.add_child(drawer_box)
+	_drawer_title = Label.new()
+	_drawer_title.add_theme_color_override("font_color", BAR_TEXT)
+	_drawer_title.add_theme_font_override("font", Typewriter.stamp())
+	_drawer_title.add_theme_font_size_override("font_size", 16)
+	drawer_box.add_child(_drawer_title)
+	_drawer_list = ItemList.new()
+	_drawer_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var list_style := StyleBoxFlat.new()
+	list_style.bg_color = Color(0, 0, 0, 0)
+	_drawer_list.add_theme_stylebox_override("panel", list_style)
+	_drawer_list.add_theme_color_override("font_color", BAR_TEXT)
+	_drawer_list.add_theme_font_size_override("font_size", 13)
+	_drawer_list.item_selected.connect(func(i: int) -> void:
+		if i < _drawer_entries.size() and not (_drawer_entries[i] as Dictionary).is_empty():
+			_open_file(_drawer_entries[i]))
+	drawer_box.add_child(_drawer_list)
+
+	# --- The open file, docked on the right.
+	_dock = PanelContainer.new()
+	var dock_style := _dark_style(0.96)
+	dock_style.set_content_margin_all(10)
+	_dock.add_theme_stylebox_override("panel", dock_style)
+	_dock.clip_contents = true
+	_dock.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_dock.visible = false
+	add_child(_dock)
+	_dock.anchor_left = 1.0 - DOCK_WIDTH
+	_dock.anchor_right = 1.0
+	_dock.anchor_bottom = 1.0
+	_dock.offset_top = 44
+	var dock_box := VBoxContainer.new()
+	_dock.add_child(dock_box)
+	var dock_top := HBoxContainer.new()
+	dock_box.add_child(dock_top)
+	var back := Button.new()
+	back.text = "‹ Back"
+	back.flat = true
+	back.add_theme_color_override("font_color", BAR_TEXT)
+	back.pressed.connect(_back)
+	dock_top.add_child(back)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dock_top.add_child(spacer)
+	var close := Button.new()
+	close.text = "Close  ✕"
+	close.flat = true
+	close.add_theme_color_override("font_color", BAR_TEXT)
+	close.pressed.connect(_close_file)
+	dock_top.add_child(close)
+	_dossier = Dossier.new()
+	dock_box.add_child(_dossier)
+	_dossier.changed.connect(func() -> void:
+		_refresh_service()
+		_rebuild_markers())
+	_dossier.file_opened.connect(func(what: Dictionary) -> void:
+		if _history.is_empty() or _history[-1] != what:
+			_history.append(what)
+		_place_section_panel())
+
+	# --- New reports: a short note that fades (click to open).
+	_toasts = VBoxContainer.new()
+	_toasts.add_theme_constant_override("separation", 4)
+	add_child(_toasts)
+	_toasts.anchor_left = 0.5
+	_toasts.anchor_right = 0.5
+	_toasts.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toasts.offset_top = 52
+	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# --- Hover card: the country under the cursor, bottom left.
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _paper_style())
 	add_child(panel)
+	_card = panel
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = 16
-	panel.offset_right = 400
-	panel.offset_top = -250
+	panel.offset_left = 70
+	panel.offset_right = 70 + 340
 	panel.offset_bottom = -16
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	_info = RichTextLabel.new()
 	_info.bbcode_enabled = true
-	_info.custom_minimum_size = Vector2(360, 170)
+	_info.fit_content = true
+	_info.custom_minimum_size = Vector2(320, 0)
 	_info.add_theme_color_override("default_color", Palette.INK)
+	_info.add_theme_font_size_override("normal_font_size", 13)
+	_info.add_theme_font_size_override("bold_font_size", 13)
 	box.add_child(_info)
-	# The government's agenda, top right.
-	var agenda_panel := PanelContainer.new()
-	agenda_panel.add_theme_stylebox_override("panel", _paper_style())
-	add_child(agenda_panel)
-	agenda_panel.anchor_left = 1.0
-	agenda_panel.anchor_right = 1.0
-	agenda_panel.offset_left = -440
-	agenda_panel.offset_right = -16
-	agenda_panel.offset_top = 64
-	agenda_panel.offset_bottom = 230
-	_agenda_text = RichTextLabel.new()
-	_agenda_text.bbcode_enabled = true
-	_agenda_text.add_theme_color_override("default_color", Palette.INK)
-	_agenda_text.add_theme_font_override("bold_font", Typewriter.bold())
-	_agenda_text.add_theme_font_override("italics_font", Typewriter.italic())
-	_agenda_text.add_theme_font_size_override("normal_font_size", 13)
-	_agenda_text.add_theme_font_size_override("bold_font_size", 15)
-	_agenda_text.add_theme_font_size_override("italics_font_size", 13)
-	agenda_panel.add_child(_agenda_text)
 
 	# Shown when the Director is dismissed.
 	_game_over_panel = PanelContainer.new()
@@ -464,10 +620,179 @@ func _build_overlay() -> void:
 	_game_over_panel.add_child(over_label)
 
 	_legend = Label.new()
-	_legend.add_theme_font_size_override("font_size", 12)
+	_legend.add_theme_font_size_override("font_size", 11)
 	_legend.add_theme_color_override("font_color", Palette.INK_FADED)
 	_legend.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(_legend)
+
+
+func _on_menu(id: int) -> void:
+	match id:
+		0:
+			var err: Error = GameState.save_game()
+			_toast("Saved." if err == OK else "Save failed.", {})
+		1:
+			get_tree().change_scene_to_file(PhaseManager.DESK_SCENE)
+		2:
+			PhaseManager.return_to_main_menu()
+
+
+func _bar_button(parent: Node, text: String, callback: Callable, tip: String = "") -> Button:
+	var button := Button.new()
+	button.text = text
+	button.tooltip_text = tip
+	button.flat = true
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", BAR_TEXT)
+	button.add_theme_color_override("font_disabled_color", Palette.ACCENT.lightened(0.3))
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+
+# --- Files: the dock, the rail and the drawer ------------------------------------
+
+var _history: Array = []
+
+
+func _open_file(what: Dictionary) -> void:
+	_dock.visible = true
+	_dossier.show_file(what)
+	_place_section_panel()
+
+
+func _close_file() -> void:
+	_dock.visible = false
+	_history.clear()
+	_place_section_panel()
+
+
+func _back() -> void:
+	if _history.size() >= 2:
+		_history.pop_back()
+		var previous: Dictionary = _history.pop_back()
+		_open_file(previous)
+	else:
+		_close_file()
+
+
+func _on_rail(id: String) -> void:
+	match id:
+		"inbox", "files":
+			if _drawer_open == id:
+				_drawer.visible = false
+				_drawer_open = ""
+			else:
+				_drawer_open = id
+				_fill_drawer()
+				_drawer.visible = true
+		"agency":
+			_open_file({"kind": "agency", "id": ""})
+		"stations":
+			_open_file({"kind": "stations", "id": ""})
+		"ci":
+			_open_file({"kind": "ci", "id": ""})
+		"directive":
+			_open_file({"kind": "agenda", "id": ""})
+		"archives":
+			_open_file({"kind": "archives", "id": ""})
+		"powers":
+			var world: World = GameState.session.world
+			var target := ""
+			for c: Country in world.countries.values():
+				if c.is_superpower and c.id != world.home_country_id:
+					target = c.id
+			if target != "":
+				_open_file({"kind": "country", "id": target})
+
+
+## The inbox: what waits for a decision first, then proposals, then news.
+func _fill_drawer() -> void:
+	if not _drawer.visible and _drawer_open == "":
+		return
+	var session: GameSession = GameState.session
+	_drawer_list.clear()
+	_drawer_entries.clear()
+	var add := func(text: String, what: Dictionary, colour: Color = BAR_TEXT) -> void:
+		var i := _drawer_list.add_item(text)
+		_drawer_list.set_item_custom_fg_color(i, colour)
+		_drawer_list.set_item_selectable(i, not what.is_empty())
+		_drawer_entries.append(what)
+	if _drawer_open == "files":
+		_drawer_title.text = "CASE FILES"
+		var ordered: Array = session.story.threads.values()
+		ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if (a["status"] == "open") != (b["status"] == "open"):
+				return a["status"] == "open"
+			return int(a["last_activity"]) > int(b["last_activity"]))
+		for t: Dictionary in ordered.slice(0, 60):
+			var open: bool = t["status"] == "open"
+			add.call(("● " if open and str(t["stage"]) != "" and int(t["busy_until"]) <= 0 else "   ") + str(t["title"]),
+					{"kind": "thread", "id": int(t["id"])}, BAR_TEXT if open else BAR_FADED)
+		if ordered.is_empty():
+			add.call("No case files yet.", {}, BAR_FADED)
+		return
+	_drawer_title.text = "INBOX"
+	var decide: Array = session.story.open_threads().filter(func(t: Dictionary) -> bool: return str(t["stage"]) != "" and int(t["busy_until"]) <= 0)
+	if not decide.is_empty():
+		add.call("TO DECIDE", {}, Palette.ACCENT.lightened(0.35))
+		for t: Dictionary in decide:
+			add.call("● " + str(t["title"]), {"kind": "thread", "id": int(t["id"])})
+	var proposals: Array = session.opportunities.entries.values().filter(func(o: Dictionary) -> bool: return o["status"] == OpportunityBoard.OPEN)
+	if not proposals.is_empty():
+		add.call("PROPOSALS", {}, Palette.ACCENT.lightened(0.35))
+		for o: Dictionary in proposals:
+			add.call("   " + str(o["title"]), {"kind": "opportunity", "id": int(o["id"])})
+	if not session.service.orders.is_empty() or not session.service.active_operations().is_empty():
+		add.call("UNDER WAY", {}, Palette.ACCENT.lightened(0.35))
+		for order in session.service.orders:
+			var doc := DocumentWriter.order(order)
+			add.call("   %s: %s" % [Data.get_entry("actions", order["action"]).get("name", ""), doc["subject"]], {"kind": "order", "id": int(order["id"])}, BAR_FADED)
+		for op in session.service.active_operations():
+			add.call("   %s (%s)" % [GameState.operations.type_name(str(op["type"])), GameState.operations._target_name(str(op["target_id"]))],
+					{"kind": "stations", "id": ""}, BAR_FADED)
+	add.call("REPORTS", {}, Palette.ACCENT.lightened(0.35))
+	var reports := session.knowledge.reports
+	for i in range(reports.size() - 1, maxi(-1, reports.size() - 41), -1):
+		var r := reports[i]
+		add.call("   %s  %s" % [session.date_at(int(r["tick"])).format_iso().substr(5), r["title"]], {"kind": "report", "id": int(r["id"])})
+
+
+## The rail shows how much waits: decisions and proposals on the inbox.
+func _refresh_rail() -> void:
+	var session: GameSession = GameState.session
+	var waiting := session.story.open_threads().filter(func(t: Dictionary) -> bool: return str(t["stage"]) != "" and int(t["busy_until"]) <= 0).size()
+	waiting += session.opportunities.entries.values().filter(func(o: Dictionary) -> bool: return o["status"] == OpportunityBoard.OPEN).size()
+	var inbox: Button = _rail_buttons["inbox"]
+	inbox.text = str(waiting) if waiting > 0 else ""
+	inbox.add_theme_color_override("font_color", Palette.ACCENT.lightened(0.4))
+	var powers: Button = _rail_buttons["powers"]
+	powers.text = "!" if GameState.escalation != null and not GameState.escalation.pending().is_empty() else ""
+
+
+func _toast(text: String, what: Dictionary) -> void:
+	var note := Button.new()
+	note.text = text if text.length() <= 70 else text.left(68) + "…"
+	note.add_theme_font_size_override("font_size", 13)
+	var style := _dark_style(0.9)
+	style.border_color = Palette.ACCENT
+	style.border_width_left = 3
+	style.set_content_margin_all(6)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		note.add_theme_stylebox_override(state, style)
+	note.add_theme_color_override("font_color", BAR_TEXT)
+	note.add_theme_color_override("font_hover_color", Color.WHITE)
+	if not what.is_empty():
+		note.pressed.connect(func() -> void:
+			_open_file(what)
+			note.queue_free())
+	_toasts.add_child(note)
+	while _toasts.get_child_count() > 3:
+		_toasts.get_child(0).free()
+	var tween := note.create_tween()
+	tween.tween_interval(6.0)
+	tween.tween_property(note, "modulate:a", 0.0, 1.0)
+	tween.tween_callback(note.queue_free)
 
 
 func _paper_style() -> StyleBoxFlat:
@@ -500,16 +825,10 @@ func _refresh_clock() -> void:
 func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
 	_resources_label.tooltip_text = _resources_label.text
-	var pending := ServiceText.pending_bbcode()
-	# The agenda itself is a dossier (Directive button); this panel only says
-	# what is waiting and what happened.
-	var short := "[b]DIRECTIVE[/b]: review on %s. [i](Directive button)[/i]" % GameState.session.date_at(int(GameState.session.service.agenda.get("review", 0))).format_long() \
-			if not GameState.session.service.agenda.is_empty() else ""
-	if GameState.session.service.end_reason != "":
-		short = ServiceText.agenda_bbcode()
-	_agenda_text.text = "\n\n".join([pending, short].filter(func(t: String) -> bool: return t != ""))
-	if _directive_view != null and _directive_view.get_parent().visible:
-		_directive_view.show_document(DocumentWriter.agenda())
+	_refresh_rail()
+	if _drawer.visible:
+		_fill_drawer()
+	_dossier.refresh_if(["agenda", "agency", "opportunity"])
 	var reason: String = GameState.session.service.end_reason
 	_game_over_panel.visible = reason != ""
 	(_game_over_panel.get_node("Text") as Label).text = reason + "\n\nThe run is over."
@@ -553,15 +872,12 @@ func _refresh_info() -> void:
 				sections.region_name(_hovered_index), days, "" if days == 1 else "s",
 				", under %s, %s" % [SectionSystem.cover_words(cover), ServiceText.millions(int(SectionSystem.COVER_COST[cover]))] if cover != "" else "",
 				"\nA centre of gravity: %s." % centre if centre != "" else ""]
+	var ours := DocumentWriter.station_line(c) if GameState.stations != null else ""
 	_info.text = order_hint.strip_edges() + ("\n" if order_hint != "" else "") + "\n".join([
-		"[b][font_size=22]%s[/font_size][/b]%s" % [c.name, tags],
-		"Capital: %s" % c.capital,
-		"%s · %s" % [Data.get_entry("regime_types", c.regime_type).get("name", ""), Data.get_entry("blocs", c.bloc).get("name", "")],
-		"Leader: %s" % (leader.display_name() if leader != null else "unknown"),
-		"Population: about %d million" % maxi(1, roundi(c.population_millions)),
-		"The country is %s." % DocumentWriter.situation_words(c.stability),
-		DocumentWriter.station_line(c) if GameState.stations != null and DocumentWriter.station_line(c) != "" \
-				else "[i]No station of ours here (open one from the country's brief on the Desk).[/i]",
+		"[b][font_size=20]%s[/font_size][/b]%s" % [c.name, tags],
+		"%s · %s" % [Data.get_entry("regime_types", c.regime_type).get("name", ""), leader.display_name() if leader != null else "leader unknown"],
+		"[i]%s[/i]" % DocumentWriter.situation_words(c.stability).left(1).to_upper() + DocumentWriter.situation_words(c.stability).substr(1),
+		ours if ours != "" else "[color=#6b6456]No station of ours.[/color]",
 	])
 
 
@@ -626,7 +942,7 @@ func _rebuild_markers() -> void:
 		note.add_theme_stylebox_override("hover", style)
 		note.add_theme_stylebox_override("pressed", style)
 		var focus := {"kind": "thread", "id": int(r["thread_id"])} if r.has("thread_id") else {"kind": "report", "id": int(r["id"])}
-		note.pressed.connect(func() -> void: PhaseManager.open_desk(focus))
+		note.pressed.connect(func() -> void: _open_file(focus))
 		_marker_layer.add_child(note)
 		_markers.append({"control": note, "dot": dot, "world": _uv_to_world(region["label"]), "stack": stack})
 	# Our stations: a small dark-blue pin on each country's capital.
@@ -655,7 +971,7 @@ func _rebuild_markers() -> void:
 				tag.add_theme_stylebox_override(state, tag_style)
 			for colour in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 				tag.add_theme_color_override(colour, StationPin.COLOUR)
-			tag.pressed.connect(func() -> void: PhaseManager.open_desk({"kind": "stations", "id": ""}))
+			tag.pressed.connect(func() -> void: _open_file({"kind": "stations", "id": ""}))
 			_marker_layer.add_child(tag)
 			_markers.append({"control": tag, "dot": pin, "world": _uv_to_world(region["label"]), "stack": -1})
 	# Our sections: a counter on the province where each one is.
@@ -695,6 +1011,17 @@ func _rebuild_markers() -> void:
 
 func _process(_delta: float) -> void:
 	_place_markers()
+	# The drawer covers the hover card's corner.
+	if _card != null:
+		_card.visible = not _drawer.visible
+	# With a file open, the actor bar moves to the dock's edge.
+	if _actor_panel != null:
+		var x: float = 1.0 - DOCK_WIDTH if _dock.visible else 0.5
+		_actor_panel.anchor_left = x
+		_actor_panel.anchor_right = x
+		_actor_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN if _dock.visible else Control.GROW_DIRECTION_BOTH
+		_actor_panel.offset_left = 0.0
+		_actor_panel.offset_right = -12.0 if _dock.visible else 0.0
 
 
 func _place_markers() -> void:
@@ -751,6 +1078,7 @@ const ACTOR_CATEGORIES := [
 	{"id": "people", "name": "People", "roles": ["union_leader", "journalist", "opposition_leader", "cleric"]},
 ]
 var _actor_bar: HBoxContainer
+var _actor_panel: PanelContainer
 var _actor_list: PanelContainer
 var _actor_list_box: VBoxContainer
 var _actor_open: String = ""
@@ -760,6 +1088,7 @@ func _build_actor_bar() -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _paper_style())
 	add_child(panel)
+	_actor_panel = panel
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_top = 1.0
@@ -845,53 +1174,12 @@ func _toggle_actor_list(category_id: String, country: Country) -> void:
 		b.flat = true
 		b.add_theme_color_override("font_color", Palette.INK)
 		b.add_theme_color_override("font_hover_color", Palette.ACCENT)
-		b.pressed.connect(func() -> void: PhaseManager.open_desk({"kind": "character", "id": person.id}))
+		b.pressed.connect(func() -> void:
+			_open_file({"kind": "character", "id": person.id})
+			_actor_list.visible = false
+			_actor_open = "")
 		_actor_list_box.add_child(b)
 	_actor_list.visible = true
-
-
-# --- The government's directive, as a dossier -----------------------------------
-
-var _directive_view: DocumentView = null
-
-
-func _build_directive() -> void:
-	var frame := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0)
-	frame.add_theme_stylebox_override("panel", style)
-	add_child(frame)
-	frame.anchor_left = 0.5
-	frame.anchor_right = 0.5
-	frame.anchor_top = 0.0
-	frame.anchor_bottom = 1.0
-	frame.offset_left = -380
-	frame.offset_right = 380
-	frame.offset_top = 56
-	frame.offset_bottom = -110
-	var box := VBoxContainer.new()
-	frame.add_child(box)
-	_directive_view = DocumentView.new()
-	box.add_child(_directive_view)
-	var close := Button.new()
-	close.text = "Close the directive"
-	close.pressed.connect(func() -> void: frame.visible = false)
-	box.add_child(close)
-	frame.visible = false
-
-
-func _show_directive(on: bool) -> void:
-	if _directive_view == null:
-		_build_directive()
-	var frame := _directive_view.get_parent().get_parent() as Control
-	frame.visible = on
-	if on:
-		_directive_view.show_document(DocumentWriter.agenda())
-
-
-func _toggle_directive() -> void:
-	var open := _directive_view != null and (_directive_view.get_parent().get_parent() as Control).visible
-	_show_directive(not open)
 
 
 ## A map pin for one of our stations: a dark blue drop with a white eye, its
@@ -1074,9 +1362,14 @@ func _refresh_section_panel() -> void:
 
 ## Bottom right, just as tall as its contents.
 func _place_section_panel() -> void:
+	if _section_panel == null:
+		return
 	_section_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_section_panel.size = _section_panel.get_combined_minimum_size()
-	_section_panel.position = get_viewport_rect().size - _section_panel.size - Vector2(16, 16)
+	var right_edge := get_viewport_rect().size.x
+	if _dock != null and _dock.visible:
+		right_edge *= 1.0 - DOCK_WIDTH
+	_section_panel.position = Vector2(right_edge, get_viewport_rect().size.y) - _section_panel.size - Vector2(16, 16)
 
 
 ## A dashed line from a travelling section to where it is going.

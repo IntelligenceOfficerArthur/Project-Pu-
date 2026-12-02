@@ -20,6 +20,11 @@ var _header: RichTextLabel
 var _body: RichTextLabel
 var _signature: Label
 var _stamp: Label
+## Collapsible sections: a body with several CAPITALISED bold headings shows
+## its opening and first section; the rest fold into clickable headings.
+var _doc: Dictionary = {}
+var _sections: Array = []          ## [{heading: String, lines: Array[String]}]
+static var _remembered: Dictionary = {}
 
 
 func _init() -> void:
@@ -79,6 +84,8 @@ func _init() -> void:
 	column.add_child(rule)
 
 	_body = _rich(15)
+	_body.meta_underlined = false
+	_body.meta_clicked.connect(_on_meta)
 	column.add_child(_body)
 
 	_signature = _label(Typewriter.italic(), 14, INK_FADED)
@@ -116,7 +123,9 @@ func show_document(doc: Dictionary) -> void:
 			header.append("[b]%s:[/b]  %s" % [key.to_upper(), doc[key]])
 	_header.text = "\n".join(header)
 	_header.visible = not header.is_empty()
-	_body.text = str(doc.get("body", ""))
+	_doc = doc
+	_sections = _split(str(doc.get("body", "")))
+	_render_body()
 	_signature.text = str(doc.get("signature", ""))
 	_stamp.text = str(doc.get("stamp", ""))
 	_stamp.visible = _stamp.text != ""
@@ -124,6 +133,69 @@ func show_document(doc: Dictionary) -> void:
 	_stamp.add_theme_color_override("font_color", stamp_color)
 	(_stamp.get_theme_stylebox("normal") as StyleBoxFlat).border_color = stamp_color
 	scroll_vertical = 0
+
+
+## Splits a body at lines that start with a bold, capitalised heading.
+static func _split(body: String) -> Array:
+	var sections: Array = [{"heading": "", "lines": []}]
+	var heading := RegEx.new()
+	heading.compile("^\\[b\\]([A-Z0-9][A-Z0-9 ,'\\-:()&]{2,})\\[/b\\]")
+	for line in body.split("\n"):
+		var m := heading.search(line)
+		if m != null and m.get_string(1).strip_edges() == m.get_string(1).strip_edges().to_upper() and m.get_string(1).length() >= 3:
+			sections.append({"heading": line, "name": m.get_string(1).strip_edges(), "lines": []})
+		else:
+			sections[-1]["lines"].append(line)
+	return sections
+
+
+func _key(index: int) -> String:
+	return "%s/%s" % [str(_doc.get("title", "")), str(_sections[index].get("name", index))]
+
+
+func _is_open(index: int) -> bool:
+	if index == 0 or _sections.size() <= 3:
+		return true
+	var key := _key(index)
+	if _remembered.has(key):
+		return bool(_remembered[key])
+	return index == 1
+
+
+func _render_body() -> void:
+	var out: Array[String] = []
+	for i in _sections.size():
+		var sec: Dictionary = _sections[i]
+		var lines: Array = sec["lines"]
+		while not lines.is_empty() and str(lines[-1]).strip_edges() == "":
+			lines = lines.slice(0, lines.size() - 1)
+		if i == 0:
+			out.append_array(lines)
+			continue
+		if _sections.size() <= 3:
+			out.append(sec["heading"])
+			out.append_array(lines)
+			out.append("")
+			continue
+		var open := _is_open(i)
+		var count := lines.filter(func(l: Variant) -> bool: return str(l).strip_edges() != "").size()
+		out.append("[url=%d][color=#22201c]%s %s[/color][/url]%s" % [i, "▾" if open else "▸", sec["heading"],
+				"" if open or count == 0 else "  [color=#6b6456][i](%d)[/i][/color]" % count])
+		if open:
+			out.append_array(lines)
+			out.append("")
+	_body.text = "\n".join(out).strip_edges()
+
+
+func _on_meta(meta: Variant) -> void:
+	var index := int(str(meta))
+	if index <= 0 or index >= _sections.size():
+		return
+	_remembered[_key(index)] = not _is_open(index)
+	var keep := scroll_vertical
+	_render_body()
+	await get_tree().process_frame
+	scroll_vertical = keep
 
 
 func _label(font: Font, size: int, color: Color) -> Label:

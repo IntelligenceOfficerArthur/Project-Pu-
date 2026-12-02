@@ -1518,3 +1518,32 @@ about 60% bluffs and 40% real moves (10 worlds x 3 years, a 60-day crisis each y
 world-year). The balance run (`tools/balance_sim.gd`, which now answers from our reading) is back
 near the previous figures: dismissals 2 (one world), months short of money 107 (102 before),
 final trust 79 (78), right answers 24 of 39.
+
+## 27. The map-first screen (built)
+
+The map is now the main screen. Everything else opens over it and closes back to it. The aim is less text on screen at once and fewer panels competing for attention. PUČ keeps its own look: typewritten paper on a dark desk.
+
+**Layout**
+- **Top bar** (thin, dark): the date and time, speed buttons, and one line of resources (money, man-hours, warrants, trust, attention). On the right are the map-mode picker and a *Menu ▾* with Save, Desk view and Main menu.
+- **Left rail**: icons for Inbox, Files, Agency, Stations, Counter-intelligence, Powers, Directive and Archives.
+  - The inbox shows a badge with the number of decisions and proposals waiting.
+  - Powers shows "!" while the government waits for an escalation assessment.
+- **Drawer** (Inbox / Files): a short list beside the rail. The inbox is split into TO DECIDE, PROPOSALS, UNDER WAY and REPORTS. Clicking an entry opens it in the dock.
+- **Dock** (right, 40% of the window): the open file, with *‹ Back* (history) and *Close ✕*.
+  - Left-clicking a country opens its brief. Markers, station tags and people in the actor lists open their files.
+  - Escape closes the section selection first, then the dock, then the drawer.
+- **Hover card** (bottom left): a few short lines on the country under the cursor. It hides while the drawer is open.
+- **Toasts**: new reports appear as at most three small notes under the top bar and fade after six seconds. Clicking one opens the report.
+
+**Fewer words at once**
+- *Collapsible documents.* A document with more than three CAPITALISED bold headings shows its opening and first section. The other sections fold into "▸ HEADING (n)" lines, where n counts their lines. Clicking a heading opens or closes it, and the choice is remembered for that document title.
+- *Grouped actions.* A file's actions are collected under group names (Operations, Prisoner, Secrets, Source, Case, Orders, …).
+  - The file's main choices stay as buttons.
+  - A group with one action is a button.
+  - A group with several actions becomes one menu button ("Prisoner ▾").
+
+**Code**
+- `ui/dossier/dossier.gd` (Dossier) holds one open file and all its actions. Both the map's dock and the older desk view use it.
+- `ui/dossier/action_bar.gd` (ActionBar) lays out the grouped actions.
+- `ui/documents/document_view.gd` does the folding.
+- The rail icons are in `assets/icons/rail_*.png`.

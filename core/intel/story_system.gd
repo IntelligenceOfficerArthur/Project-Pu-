@@ -424,7 +424,15 @@ func _world_change(kind: String, roles: Dictionary) -> void:
 			if kind == "coup":
 				country.regime_type = "military_junta"
 				country.stability = maxi(country.stability - 10, 5)
-			var leader := CharacterGenerator.new(_rng(), data).generate(world, country, "head_of_state", sim.session.date.year)
+			var leader: Character = null
+			if kind == "coup":   # the country's own general takes power, if it has one
+				for c in world.characters_in(country.id):
+					if c.role == "general" and c.status == "active":
+						leader = c
+						break
+			if leader == null:
+				leader = CharacterGenerator.new(_rng(), data).generate(world, country, "head_of_state", sim.session.date.year)
+			leader.role = "head_of_state"
 			leader.title = str(data.get_entry("regime_types", country.regime_type).get("leader_title", {}).get(leader.gender, leader.title))
 			if kind == "coup":
 				leader.title = "General"

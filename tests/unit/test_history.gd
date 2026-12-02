@@ -160,3 +160,17 @@ func test_every_history_has_a_second_great_war_and_a_settlement() -> void:
 			assert_eq(east["patron"], "eastern")
 			assert_eq(west["people"], east["people"], "one people, two states")
 	assert_true(kinds.has("divided"), "division happens in some worlds")
+
+
+func test_foreign_countries_have_a_cast() -> void:
+	var rng := GameRandom.new(14)
+	var h := HistoryGenerator.new(rng, registry, map).generate()
+	var w := WorldGenerator.new(rng, registry).generate(1949, 0, map, h)
+	for c: Country in w.countries.values():
+		if c.id == w.home_country_id:
+			continue
+		var roles := {}
+		for person in w.characters_in(c.id):
+			roles[person.role] = true
+		for role in ["head_of_state", "minister", "general", "police_chief", "industrialist"]:
+			assert_true(roles.has(role), "%s has a %s" % [c.name, role])

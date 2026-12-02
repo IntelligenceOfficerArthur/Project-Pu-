@@ -185,8 +185,29 @@ func _generate_from_history(year: int, map: MapData, history: History, home_hist
 			"superpower":
 				for sp in superpowers:
 					_make_group(world, sp, group_type, year)
+	for country: Country in world.countries.values():
+		if country.id != home.id:
+			_make_foreign_cast(world, country, year)
 	_give_heritage(world, history, polity_of[home.id])
 	return world
+
+
+## Every foreign country has a small cast of people who matter: a minister, the
+## army's chief, the head of its security service, a businessman, and an
+## opposition leader (in democracies) or an editor. Stations report on them,
+## leads can concern them, and a coup there is led by its general.
+const FOREIGN_CAST := [
+	["minister", "Minister"], ["general", "General"], ["police_chief", "Director"], ["industrialist", ""],
+]
+
+
+func _make_foreign_cast(world: World, country: Country, year: int) -> void:
+	for entry in FOREIGN_CAST:
+		var c := characters.generate(world, country, str(entry[0]), year)
+		c.title = str(entry[1])
+	var democracy := country.regime_type in ["established_democracy", "fragile_democracy"]
+	var voice := characters.generate(world, country, "opposition_leader" if democracy else "journalist", year)
+	voice.title = "" if democracy else "Editor"
 
 
 ## Some people of 1978 descend from the history: aristocrats from old ruling

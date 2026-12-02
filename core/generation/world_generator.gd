@@ -155,7 +155,7 @@ func _generate_from_history(year: int, map: MapData, history: History, home_hist
 	world.home_candidates = _home_candidates(world, map)
 	var home := world.get_country(world.home_candidates[0])
 	for c: Country in world.countries.values():
-		if home_history_id != "" and c.history_id == home_history_id and not c.is_superpower:
+		if home_history_id != "" and c.history_id == home_history_id:
 			home = c
 	home.detail = Country.Detail.FULL
 	world.home_country_id = home.id

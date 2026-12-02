@@ -10,6 +10,16 @@
     "effects": {"money": 20}
   },
   {
+    "id": "great_power", "kind": "strength", "name": "A great power",
+    "text": "One of the two superpowers. The service is large, rich and feared.",
+    "effects": {"money": 60, "officers": 4}
+  },
+  {
+    "id": "everyones_target", "kind": "weakness", "name": "Everyone's target",
+    "text": "Every hostile service in the world works against us; their agents are everywhere.",
+    "effects": {"plant_mult": 1.6, "recruit_mult": 1.6}
+  },
+  {
     "id": "few_questions", "kind": "strength", "name": "Few questions asked",
     "text": "No parliament or court checks the service. More warrants each month.",
     "effects": {"red_tape": 3}

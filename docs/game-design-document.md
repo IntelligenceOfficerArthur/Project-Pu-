@@ -545,17 +545,21 @@ key people (see `characters-traits-factions.md`). It determines:
 - Your country's bloc alignment, and so who your allies and enemies are.
 
 ### 3.3a Choosing your country (built)
-A new game generates the world, then **four governments offer you the post of Director**.
-Each offer is a dossier (`CountryProfile.dossier`): government, alignment, population, head
-of state, background, and the country's **strengths and weaknesses** in words
-(`data/country_traits.json`). The offers are chosen to differ in government and alignment,
-and one has minorities if any small country does. Choosing another offer regenerates the
-same seed with a different home, so the world is the same whichever you pick.
+A new game generates the world and shows it as a map: **any country can be chosen**,
+superpowers included. Hovering names a country; clicking it opens its dossier
+(`CountryProfile.dossier`): government, alignment, population, head of state, background,
+and the country's **strengths and weaknesses** in words (`data/country_traits.json`); then
+"Accept the post". Four countries are still suggested as **offers** (buttons above the map),
+chosen to differ in government and alignment. "Try another world" generates a new one.
+Choosing a country regenerates the same seed with a different home, so the world is the same
+whichever you pick. The screen is drawn first ("Preparing the world...") and the world is
+generated a moment later (`ui/country_choice/`, map shader `choice_map.gdshader`).
 
 | Trait | Kind | When | Effect |
 | --- | --- | --- | --- |
 | A generous treasury | strength | 90 million people or more | +40 funds |
-| A superpower patron | strength | in the Western or Eastern bloc | +20 funds |
+| A great power | strength | a superpower | +60 funds, +4 officers |
+| A superpower patron | strength | in the Western or Eastern bloc, not a superpower | +20 funds |
 | Few questions asked | strength | dictatorship, junta, one-party state or monarchy | +3 red tape |
 | Old institutions | strength | a state since 1800, never colonised | +3 officers |
 | A loyal army | strength | no coups, no revolution since 1946 | officers' grievance -8 |
@@ -567,7 +571,8 @@ same seed with a different home, so the world is the same whichever you pick.
 | A young state | weakness | independent since 1945 | -2 officers |
 | A watchful parliament | weakness | democracy | -1 red tape |
 | A thin budget | weakness | 30 million people or fewer | -25 funds |
-| On the front line | weakness | aligned, bordering the other camp | false leads x1.5, recruitment x1.3 |
+| Everyone's target | weakness | a superpower | false leads x1.6, recruitment x1.6 |
+| On the front line | weakness | aligned (not a superpower), bordering the other camp | false leads x1.5, recruitment x1.3 |
 | A shaky government | weakness | unstable | -8 trust |
 | An old enemy next door | weakness | fought a neighbour since 1900 | border incidents, sabotage |
 
@@ -1024,72 +1029,79 @@ crises in real time, the end date and the declassified file.
 3. **Number of countries** in the world.
 4. **Speeds:** are 1 / 4 / 12 / 48 in-game hours per real second the right feel? Easy to tune.
 
-## 15. The Intelligence section: Section Chiefs and stations (built)
-The player does not recruit sources one by one: recruiting is automated. The player hires
-**Section Chiefs**, and each comes with his section of officers, but **no sources**: the
-chief builds his informers and sources himself, over time, the longer he works in the
-province or country (faster if competent and aggressive, slower against strong
-counter-intelligence). Moving a chief means starting his network again.
+## 15. Stations and Intelligence Sections (built)
+Two things in the field, deliberately different:
 
-- **Hiring a Section Chief:** a few candidates offered, like the Director; each a character
-  with **hidden stats** (competence, loyalty, aggression, discretion, greed...) and traits,
-  learned only over time through his results and the service's own files on him.
-- **Stations:** a Section Chief is sent anywhere (abroad, or at home) by **opening an
-  Intelligence Station** there, for a price (money to open, money and man-hours to keep).
-  The player sets the station's:
-  - **size** (small / medium / large: cost, how much it can do, how visible it is);
-  - **aggressiveness from 1 to 10** (how hard it pursues leads: more leads and recruits
-    the higher it is, but more risk of exposure and diplomatic incidents).
-- **What a station does on its own:** recruits sources automatically, produces leads and
-  reports about its country, notices signs of plots and foreign agents there, and can be
-  given targets. Results depend on the Section Chief's hidden stats, size, aggressiveness,
-  the host country's counter-intelligence, and the directorates (Foreign Operations abroad,
-  Internal Security at home).
-- **Section Chiefs have lives of their own** (the needs model of 2.2b): they can resign,
-  defect, be bought by the host service, embezzle, go rogue on an aggressive posting, be
-  expelled or arrested, or be recalled and reassigned by the player.
-- **When a chief leaves** (resigns, defects, is arrested or recalled), the station keeps
-  running under his **deputy**, weaker, until the player sends a new Section Chief.
-- **Money in millions:** the agency's budget moves from thousands to millions; a new game
-  starts with **0.50M**, and station costs, leads and reviews are rescaled to match.
-- **Exposure:** the host country can roll up a station (arrests, expulsions, a news event on
-  the map, trust lost), more likely when large, aggressive, or led by a careless chief.
-- **UI:** a "Stations" section on the desk (each station's chief, size, posture, recent
-  output in words); station pins on the map; the country panel shows our station there.
+- **Intelligence Stations** are *established*: a fixed base in a country (at home or abroad),
+  with a size, an aggressiveness from 1 to 10, and an informer network that grows month by
+  month under a career head of station. A station is where we are, permanently.
+- **Intelligence Sections** are *units that move*: a Section Chief (a character with hidden
+  skills) and his officers. The player tells a section to go to a province; it is not moved
+  step by step (no RTS movement) but simply **arrives there after some days**, longer for far
+  places and across borders. Recruiting sources is automated: the section makes its own
+  contacts the longer it stays in a province.
+- A section's job is a **mission**, an open-ended task, not a quota: **conduct
+  counter-intelligence** or **conduct investigations**. "Arrest three people" is never the
+  goal; if arrests follow, that is a bonus.
+- Sections work better in a country where we have a station (its informers feed them).
 
-### 15a. As built
+### 15a. Stations, as built
 - `core/intel/station_system.gd`, saved in `GameSession.stations`. Money is counted in
   thousands and shown in millions; a game starts with 0.50M and all costs and budgets from
   data are multiplied by `ServiceState.MONEY_SCALE` (6).
-- **Opening** (Desk, any country's brief: "Open a station in X..."): three Section Chief
-  candidates (role `section_chief`, hidden attributes, a short career, public traits only),
-  size small/medium/large (0.05/0.10/0.20M to open, 0.01/0.02/0.04M a month, 6/12/20
-  man-hours a week; Foreign Operations or Internal Security change the money), and
-  aggressiveness 1-10. Afterwards: smaller/larger, aggressiveness -/+, recall the chief (his
-  deputy takes over; he waits at home), send a chief, close.
-- **Network** 0-100 grows monthly with the chief's competence (a deputy is half as good),
-  aggressiveness, size, and against the host's security service; unpaid upkeep loses
-  informers; a new chief inherits 60%, a recall keeps 70%.
+- **Opening** (Desk, any country's brief: "Open a station in X..."): size small/medium/large
+  (0.05/0.10/0.20M to open, 0.01/0.02/0.04M a month, 6/12/20 man-hours a week; Foreign
+  Operations or Internal Security change the money) and aggressiveness 1-10. Afterwards:
+  smaller/larger, aggressiveness -/+, close. No chief: a career head of station runs it.
+- **Network** 0-100 grows monthly with aggressiveness and size, against the host's security
+  service; unpaid upkeep loses informers.
 - **Output:** most weeks a lead in that country (half price, 30% less risk); each month a
   report observing someone there; a station at home helps notice signs of plots.
-- **Exposure** (abroad, monthly): size x aggressiveness x host security x the chief's
-  carelessness; a roll-up closes the station, loses the network, expels (or, if aggressive,
-  arrests) the chief, costs 4 trust and appears on the map.
-- **Chiefs' own lives:** greedy ones may start embezzling (hidden; money quietly goes),
-  disloyal ones posted with a hostile power may defect, force-prone ones at aggressiveness
-  8+ may go rogue (an incident, -5 trust), and long or ambitious postings end in resignation.
-- **The starting section:** every new game begins with one section already at work in the
-  home country: a small station, aggressiveness 4, under a generated Section Chief (with the
-  hidden skills analysis, tradecraft, management and nerve), network already at 30 of 100
-  ("growing"), free of charge (`StationSystem.found_starting_section`).
-- **UI:** Desk "Stations" page; station buttons under country briefs; the map's country panel
-  says whether we have a station there. On the map each station is a **pin on the country's
-  capital**: a dark-blue drop with a white eye, one to three dots for its size (greyed when a
-  deputy runs it), and a tag ("OUR SECTION · Colonel X" at home, "STATION · ..." abroad) whose
-  tooltip gives size, network and aggressiveness; clicking it opens the Stations page.
-- The chief-choice panel scrolls and never grows taller than the window (each candidate is
-  wrapped text with its own "Choose" button).
-- Not yet: balance tuning against the reviews, home-station provinces, targets.
+- **Exposure** (abroad, monthly): size x aggressiveness x host security, reduced by our
+  counter-intelligence sections in that country; a roll-up closes the station, loses the
+  network, expels the head of station, costs 4 trust and appears on the map. An aggressive
+  station (7+) may start a tradecraft fight with the host service.
+- **Map:** a dark-blue pin with a white eye on the country's capital, 1-3 dots for its size,
+  and a tag ("STATION COUNTRY") that opens the stations page.
+
+### 15b. Intelligence Sections, as built
+- `core/intel/section_system.gd`, saved in `GameSession.sections` (save version 13).
+- **A section** = a Section Chief (role `section_chief`, hidden skills **analysis,
+  tradecraft, management, nerve**, plus public traits and a short career) and his officers.
+  It is always in one province. Raised from the Stations page on the Desk (three candidates,
+  0.06M; upkeep 0.008M a month); it forms in the home capital.
+- **The starting section:** every game begins with the "1st Section" already at work in the
+  home capital on counter-intelligence, the capital partly known to it (familiarity 40).
+- **Orders (map):** click a section's counter to select it; hover a province to see the
+  journey ("Right-click: send the 1st Section to X (4 days)"); right-click to send it. Travel
+  days = 1 + distance x 14 (whole map width ~ two weeks) + 1 day across a border. On the way
+  a dashed line runs to the destination with the days left; "Stay where it is" calls the
+  journey off. Esc deselects.
+- **Missions** (panel at bottom right): Counter-intelligence, Investigate, Stand by. From a
+  person's file on the Desk: "1st Section: investigate him" (it travels there first if needed).
+  - **Counter-intelligence:** each week a sweep for people secretly working for a foreign
+    service or involved in a plot; at home a find becomes a lead (a sign, as if noticed). It
+    also gives the country **cover** (up to 0.6): signs are noticed more easily (x1 + 1.5 x
+    cover), hostile services plant fewer false leads (x1 - cover), our station there is
+    exposed less (x1 - cover).
+  - **Investigation:** province-wide, it reports on people of the country and finds leads on
+    them (half price); with a **target**, it watches that person every week (two observations
+    a week) and may turn up what he hides (a sign).
+- **Effectiveness** = the chief's skill (analysis for the work, tradecraft for fieldcraft; a
+  deputy is about half as good) x **familiarity** with the province (0-100: grows monthly with
+  management, slower against strong security services; moving keeps half within the same
+  country, nothing abroad) x being in the **capital** (elsewhere x0.55: the people who matter
+  are in the capital) x our **station** there (+ up to 50% with a full network).
+- **Exposure abroad** (weekly): host security x the chief's carelessness (tradecraft, nerve),
+  x1.5 when investigating. The section is expelled and comes home with nothing known; -3 trust;
+  a tradecraft fight with that service.
+- **Chiefs' own lives:** greedy ones may skim the section's funds (hidden), disloyal ones
+  posted with a hostile power may defect, long or ambitious postings end in resignation; the
+  deputy then commands until a new chief is appointed ("A chief for the 1st Section...").
+- **Map:** a dark-green counter ("1st", greyed under a deputy, gold border when selected) under
+  the province's point; several sections in one province stack.
+- Not yet: sections in provinces that matter for their own sake (border areas, minority
+  regions), several missions at once, protecting a person.
 
 ## 16. Balance pass, 1949 start (10 worlds x 5 years, `tools/balance_sim.gd`)
 Player: follows the directive, decides every case (first affordable choice), keeps a medium
@@ -1118,6 +1130,24 @@ only 3 of 600 months), and an eligible plotter starts a plot 30% of the time (wa
 grievance and courage gates are unchanged. Over 100 world-years: 3 plots started (2
 exposed, 1 launched and failed): roughly one plot per country every 30 years, an actual
 attempt far rarer, more in countries with "A tradition of coups".
+
+
+### 16a. With Intelligence Sections (10 worlds x 3 years)
+The same player, now with the starting section at home on counter-intelligence; in the first
+run also a second section investigating in the hostile superpower's capital.
+
+| Measure | Starting section only | + a section in the hostile power |
+| --- | --- | --- |
+| Directors dismissed (30 world-years) | 2 | 3 |
+| Accusations: guilty / innocent | 18 / 1 | 9 / 6 |
+| Stations rolled up or sections exposed | 6 | 11 |
+| Months with under 0.06M | 39% | 44% |
+
+Counter-intelligence at home makes accusations far more accurate (real agents turn up as
+leads; fewer false leads are planted). A section working inside the enemy superpower is a real
+risk: exposures cost trust and start tradecraft fights, which bring planted leads. Tuning:
+section upkeep 0.008M a month, investigation leads 0.16 x effectiveness a week, exposure base
+0.0015 a week (about one exposure in six years for a section in a superpower's capital).
 
 ## 17. Intelligence skills and tradecraft fights (built)
 **Skills.** Charisma, momentum sensitivity, public reputation and piety are gone. Intelligence

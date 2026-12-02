@@ -35,7 +35,9 @@ static func traits_for(c: Country, world: World, data: DataRegistry) -> Array[St
 	# Strengths.
 	if c.population_millions >= RICH_POPULATION:
 		ids.append("generous_treasury")
-	if c.bloc in ["western", "eastern"]:
+	if c.is_superpower:
+		ids.append("great_power")
+	elif c.bloc in ["western", "eastern"]:
 		ids.append("superpower_patron")
 	if dictatorship:
 		ids.append("few_questions")
@@ -61,7 +63,9 @@ static func traits_for(c: Country, world: World, data: DataRegistry) -> Array[St
 		ids.append("watchful_parliament")
 	if c.population_millions <= POOR_POPULATION:
 		ids.append("thin_budget")
-	if c.bloc in ["western", "eastern"] and _borders_other_camp(c, world):
+	if c.is_superpower:
+		ids.append("everyones_target")
+	elif c.bloc in ["western", "eastern"] and _borders_other_camp(c, world):
 		ids.append("front_line")
 	if c.stability < 40:
 		ids.append("shaky_government")

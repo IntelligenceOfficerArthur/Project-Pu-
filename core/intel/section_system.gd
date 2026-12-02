@@ -36,7 +36,7 @@ const MISSIONS := ["counter_intelligence", "investigation", "none"]
 const CANDIDATES := 3
 ## Raising a new section and keeping it (thousands).
 const RAISE_COST := 60
-const UPKEEP := 12
+const UPKEEP := 8
 const DEPUTY_FACTOR := 0.5
 const FAMILIARITY_MAX := 100.0
 const STARTING_FAMILIARITY := 40.0
@@ -47,7 +47,7 @@ const BORDER_DAYS := 1
 ## Outside the capital the national figures are far away.
 const PROVINCE_FACTOR := 0.55
 const LEAD_DISCOUNT := 0.5
-const BASE_EXPOSURE := 0.0025
+const BASE_EXPOSURE := 0.0015
 const TRUST_EXPOSED := -3
 
 var sim: Simulation
@@ -465,7 +465,7 @@ func _investigate(section: Dictionary) -> void:
 	var person: Character = rng.pick(people)
 	if rng.chance(0.5):
 		_observe(section, person, eff, 1)
-	if opportunities != null and rng.chance(clampf(0.25 * eff, 0.0, 0.5)):
+	if opportunities != null and rng.chance(clampf(0.16 * eff, 0.0, 0.4)):
 		var templates := data.get_all("opportunities").filter(func(t: Dictionary) -> bool:
 			return float(t.get("weight", 0)) > 0.0 and t.get("trace", []).is_empty() and str(t.get("targets", "any")) != "foreign")
 		if not templates.is_empty():

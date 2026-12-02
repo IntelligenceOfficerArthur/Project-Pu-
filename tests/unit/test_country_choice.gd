@@ -73,3 +73,19 @@ func test_the_profile_is_applied_and_saved() -> void:
 	assert_eq(session.service.money, maxi(money_before + int(session.mod("money")) * ServiceState.MONEY_SCALE, 50), "money effect applied")
 	var loaded := GameSession.from_dict(JSON.parse_string(JSON.stringify(session.to_dict())))
 	assert_eq(loaded.profile["traits"], session.profile["traits"], "saved and loaded")
+
+
+func test_any_country_can_be_chosen_even_a_superpower() -> void:
+	GameState.prepare_new_game(41)
+	var world: World = GameState.prepared_session().world
+	var picked: Country = null
+	for c: Country in world.countries.values():
+		if c.is_superpower:
+			picked = c
+	var history_id := picked.history_id
+	GameState.choose_country(history_id)
+	var home := GameState.prepared_session().world.home_country()
+	assert_eq(home.history_id, history_id, "the superpower is home")
+	var traits := CountryProfile.traits_for(home, GameState.prepared_session().world, Data.registry)
+	assert_false(traits.has("superpower_patron"), "a superpower has no patron")
+	assert_true(traits.has("great_power"), "it is a great power")

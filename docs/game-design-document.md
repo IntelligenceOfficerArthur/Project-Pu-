@@ -465,6 +465,13 @@ year by year from **1478 to 1977** (`core/history/`, about a quarter of a second
   coups, wars, recent rulers, notable events). The map shows each country in one colour with
   faint lines between its provinces.
 
+### 3.0 Start date: 3 January 1949 (decided)
+The game now starts on **Monday 3 January 1949**, just after the Second Great War. The
+history runs 1478-1948. So at the start: the two superpowers and their camps are new, the
+defeated power has just been divided, neutralised or dismembered, and the colonial empires
+still exist (decolonisation has only begun, so the great powers still hold colonies).
+Earlier text in this document that says "1978" describes the old start date.
+
 ### 3.1c The Second Great War and the settlement (built)
 Every history has its Second Great War (around 1939-1945), after which the two superpowers
 are chosen. Then the greatest defeated power that is not a superpower meets one of three

@@ -4,9 +4,9 @@ extends RefCounted
 ## simulated headless. Behaviour lives in Simulation and the systems.
 
 const SAVE_VERSION := 12
-const START_YEAR := 1978
+const START_YEAR := 1949
 const START_MONTH := 1
-const START_DAY := 2          ## Monday, 2 January 1978, 00:00
+const START_DAY := 3          ## Monday, 3 January 1949, 00:00
 const HOURS_PER_DAY := 24
 
 var seed_value: int = 0
@@ -82,7 +82,7 @@ func has_reached_end_date() -> bool:
 	return end_date != null and date.compare(end_date) >= 0
 
 
-## "2 January 1978, 08:00"
+## "3 January 1949, 08:00"
 func format_datetime() -> String:
 	return "%s, %02d:00" % [date.format_long(), hour()]
 

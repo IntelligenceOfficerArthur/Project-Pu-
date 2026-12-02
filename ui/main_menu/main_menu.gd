@@ -22,7 +22,7 @@ func _ready() -> void:
 	center.add_child(box)
 
 	box.add_child(_make_label("PUČ", 72, Palette.ACCENT))
-	box.add_child(_make_label("1978", 24, Palette.INK_FADED))
+	box.add_child(_make_label(str(GameSession.START_YEAR), 24, Palette.INK_FADED))
 	box.add_child(HSeparator.new())
 
 	_seed_edit = LineEdit.new()

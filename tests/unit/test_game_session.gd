@@ -1,9 +1,9 @@
 extends "res://tests/test_case.gd"
 
 
-func test_new_session_starts_on_2_january_1978_at_midnight() -> void:
+func test_new_session_starts_on_3_january_1949_at_midnight() -> void:
 	var s := GameSession.new(123)
-	assert_eq(s.date.format_iso(), "1978-01-02")
+	assert_eq(s.date.format_iso(), "1949-01-03")
 	assert_eq(s.tick, 0)
 	assert_eq(s.hour(), 0)
 	assert_eq(s.weekday(), 0, "Monday")
@@ -14,7 +14,7 @@ func test_new_session_starts_on_2_january_1978_at_midnight() -> void:
 func test_format_datetime() -> void:
 	var s := GameSession.new(1)
 	s.tick = 8
-	assert_eq(s.format_datetime(), "2 January 1978, 08:00")
+	assert_eq(s.format_datetime(), "3 January 1949, 08:00")
 
 
 func test_save_round_trip_through_json() -> void:

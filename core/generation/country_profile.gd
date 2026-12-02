@@ -1,7 +1,7 @@
 class_name CountryProfile
 extends RefCounted
 ## What makes a country easy or hard to serve: its strengths and weaknesses
-## (data/country_traits.json), read from its 1978 situation and its history.
+## (data/country_traits.json), read from its situation at the start and its history.
 ## The player sees them when choosing a country; once chosen, their effects
 ## are applied to the session (GameSession.profile).
 ##
@@ -201,7 +201,7 @@ static func dossier(c: Country, world: World, data: DataRegistry) -> Dictionary:
 	return {
 		"classification": "SECRET",
 		"file": "APPOINTMENT",
-		"date": "January 1978",
+		"date": "January %d" % GameSession.START_YEAR,
 		"title": c.name,
 		"subject": "The post of Director of the intelligence service",
 		"body": "\n".join(lines),

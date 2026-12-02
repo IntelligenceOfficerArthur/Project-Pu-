@@ -1,7 +1,7 @@
 class_name HistoryGenerator
 extends RefCounted
-## Simulates the world's history year by year from 1478 to 1977, in the spirit
-## of Dwarf Fortress's world generation. What survives in 1977 is the world the
+## Simulates the world's history year by year from 1478 to 1948, in the spirit
+## of Dwarf Fortress's world generation. What survives in 1948 is the world the
 ## game starts in.
 ##
 ## Each map region is a PROVINCE with a fixed people (culture). POLITIES (states)
@@ -1070,7 +1070,7 @@ func _figure(name: String, role: String, people_id: String, polity_id: String, y
 	}
 	_next_figure += 1
 	if int(f["died"]) > END_YEAR:
-		f["died"] = 0   # still alive in 1978
+		f["died"] = 0   # still alive when the game starts
 	h.figures[f["id"]] = f
 	return f
 

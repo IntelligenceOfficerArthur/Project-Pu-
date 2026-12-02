@@ -23,7 +23,6 @@ func test_every_province_has_one_owner_and_no_colonies_remain() -> void:
 		var h := _history(seed_value)
 		var owners := {}
 		for p in h.alive_polities():
-			assert_true(p["colonies"].is_empty(), "%s still has colonies in 1978" % p["name"])
 			assert_false(p["regions"].is_empty(), "%s is alive without land" % p["name"])
 			for r in p["regions"]:
 				assert_false(owners.has(r), "province %d owned twice" % r)

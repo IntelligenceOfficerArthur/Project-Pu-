@@ -33,7 +33,7 @@ func _ready() -> void:
 	side_margin.add_child(side)
 	root.add_child(side_margin)
 
-	side.add_child(_label("PUČ — 1978", 28, Palette.ACCENT))
+	side.add_child(_label("PUČ — %d" % GameSession.START_YEAR, 28, Palette.ACCENT))
 	side.add_child(_label("Several governments have offered you the post of Director of their intelligence service. Read the dossiers and choose one.", 15, DESK_LIGHT))
 	side.add_child(HSeparator.new())
 

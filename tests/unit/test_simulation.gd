@@ -23,10 +23,10 @@ class CountingSystem:
 func test_24_hours_is_one_day() -> void:
 	var sim := Simulation.new(GameSession.new(1))
 	sim.advance(23)
-	assert_eq(sim.session.date.format_iso(), "1978-01-02", "still the first day")
+	assert_eq(sim.session.date.format_iso(), "1949-01-03", "still the first day")
 	assert_eq(sim.session.hour(), 23)
 	sim.advance(1)
-	assert_eq(sim.session.date.format_iso(), "1978-01-03")
+	assert_eq(sim.session.date.format_iso(), "1949-01-04")
 	assert_eq(sim.session.hour(), 0)
 
 
@@ -34,12 +34,12 @@ func test_systems_are_called() -> void:
 	var sim := Simulation.new(GameSession.new(1))
 	var counter := CountingSystem.new()
 	sim.add_system(counter)
-	sim.advance(24 * 365)   # 2 Jan 1978 + 365 days = 2 Jan 1979
+	sim.advance(24 * 365)   # 3 Jan 1949 + 365 days = 3 Jan 1950
 	assert_eq(counter.hours, 24 * 365)
 	assert_eq(counter.days, 365)
 	assert_eq(counter.months, 12)
 	assert_eq(counter.years, 1)
-	assert_eq(sim.session.date.format_iso(), "1979-01-02")
+	assert_eq(sim.session.date.format_iso(), "1950-01-03")
 
 
 func test_scheduled_event_fires_once_at_the_right_hour() -> void:
@@ -66,14 +66,14 @@ func test_handlers_can_schedule_follow_up_events() -> void:
 
 func test_game_ends_at_end_date() -> void:
 	var s := GameSession.new(1)
-	s.end_date = GameDate.new(1978, 1, 5)
+	s.end_date = GameDate.new(1949, 1, 6)
 	var sim := Simulation.new(s)
 	var ended := [false]
 	sim.game_ended.connect(func() -> void: ended[0] = true)
 	sim.advance(24 * 10)
 	assert_true(ended[0], "game_ended emitted")
 	assert_eq(s.phase, GamePhase.Id.GAME_OVER)
-	assert_eq(s.date.format_iso(), "1978-01-05", "time stops at the end date")
+	assert_eq(s.date.format_iso(), "1949-01-06", "time stops at the end date")
 
 
 func test_no_end_date_means_the_game_continues() -> void:

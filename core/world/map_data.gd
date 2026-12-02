@@ -15,8 +15,18 @@ var land_fraction: float = 0.33
 var continents: Array[Dictionary] = []
 ## Each region: {index: int, continent: int, label: Vector2 (0..1),
 ##               label_radius: float (how much room the label has, share of map width),
-##               area: float (share of land), neighbours: Array[int], coastal: bool}
+##               area: float (share of land), neighbours: Array[int], coastal: bool,
+##               name: String ("" = generated), people: String ("" = generated)}
 var regions: Array[Dictionary] = []
+
+## HAND-MADE WORLD (optional; empty on the placeholder map). The map and its
+## peoples are fixed; the history and politics are still generated each game.
+## Each people: {id, name ("the Aquians"), adjective ("Aquian"), culture (naming style)}.
+var peoples: Array[Dictionary] = []
+## Fixed anchors: role -> provinces. Roles: "western_superpower", "eastern_superpower".
+## An anchor's provinces form one state in 1478 that survives the history and
+## becomes that superpower in 1945.
+var anchors: Dictionary = {}
 
 
 static func load_from(path: String = DEFAULT_PATH) -> MapData:
@@ -47,8 +57,33 @@ static func load_from(path: String = DEFAULT_PATH) -> MapData:
 			"area": float(r.get("area", 0.0)),
 			"neighbours": neighbours,
 			"coastal": bool(r.get("coastal", false)),
+			"name": str(r.get("name", "")),
+			"people": str(r.get("people", "")),
 		})
+	for p in parsed.get("peoples", []):
+		m.peoples.append({
+			"id": str(p["id"]), "name": str(p["name"]), "adjective": str(p["adjective"]),
+			"culture": str(p["culture"]),
+		})
+	var raw_anchors: Variant = parsed.get("anchors", {})
+	if typeof(raw_anchors) == TYPE_DICTIONARY:
+		for role in raw_anchors:
+			var provinces: Array[int] = []
+			for i in raw_anchors[role]:
+				provinces.append(int(i))
+			if not provinces.is_empty():
+				m.anchors[str(role)] = provinces
 	return m
+
+
+## True when the map comes with its own peoples (a hand-made world).
+func has_authored_peoples() -> bool:
+	if peoples.is_empty():
+		return false
+	for r in regions:
+		if str(r["people"]) == "":
+			return false
+	return true
 
 
 func region(index: int) -> Dictionary:

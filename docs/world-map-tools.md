@@ -1,5 +1,69 @@
 # Making the World Map — Tools
 
+**Decision: a hybrid world.** The map, its provinces and its peoples are made by hand once;
+the history, politics and people are generated each game (see the design document §3.1).
+The map is made in **Azgaar's Fantasy Map Generator** and converted with
+`tools/import_azgaar.py`.
+
+## Quick start
+1. Make the map in Azgaar (https://azgaar.github.io/Fantasy-Map-Generator/): shape the land,
+   then edit **provinces** (these become the game's provinces, at most 255) and **cultures**
+   (these become the game's peoples). States only matter for the two superpower anchors.
+2. Save the map with **Save -> .map** and keep the `.map` file in `assets/map/source/`, so it
+   can be reopened and edited later.
+3. Export with **Tools -> Export -> Export to JSON -> Full**.
+4. Optionally write `assets/map/source/world.json` (start from `tools/world_template.json`):
+   peoples' names and naming styles, renamed provinces, and the anchors.
+5. Convert:
+
+   ```bash
+   python3 tools/import_azgaar.py assets/map/source/my_world.json --world assets/map/source/world.json
+   ```
+
+6. Open Godot once so it re-imports the images, then start a game.
+
+### What the converter does
+- **Provinces:** Azgaar's provinces, numbered west to east. Land without a province joins the
+  neighbouring province it touches most; an island with none becomes its own province, or
+  joins the nearest one if it is tiny.
+- **Peoples:** each province belongs to the Azgaar culture of most of its cells. Without
+  `world.json` the people is named after the culture ("Aquian" -> "the Aquians") and its naming
+  style (for generated person and place names) is guessed from the Azgaar name base: English
+  -> anglo, French/Italian/Spanish -> franco, German/Nordic -> germanic, Ruthenian -> slavic,
+  Greek/Hungarian -> balkan, Arabic/Turkish/Persian -> sarric, Nigerian/Swahili -> kwendan.
+- **Continents:** connected land masses with at least 5% of the land; smaller islands belong to
+  the nearest continent.
+- **Heightmap:** Azgaar's heights, smoothed, with the coastline kept exact.
+- **Anchors:** the provinces of the Azgaar state named in `world.json`.
+
+### world.json
+```json
+{
+  "peoples": {
+    "Aquian": {"name": "the Aquians", "adjective": "Aquian", "culture": "franco"}
+  },
+  "provinces": {
+    "Prov3": {"name": "Proano", "people": "Luari"}
+  },
+  "anchors": {
+    "western_superpower": "Westmark",
+    "eastern_superpower": "Krasnia"
+  }
+}
+```
+Keys under `peoples` and `provinces` are the names as they are in Azgaar; `people` under a
+province is an Azgaar culture name. Naming styles: anglo, franco, germanic, slavic, balkan,
+sarric, kwendan. Everything is optional.
+
+### map.json (what the game reads)
+On top of the fields listed further down, a hand-made map adds `name` and `people` to every
+region, a `peoples` list (`id`, `name`, `adjective`, `culture`) and `anchors` (role -> list of
+province numbers). A map without `peoples` (the placeholder) gets generated names and peoples.
+
+---
+
+# Background: the tools considered
+
 We want one hand-made fictional world map: continents, countries (borders), capitals and
 cities. The game then generates each country's details per run. This note lists tools that
 can make it and how the map would get into Godot.
@@ -27,9 +91,8 @@ can make it and how the map would get into Godot.
 2. Edit states into the countries we want: size, borders, capitals. Name them freely; the
    game generates names per run anyway, so map names are only for us.
 3. Save the `.map` file to `assets/map/` and export the states and cities as GeoJSON.
-4. I write a Godot importer that reads the GeoJSON and builds clickable country shapes
-   (polygons), capital markers and the data the generator needs (which countries border
-   which, coast or landlocked, size).
+4. *(Superseded: the converter now reads Azgaar's full JSON export instead of GeoJSON; see
+   Quick start.)*
 
 ## Other tools
 | Tool | What it is | Good for |
@@ -56,9 +119,7 @@ country. To use the real map, replace these three files in
 | `countries.png` | Greyscale PNG, same size | The **country ID map**: every pixel's value is its region number (1, 2, 3 ... up to 255); **0 = sea**. No anti-aliasing: hard pixel edges only. |
 | `map.json` | JSON | `land_fraction`, `continents` (`id`, `label`, `area`) and one entry per region: `index`, `continent`, `label` (x, y from 0 to 1: where the name goes), `label_radius` (room for the label, share of map width), `area` (share of all land), `neighbours`, `coastal`. |
 
-From Azgaar: export the heightmap, and a states map with flat colours and no labels or
-borders. A small script (to be written when the map exists) will turn the flat-coloured
-states image into `countries.png` and compute `map.json`.
+`tools/import_azgaar.py` writes all three from an Azgaar full JSON export (see Quick start).
 
 Important: the `.import` files next to the PNGs keep them **lossless, without mipmaps, and
 without 3D compression**. Godot would otherwise compress the ID map and scramble the

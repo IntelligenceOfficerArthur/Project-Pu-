@@ -35,6 +35,12 @@ The first command is needed once after cloning (it builds Godot's class cache). 
 second prints `PASS`/`FAIL` per test and exits with code 1 if anything fails. Use the
 name of your Godot executable instead of `godot` if it differs.
 
+The map converter has its own test (needs numpy and Pillow):
+
+```bash
+python3 tests/tools/test_import_azgaar.py
+```
+
 To add tests, create `tests/unit/test_<something>.gd` that extends
 `"res://tests/test_case.gd"` and define methods starting with `test_`.
 
@@ -60,6 +66,9 @@ docs/            Design and research documents
 ## Tools
 - `python3 tools/generate_placeholder_map.py [seed]` regenerates the placeholder world map in
   `assets/map/` (needs numpy and Pillow). Not needed once the real map exists.
+- `python3 tools/import_azgaar.py export.json [--world world.json]` turns a map made in
+  Azgaar's Fantasy Map Generator into the game's map (needs numpy and Pillow). See
+  [the map tools](docs/world-map-tools.md).
 - `python3 tools/generate_content_docs.py` regenerates `docs/characters-traits-factions.md`
   from `data/`. Run it after editing traits, attributes or factions.
 

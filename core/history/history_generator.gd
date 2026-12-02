@@ -117,6 +117,9 @@ func generate() -> History:
 # --- Setup -------------------------------------------------------------------
 
 func _setup_provinces() -> void:
+	if map.has_authored_peoples():
+		_setup_authored_provinces()
+		return
 	var culture_ids: Array = data.get_all("cultures").map(func(c: Dictionary) -> String: return c["id"])
 	rng.shuffle(culture_ids)
 	# Each continent has up to three peoples: a main one and two others.
@@ -134,16 +137,42 @@ func _setup_provinces() -> void:
 		var continent: int = r["continent"]
 		var culture_id: String = rng.weighted_pick([main[continent], others[continent][0], others[continent][1]], [55, 30, 15])
 		var culture := data.get_entry("cultures", culture_id)
-		var province := names.city_name(culture)
-		for attempt in 20:
-			if not used.has(province):
-				break
+		var province := str(r.get("name", ""))
+		if province == "":
 			province = names.city_name(culture)
+			for attempt in 20:
+				if not used.has(province):
+					break
+				province = names.city_name(culture)
 		used[province] = true
 		var people_id := _people_for(culture_id, int(r["continent"]))
 		h.peoples[people_id]["provinces"].append(int(r["index"]))
 		h.provinces[int(r["index"])] = {"name": province, "culture": culture_id, "continent": int(r["continent"]),
 				"people": people_id, "oppression": 0.0, "uprisings": 0}
+
+
+## A hand-made world: the map names every province and says who lives there.
+func _setup_authored_provinces() -> void:
+	for people in map.peoples:
+		h.peoples[people["id"]] = {"id": people["id"], "name": people["name"], "adjective": people["adjective"],
+				"culture": people["culture"], "continent": -1, "provinces": [], "awakened": 0}
+	for r in map.regions:
+		var people_id := str(r["people"])
+		if not h.peoples.has(people_id):
+			push_error("HistoryGenerator: province %d has unknown people '%s'" % [r["index"], people_id])
+			people_id = str(map.peoples[0]["id"])
+		var people: Dictionary = h.peoples[people_id]
+		people["provinces"].append(int(r["index"]))
+		if int(people["continent"]) < 0:
+			people["continent"] = int(r["continent"])
+		var name := str(r.get("name", ""))
+		if name == "":
+			name = names.city_name(data.get_entry("cultures", people["culture"]))
+		h.provinces[int(r["index"])] = {"name": name, "culture": str(people["culture"]), "continent": int(r["continent"]),
+				"people": people_id, "oppression": 0.0, "uprisings": 0}
+	for id in h.peoples.keys():
+		if h.peoples[id]["provinces"].is_empty():
+			h.peoples.erase(id)
 
 
 ## One people per culture and continent: "the Krasnians".
@@ -158,6 +187,7 @@ func _people_for(culture_id: String, continent: int) -> String:
 
 
 func _setup_polities() -> void:
+	_setup_anchors()
 	var order: Array = map.regions.map(func(r: Dictionary) -> int: return int(r["index"]))
 	rng.shuffle(order)
 	for start in order:
@@ -183,6 +213,41 @@ func _setup_polities() -> void:
 		var p := _new_polity(start, government, START_YEAR)
 		for r in regions:
 			_give(r, p)
+
+
+## Fixed anchors of a hand-made world: the future superpowers' heartlands
+## start as one strong state each and are never swallowed by others.
+func _setup_anchors() -> void:
+	for role in ["western_superpower", "eastern_superpower"]:
+		var provinces: Array = map.anchors.get(role, []).filter(func(i: int) -> bool:
+				return h.provinces.has(i) and not _owner.has(i))
+		if provinces.is_empty():
+			continue
+		# The capital is the anchor's largest province.
+		provinces.sort_custom(func(a: int, b: int) -> bool: return float(map.region(a)["area"]) > float(map.region(b)["area"]))
+		var p := _new_polity(provinces[0], "empire" if provinces.size() >= 4 else "kingdom", START_YEAR)
+		p["anchor"] = role
+		p["heartland"] = provinces.duplicate()
+		p["vigour"] = 1.25
+		for r in provinces:
+			_give(r, p)
+
+
+func _is_anchor(p: Dictionary) -> bool:
+	return str(p.get("anchor", "")) != ""
+
+
+## A province of an anchor's heartland: no war or treaty takes it away
+## (its own people may still rise up there).
+func _in_heartland(p: Dictionary, r: int) -> bool:
+	return p.get("heartland", []).has(r)
+
+
+func _anchor(role: String) -> Dictionary:
+	for p in h.alive_polities():
+		if str(p.get("anchor", "")) == role:
+			return p
+	return {}
 
 
 func _new_polity(capital: int, government: String, year: int) -> Dictionary:
@@ -339,7 +404,8 @@ func _rulers(year: int) -> void:
 
 func _succession_crisis(p: Dictionary, year: int, old_ruler: String) -> void:
 	_new_ruler(p, year, false)
-	var outer: Array = p["regions"].filter(func(r: int) -> bool: return r != int(p["capital"]) and not p["colonies"].has(r))
+	var outer: Array = p["regions"].filter(func(r: int) -> bool:
+		return r != int(p["capital"]) and not p["colonies"].has(r) and not _in_heartland(p, r))
 	if outer.is_empty():
 		return
 	var region: int = rng.pick(outer)
@@ -408,7 +474,7 @@ func _end_wars(year: int) -> void:
 ## The winner takes a border province of the loser, or the whole loser if it is
 ## small and much weaker.
 func _conquer(winner: Dictionary, loser: Dictionary, year: int, war_name: String) -> void:
-	if loser["regions"].size() == 1 and _strength(winner) > ANNEX_RATIO * _strength(loser):
+	if loser["regions"].size() == 1 and _strength(winner) > ANNEX_RATIO * _strength(loser) and not _is_anchor(loser):
 		var region: int = loser["regions"][0]
 		_give(region, winner)
 		winner["ruler"]["gains"] = int(winner["ruler"]["gains"]) + 1
@@ -417,7 +483,7 @@ func _conquer(winner: Dictionary, loser: Dictionary, year: int, war_name: String
 				_cap(war_name), loser["name"], winner["name"]], [winner["id"], loser["id"]], [region])
 		return
 	var border: Array = loser["regions"].filter(func(r: int) -> bool:
-		if r == int(loser["capital"]):
+		if r == int(loser["capital"]) or _in_heartland(loser, r):
 			return false
 		for n in map.region(r)["neighbours"]:
 			if _owner.get(n, "") == winner["id"]:
@@ -521,7 +587,7 @@ func _end_great_war(gw: Dictionary, year: int) -> void:
 	for loser in losers:
 		# Lost provinces: peoples of other cultures go free, colonies change hands.
 		for r in loser["regions"].duplicate():
-			if r == int(loser["capital"]):
+			if r == int(loser["capital"]) or _in_heartland(loser, r):
 				continue
 			if loser["colonies"].has(r):
 				if rng.chance(0.5):
@@ -544,8 +610,11 @@ func _end_great_war(gw: Dictionary, year: int) -> void:
 func _choose_superpowers(year: int, winners: Array) -> void:
 	var by_strength := h.alive_polities()
 	by_strength.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return _strength(x) > _strength(y))
-	var west := {}
-	var east := {}
+	var west := _anchor("western_superpower")
+	var east := _anchor("eastern_superpower")
+	if not west.is_empty() or not east.is_empty():
+		_crown_superpowers(year, west, east, by_strength)
+		return
 	for p in winners + by_strength:
 		if east.is_empty() and p["socialist"]:
 			east = p
@@ -578,6 +647,18 @@ func _choose_superpowers(year: int, winners: Array) -> void:
 			if p != east:
 				west = p
 				break
+	_crown_superpowers(year, west, east, by_strength)
+
+
+## Makes west and east the superpowers (an empty one is the strongest state left).
+func _crown_superpowers(year: int, west: Dictionary, east: Dictionary, by_strength: Array) -> void:
+	for p in by_strength:
+		if west.is_empty() and p != east:
+			west = p
+		if east.is_empty() and p != west:
+			east = p
+	if east["government"] != "peoples_republic":
+		_revolution(east, year, "peoples_republic", "the turmoil after the war")
 	if west["government"] != "republic":
 		_revolution(west, year, "republic", "the end of the war")
 	west["superpower"] = "western"
@@ -599,7 +680,7 @@ func _colonise(year: int) -> void:
 		for r in map.regions:
 			var idx := int(r["index"])
 			var owner := h.polity(_owner.get(idx, ""))
-			if int(r["continent"]) == home_continent or not r["coastal"] or owner.is_empty() or owner == p:
+			if int(r["continent"]) == home_continent or not r["coastal"] or owner.is_empty() or owner == p or _is_anchor(owner):
 				continue
 			if _strength(owner) < COLONY_TARGET_RATIO * _strength(p) and owner["colonies"].is_empty():
 				targets.append(idx)
@@ -680,7 +761,7 @@ func _unify(year: int) -> void:
 			continue
 		for other in _neighbours_of(p):
 			if other["culture"] == p["culture"] and other["superpower"] == "" and other["regions"].size() <= 3 \
-					and int(other["ended"]) < 0:
+					and int(other["ended"]) < 0 and not (_is_anchor(p) or _is_anchor(other)):
 				var big: Dictionary = p if _strength(p) >= _strength(other) else other
 				var small: Dictionary = other if big == p else p
 				for r in small["regions"].duplicate():

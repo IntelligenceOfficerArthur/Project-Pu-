@@ -285,15 +285,31 @@ Choices matter because resources are scarce. Three currencies:
 
 ## 3. The world
 
-### 3.1 A fictional globe
-- The **world map is hand-made once** (geography, borders, cities) and is the same every run.
-  Tools for making it: see `world-map-tools.md`.
-- The **details of countries are generated each run** from a seed: names, regimes, bloc
-  alignment, leaders, people, stability. Until the map exists, the engine generates countries
-  without geography. *(The number of countries is not decided yet; the engine currently
-  generates 12 without a map.)*
-- **Current placeholder map:** 5 continents and 84 countries (`assets/map/`), until the
-  hand-made map replaces it.
+### 3.1 A fictional globe: a hybrid world (decided)
+The world is **half hand-made, half generated**:
+
+| Hand-made once (the same every game) | Generated each game (from the seed) |
+| --- | --- |
+| The map: coastlines, mountains, provinces | The 500 years of history (§3.1a) |
+| Province names | Which states exist in 1978, their borders, regimes and blocs |
+| The peoples and where they live | Rulers, wars, revolutions, repression, figures |
+| Anchors: the heartlands of the two superpowers | The home country, every person, their secrets, the traitors |
+
+Why: players can learn and care about the places ("the Aquian question", "the Donavian
+border"), and writers can give places local detail, while every game still has a different
+past and different traitors, so knowing the map never gives away the answers.
+
+- **Making the map:** in Azgaar's Fantasy Map Generator, converted by
+  `tools/import_azgaar.py` (see `world-map-tools.md`). Azgaar provinces become the game's
+  provinces, Azgaar cultures become its peoples. Names, peoples' naming styles and the anchors
+  can be set in a small `world.json` next to the export.
+- **Anchors:** each superpower's heartland (a set of provinces) starts the history in 1478 as
+  one strong state. Wars and peace treaties never take heartland provinces (only an uprising of
+  a minority living there can), the state is never annexed, colonised or merged, and it becomes
+  that superpower after the Second Great War (the eastern one through a revolution if needed).
+- **Current placeholder map:** 4 continents and 84 provinces (`assets/map/`), with generated
+  names and peoples and no anchors, until the hand-made map replaces it. The engine handles
+  both: a map that lists its peoples is treated as hand-made.
 - **Cultures and blocs:** names come from 7 cultures: three Western (Anglo, Franco-Latin,
   Germanic-Nordic), two Eastern (Slavic, Magyar-Balkan) and two others (Sarric, Kwendan). Each
   continent gets a main and a second culture. A country's bloc follows its culture: Western-

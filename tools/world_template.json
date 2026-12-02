@@ -1,0 +1,12 @@
+{
+  "peoples": {
+    "Aquian": {"name": "the Aquians", "adjective": "Aquian", "culture": "franco"}
+  },
+  "provinces": {
+    "Prov3": {"name": "Proano", "people": "Luari"}
+  },
+  "anchors": {
+    "western_superpower": "Westmark",
+    "eastern_superpower": "Krasnia"
+  }
+}

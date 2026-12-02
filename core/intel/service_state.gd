@@ -37,6 +37,37 @@ var orders: Array[Dictionary] = []
 var _next_order_id: int = 1
 ## Turned foreign agents now working for us: character id -> {employer, since}
 var double_agents: Dictionary = {}
+## Counter-intelligence cases (InvestigationSystem):
+## {id, character_id, goal, aggression 1-5, progress, opened, status: "open"/"closed",
+##  man_hours, alerts, log: [{tick, text}]}
+var cases: Array[Dictionary] = []
+var _next_case_id: int = 1
+## Threat files on hidden plans, as far as the service has uncovered them:
+## plan id (string) -> {level: 1 what / 2 who / 3 how, opened, updated, status, named: [ids]}
+var threat_files: Dictionary = {}
+## Character id -> tick until which the service ignores new leads on them (a buried case).
+var buried: Dictionary = {}
+
+
+func new_case_id() -> int:
+	_next_case_id += 1
+	return _next_case_id - 1
+
+
+func open_cases() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for c in cases:
+		if c["status"] == "open":
+			result.append(c)
+	return result
+
+
+## Man-hours a week tied up by open counter-intelligence cases.
+func case_man_hours() -> int:
+	var total := 0
+	for c in open_cases():
+		total += int(c.get("man_hours", 0))
+	return total
 
 
 func new_order_id() -> int:
@@ -60,6 +91,8 @@ func to_dict() -> Dictionary:
 		"end_reason": end_reason,
 		"orders": orders.duplicate(true), "next_order_id": _next_order_id,
 		"double_agents": double_agents.duplicate(true),
+		"cases": cases.duplicate(true), "next_case_id": _next_case_id,
+		"threat_files": threat_files.duplicate(true), "buried": buried.duplicate(),
 	}
 
 
@@ -89,6 +122,23 @@ func load_dict(data: Dictionary) -> void:
 	var d: Dictionary = data.get("double_agents", {})
 	for key in d:
 		double_agents[str(key)] = {"employer": str(d[key]["employer"]), "since": int(d[key]["since"])}
+	cases.clear()
+	for c in data.get("cases", []):
+		var entry := _ints(c, ["id", "aggression", "opened", "man_hours", "alerts"])
+		var log: Array = []
+		for line in entry.get("log", []):
+			log.append(_ints(line, ["tick"]))
+		entry["log"] = log
+		cases.append(entry)
+	_next_case_id = int(data.get("next_case_id", 1))
+	threat_files.clear()
+	var tf: Dictionary = data.get("threat_files", {})
+	for key in tf:
+		threat_files[str(key)] = _ints(tf[key], ["level", "opened", "updated", "plan_id"])
+	buried.clear()
+	var b: Dictionary = data.get("buried", {})
+	for key in b:
+		buried[str(key)] = int(b[key])
 
 
 ## JSON turns integers into floats; convert the given keys back.

@@ -182,6 +182,8 @@ func on_trace(trace: Dictionary) -> void:
 	var c := sim.session.world.get_character(str(trace["character_id"]))
 	if visibility <= 0.0 or c == null or c.status != "active" or c.id == sim.session.world.player_character_id:
 		return
+	if int(sim.session.service.buried.get(c.id, -1)) > sim.session.tick:
+		return   # a buried case: the service looks the other way
 	if _open_count() >= MAX_OPEN_WITH_SIGNS:
 		return
 	var chance := visibility * sim.session.mod("notice_mult", 1.0)
@@ -392,6 +394,7 @@ func man_hours_in_use() -> int:
 		total += int(o.get("cost", {}).get("man_hours", 0))
 	for order in sim.session.service.orders:
 		total += int(order.get("cost", {}).get("man_hours", 0))
+	total += sim.session.service.case_man_hours()
 	if story != null:
 		total += story.man_hours_in_use()
 	if stations != null:

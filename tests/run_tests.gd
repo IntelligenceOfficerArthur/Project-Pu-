@@ -5,6 +5,7 @@ extends Node
 ## Run from the project folder:
 ##   godot --headless --import            (once, builds the class cache)
 ##   godot --headless res://tests/run_tests.tscn
+##   godot --headless res://tests/run_tests.tscn -- --only=stations   (one file)
 ## Exit code is 0 when all tests pass, 1 otherwise.
 
 const TEST_DIR := "res://tests/unit"
@@ -27,7 +28,15 @@ class ErrorCounter extends Logger:
 		pass
 
 
+## Optional: run only test files whose name contains this text
+## (godot --headless res://tests/run_tests.tscn -- --only=investigations).
+var _filter := ""
+
+
 func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			_filter = arg.trim_prefix("--only=")
 	var errors := ErrorCounter.new()
 	OS.add_logger(errors)
 	var total := 0
@@ -36,6 +45,8 @@ func _ready() -> void:
 	files.sort()
 	for file_name: String in files:
 		if not (file_name.begins_with("test_") and file_name.ends_with(".gd")):
+			continue
+		if _filter != "" and not file_name.contains(_filter):
 			continue
 		var script: GDScript = load(TEST_DIR.path_join(file_name))
 		if script == null:

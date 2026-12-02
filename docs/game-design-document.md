@@ -1196,3 +1196,45 @@ then warped and roughened with fractal noise for natural coasts. Western heartla
 Albrians and Calderians; eastern: Rusovians. About 110 provinces with names in their people's style; peoples' homelands overlap at their edges,
 so minorities arise where history draws borders across them. Each game's history still decides
 the states, borders, regimes, superpowers' names and everything else.
+
+## 19. Counter-intelligence cases and threat files (built)
+Mechanics brought closer to the genre after reading Espiocracy's dev diaries
+(`research/espiocracy-devlogs.md`); names, look and world stay PUČ's own.
+
+### 19a. Cases with a goal
+A suspect at home can be put under a **counter-intelligence case**
+(`core/intel/investigation_system.gd`, goals in `data/ci_goals.json`). The case has a
+**goal** and an **aggressiveness** (1-5); both can be changed while it runs, and progress
+carries over.
+
+| Goal | Work needed | Guilty | Innocent |
+| --- | --- | --- | --- |
+| **Learn** | 100 | Employer confirmed, one more agent of the same service named, one of its planted reports struck off; for a plot, everyone in it and how far it has gone (threat file to HOW). Nobody is arrested. | Quietly cleared: suspicions set aside, no resentment |
+| **Turn** | 90 | The approach (ActionSystem), +20% for a prepared pitch | As a cold approach |
+| **Stop at any cost** | 40 | An arrest | A false arrest, with all its damage |
+| **Prepare a trial** | 160 | Arrest plus +6 confidence: a public trial nobody calls persecution | The case collapses before court: nobody arrested, suspicions cleared, confidence -1 |
+| **Bury it** | - | Closes the case; the service ignores new leads on the person for 180 days | |
+
+Each week a case gains 8 + 6 x aggressiveness work (faster with counter-intelligence sections
+at home). Opening costs 0.012M, ties up 4 + 2 x aggressiveness man-hours a week, and from
+aggressiveness 3 a warrant. The suspect may **notice**: 1.5% x aggressiveness^1.5 a week
+(x1.5 if Paranoid or Cunning). A guilty suspect then lies low and half the work is lost; a
+foreign agent pressed at 4 or 5 may **flee** (35%). An innocent one grows resentful. While
+the case runs, a guilty suspect's watchers turn up evidence some weeks.
+
+### 19b. Threat files: what, who, how
+Each hidden plan (a coup plot, a foreign service's source) can have a **threat file**, which
+shows how much of it the service has uncovered:
+
+1. **WHAT**: an indication that something is going on, and where ("a conspiracy in the
+   army", "a foreign source in the ministries"). It comes from traces the service half-catches:
+   chance = the trace's visibility x 0.5 (more with counter-intelligence cover).
+2. **WHO**: someone involved is suspected at 35% or more.
+3. **HOW**: someone is suspected at 80%, or a Learn case has mapped it: the people in it and
+   the step the plan has reached.
+
+A file at WHAT can be **looked into** (0.012M, 10 man-hours, 21 days): half the time
+(more with cover) the officers name one of the people involved. Files close when the plan
+ends. Desk: the **Counter-intel** button lists the files and open cases; a suspect's file
+has "Open a counter-intelligence case..." (choose the goal and aggressiveness) and, once open,
+buttons to change the goal or the aggressiveness, or to bury it.

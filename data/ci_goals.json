@@ -1,0 +1,37 @@
+[
+    {
+        "id": "learn",
+        "name": "Learn",
+        "description": "Watch and wait. Map who they meet, who pays them, who else is in it. Nothing visible happens; at the end the service knows far more, and an innocent person is quietly cleared.",
+        "progress": 100,
+        "requires_suspicion": ["conspiracy", "foreign_agent", "intrigue"]
+    },
+    {
+        "id": "turn",
+        "name": "Turn",
+        "description": "Prepare the pitch: their debts, their fears, their family. A prepared approach succeeds more often than a cold one. If it fails, they may flee.",
+        "progress": 90,
+        "requires_suspicion": ["foreign_agent"]
+    },
+    {
+        "id": "stop",
+        "name": "Stop at any cost",
+        "description": "Move fast and take them as soon as the service can. Quick, but rough: little is learned, and if they are innocent the damage is done.",
+        "progress": 40,
+        "requires_suspicion": ["conspiracy", "foreign_agent", "intrigue"]
+    },
+    {
+        "id": "trial",
+        "name": "Prepare a trial",
+        "description": "Build a case that will stand up in court. Slow. If they are guilty, a public trial wins the government's confidence and nobody calls it persecution; if the case falls apart, nobody is arrested.",
+        "progress": 160,
+        "requires_suspicion": ["conspiracy", "foreign_agent"]
+    },
+    {
+        "id": "bury",
+        "name": "Bury it",
+        "description": "Close the file quietly and free the officers. The suspicions stay in the archive; for half a year the service will not chase leads on this person.",
+        "progress": 0,
+        "requires_suspicion": []
+    }
+]

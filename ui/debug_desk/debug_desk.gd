@@ -95,7 +95,7 @@ func _ready() -> void:
 	EventBus.opportunities_changed.connect(_fill_opportunities)
 	EventBus.threads_changed.connect(_fill_threads)
 	EventBus.threads_changed.connect(func() -> void:
-		if _shown.get("kind") in ["stations", "country"]:
+		if _shown.get("kind") in ["stations", "country", "ci"]:
 			_refresh_document())
 	EventBus.report_received.connect(_on_report_received)
 	for sig in [EventBus.resources_changed, EventBus.agenda_set, EventBus.review_completed]:
@@ -139,6 +139,7 @@ func _build_top_bar() -> HBoxContainer:
 	bar.add_child(_resources_label)
 	_make_button(bar, "Agency", func() -> void: _show({"kind": "agency", "id": ""}))
 	_make_button(bar, "Stations", func() -> void: _show({"kind": "stations", "id": ""}))
+	_make_button(bar, "Counter-intel", func() -> void: _show({"kind": "ci", "id": ""}))
 	_make_button(bar, "Directive", func() -> void: _show({"kind": "agenda", "id": ""}))
 	_make_button(bar, "Archives", func() -> void: _show({"kind": "archives", "id": ""}))
 	_plots_button = _make_button(bar, "Plots", func() -> void: _show({"kind": "plots", "id": ""}))
@@ -390,6 +391,8 @@ func _refresh_document() -> void:
 			_doc.show_document(DocumentWriter.agency_document())
 		"stations":
 			_doc.show_document(DocumentWriter.stations_document())
+		"ci":
+			_doc.show_document(DocumentWriter.counter_intelligence())
 		_:
 			_doc.show_document({})
 	_refresh_order_bar()
@@ -447,6 +450,8 @@ func _refresh_order_bar() -> void:
 			_station_buttons(world.get_country(_shown["id"]))
 		"stations":
 			_section_buttons()
+		"ci":
+			_threat_buttons()
 		"character":
 			person = world.get_character(_shown["id"])
 		"group":
@@ -463,6 +468,7 @@ func _refresh_order_bar() -> void:
 	_investigate_buttons(person)
 	if person.country_id != world.home_country_id:
 		return
+	_case_buttons(person)
 	for action_id in ["arrest", "turn", "warn"]:
 		var blocker := actions.person_blocker(action_id, person)
 		if blocker == "The service has no grounds for this.":
@@ -471,6 +477,107 @@ func _refresh_order_bar() -> void:
 		var id: String = action_id
 		_add_order_button(id, blocker, actions.cost_for(id, person),
 				func() -> void: _give_order(actions.order_against(id, person), order_name))
+
+
+## Counter-intelligence: open a case on a suspect, or steer the one that is open.
+func _case_buttons(person: Character) -> void:
+	var inv: InvestigationSystem = GameState.investigations
+	var case := inv.case_on(person.id)
+	var redo := func() -> void:
+		_refresh_service()
+		_refresh_document()
+	if case.is_empty():
+		var why := inv.open_blocker(person, "learn")
+		if why == "The service has no grounds for this.":
+			return
+		_small_button("Open a counter-intelligence case...", _open_case_panel.bind(person), why != "", why)
+		return
+	var id := int(case["id"])
+	for g in Data.get_all("ci_goals"):
+		var goal := str(g["id"])
+		if goal == str(case["goal"]):
+			continue
+		_small_button("Goal: %s" % g["name"], func() -> void:
+			inv.set_goal(id, goal)
+			redo.call(), goal != "bury" and not inv._has_grounds(person, goal), str(g["description"]))
+	var aggr := int(case["aggression"])
+	_small_button("More discreet", func() -> void:
+		inv.set_aggression(id, aggr - 1)
+		redo.call(), aggr <= 1)
+	_small_button("More aggressive (now %d of 5)" % aggr, func() -> void:
+		inv.set_aggression(id, aggr + 1)
+		redo.call(), aggr >= 5)
+
+
+## A new case: its goal and how hard to push.
+func _open_case_panel(person: Character) -> void:
+	var inv: InvestigationSystem = GameState.investigations
+	var box := _new_panel("A COUNTER-INTELLIGENCE CASE: %s" % person.display_name().to_upper())
+	var ink := Color("#22201c")
+	var aggr_state := [2]
+	var info := Label.new()
+	info.add_theme_color_override("font_color", ink)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var describe := func() -> void:
+		var cost := inv.open_cost(aggr_state[0])
+		info.text = "Working %s (%d of 5): %s. Harder work is faster, and more likely to be noticed." % [
+				InvestigationSystem.aggression_words(aggr_state[0]), aggr_state[0], ServiceText.cost_line(cost)]
+	var slider := HSlider.new()
+	slider.min_value = 1
+	slider.max_value = 5
+	slider.step = 1
+	slider.value = 2
+	slider.custom_minimum_size = Vector2(300, 24)
+	slider.value_changed.connect(func(v: float) -> void:
+		aggr_state[0] = int(v)
+		describe.call())
+	box.add_child(slider)
+	describe.call()
+	box.add_child(info)
+	for g in Data.get_all("ci_goals"):
+		var goal := str(g["id"])
+		if goal == "bury":
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var text := Label.new()
+		text.text = "%s. %s" % [g["name"], g["description"]]
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size = Vector2(560, 0)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_color_override("font_color", ink)
+		row.add_child(text)
+		var b := Button.new()
+		b.text = "Open"
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var why := inv.open_blocker(person, goal)
+		b.disabled = why != ""
+		b.tooltip_text = why
+		b.pressed.connect(func() -> void:
+			var short := inv.shortfall(inv.open_cost(aggr_state[0]))
+			if short != "":
+				_status_label.text = short
+				return
+			inv.open_case(person, goal, aggr_state[0])
+			_panel_done("A case is opened on %s: %s." % [person.display_name(), str(g["name"]).to_lower()]))
+		row.add_child(b)
+		box.add_child(row)
+	_close_panel_button(box)
+
+
+## On the counter-intelligence page: look into indications nobody is named in yet.
+func _threat_buttons() -> void:
+	var inv: InvestigationSystem = GameState.investigations
+	for f: Dictionary in inv.open_threat_files():
+		if int(f["level"]) >= 2:
+			continue
+		var why := inv.look_into_blocker(f)
+		var plan_id := int(f["plan_id"])
+		_small_button("Look into: %s  (%s)" % [inv.threat_title(f), ServiceText.cost_short(inv.look_into_cost())], func() -> void:
+			if inv.look_into(plan_id):
+				_status_label.text = "Officers are going over the indication."
+			_refresh_service()
+			_refresh_document(), why != "", why)
 
 
 ## Put a section on this person: it investigates him, travelling to his

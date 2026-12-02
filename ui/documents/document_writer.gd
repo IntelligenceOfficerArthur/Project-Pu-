@@ -614,6 +614,43 @@ static func station_line(c: Country) -> String:
 	return " ".join(parts)
 
 
+# --- Counter-intelligence ----------------------------------------------------
+
+## Open counter-intelligence cases and the threat files (what / who / how).
+static func counter_intelligence() -> Dictionary:
+	var session: GameSession = GameState.session
+	var inv: InvestigationSystem = GameState.investigations
+	var world := session.world
+	var lines: Array[String] = []
+	lines.append("[b]THREAT FILES[/b]  [i](what we know of hidden plans: what, who, how)[/i]")
+	var files := inv.open_threat_files()
+	if files.is_empty():
+		lines.append("[i]No indications of hidden plans.[/i]")
+	for f: Dictionary in files:
+		lines.append("[b]%s[/b] (since %s)" % [inv.threat_title(f), session.date_at(int(f["opened"])).format_long()])
+		lines.append(inv.threat_text(f) + (" [i]Being looked into.[/i]" if f.get("busy", false) else ""))
+	lines.append("")
+	lines.append("[b]CASES[/b]  [i](open one from a suspect's personal file)[/i]")
+	var any := false
+	for case: Dictionary in session.service.open_cases():
+		var c := world.get_character(str(case["character_id"]))
+		if c == null:
+			continue
+		any = true
+		lines.append("[b]Case %d: %s[/b]. Goal: %s; working %s; %s. Officers: %d h a week." % [int(case["id"]), c.display_name(),
+				inv.goal_name(str(case["goal"])).to_lower(), InvestigationSystem.aggression_words(int(case["aggression"])),
+				inv.progress_words(case), int(case["man_hours"])])
+		for entry in case["log"].slice(-3):
+			lines.append("   %s. %s" % [session.date_at(int(entry["tick"])).format_long(), entry["text"]])
+	if not any:
+		lines.append("[i]No cases open.[/i]")
+	return {
+		"classification": "TOP SECRET", "file": "CI", "date": session.date.format_long(),
+		"title": "Counter-intelligence", "subject": "Threats at home and the cases against them", "body": "\n".join(lines),
+		"signature": "Counter-Intelligence Directorate",
+	}
+
+
 # --- Case files --------------------------------------------------------------
 
 ## A case file: its notes so far, and the decision it waits for.

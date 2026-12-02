@@ -116,15 +116,21 @@ func cost_for(action_id: String, c: Character = null) -> Dictionary:
 
 func shortfall(cost: Dictionary) -> String:
 	var service := sim.session.service
-	var used := 0
-	for o in sim.session.opportunities.with_status(OpportunityBoard.IN_PROGRESS):
-		used += int(o.get("cost", {}).get("man_hours", 0))
-	for order in service.orders:
-		used += int(order.get("cost", {}).get("man_hours", 0))
+	var free := 0
+	if opportunities != null:
+		free = opportunities.man_hours_free()
+	else:
+		var used := 0
+		for o in sim.session.opportunities.with_status(OpportunityBoard.IN_PROGRESS):
+			used += int(o.get("cost", {}).get("man_hours", 0))
+		for order in service.orders:
+			used += int(order.get("cost", {}).get("man_hours", 0))
+		used += service.case_man_hours()
+		free = ServiceState.man_hours_capacity(sim.session.world, int(sim.session.mod("man_hours"))) - used
 	var missing: Array[String] = []
 	if int(cost.get("money", 0)) > service.money:
 		missing.append("money")
-	if int(cost.get("man_hours", 0)) > ServiceState.man_hours_capacity(sim.session.world, int(sim.session.mod("man_hours"))) - used:
+	if int(cost.get("man_hours", 0)) > free:
 		missing.append("man-hours")
 	if int(cost.get("red_tape", 0)) > service.red_tape:
 		missing.append("warrants")
@@ -307,7 +313,22 @@ func _resent(victim: Character) -> void:
 				break
 
 
-func _turn(c: Character) -> Dictionary:
+## Public entry points for counter-intelligence cases (InvestigationSystem).
+func resolve_arrest(c: Character) -> Dictionary:
+	var report := _arrest(c)
+	report_received.emit(report)
+	resources_changed.emit()
+	return report
+
+
+func resolve_turn(c: Character, bonus: float = 0.0) -> Dictionary:
+	var report := _turn(c, bonus)
+	report_received.emit(report)
+	resources_changed.emit()
+	return report
+
+
+func _turn(c: Character, bonus: float = 0.0) -> Dictionary:
 	var employer := c.secret_employer
 	if employer == "":
 		var innocent := _order_report(c, "Approach: " + c.display_name(), "NOTHING TO TURN")
@@ -317,7 +338,7 @@ func _turn(c: Character) -> Dictionary:
 		innocent["body"] = "%s had no idea what our officers meant. There is nothing to turn, and an innocent official now knows the service suspected them." % c.display_name()
 		return innocent
 	var country := sim.session.world.get_country(employer)
-	if sim.session.rng.chance(turn_chance(c)):
+	if sim.session.rng.chance(clampf(turn_chance(c) + bonus, 0.0, 0.95)):
 		sim.session.service.double_agents[c.id] = {"employer": employer, "since": sim.session.tick}
 		var report := _order_report(c, "Approach: " + c.display_name(), "TURNED")
 		sim.session.knowledge.add_suspicion(c.id, "foreign_agent", CONFESSION_WEIGHT, report["id"], employer)

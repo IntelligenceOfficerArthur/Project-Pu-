@@ -996,3 +996,30 @@ crises in real time, the end date and the declassified file.
 2. **World map:** to be made by hand; see `world-map-tools.md` for tools.
 3. **Number of countries** in the world.
 4. **Speeds:** are 1 / 4 / 12 / 48 in-game hours per real second the right feel? Easy to tune.
+
+## 15. The Intelligence section: Section Chiefs and stations (agreed, not built yet)
+The player does not recruit sources one by one: recruiting is automated. The player hires
+**Section Chiefs**, and each comes with his whole section (officers, informers, his own
+sources).
+
+- **Hiring a Section Chief:** a few candidates offered, like the Director; each a character
+  with **hidden stats** (competence, loyalty, aggression, discretion, greed...) and traits,
+  learned only over time through his results and the service's own files on him.
+- **Stations:** a Section Chief is sent anywhere (abroad, or at home) by **opening an
+  Intelligence Station** there, for a price (money to open, money and man-hours to keep).
+  The player sets the station's:
+  - **size** (small / medium / large: cost, how much it can do, how visible it is);
+  - **aggressiveness** (how hard it pursues leads: cautious, steady, aggressive; more
+    leads and recruits, but more risk of exposure and diplomatic incidents).
+- **What a station does on its own:** recruits sources automatically, produces leads and
+  reports about its country, notices signs of plots and foreign agents there, and can be
+  given targets. Results depend on the Section Chief's hidden stats, size, aggressiveness,
+  the host country's counter-intelligence, and the directorates (Foreign Operations abroad,
+  Internal Security at home).
+- **Section Chiefs have lives of their own** (the needs model of 2.2b): they can resign,
+  defect, be bought by the host service, embezzle, go rogue on an aggressive posting, be
+  expelled or arrested, or be recalled and reassigned by the player.
+- **Exposure:** the host country can roll up a station (arrests, expulsions, a news event on
+  the map, trust lost), more likely when large, aggressive, or led by a careless chief.
+- **UI:** a "Stations" section on the desk (each station's chief, size, posture, recent
+  output in words); station pins on the map; the country panel shows our station there.

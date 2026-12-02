@@ -180,8 +180,8 @@ func test_failing_reviews_gets_you_dismissed() -> void:
 	var ended := [""]
 	(game[3] as AgendaSystem).dismissed.connect(func(reason: String) -> void: ended[0] = reason)
 	sim.advance(AgendaSystem.REVIEW_DAYS * 24 * 6)
-	assert_eq(session.phase, GamePhase.Id.GAME_OVER, "dismissed after failing every review")
-	assert_ne(ended[0], "", "a reason is given")
+	assert_ne(ended[0], "", "dismissed after failing every review, with a reason")
+	assert_ne(session.phase, GamePhase.Id.GAME_OVER, "the agency goes on: dismissing the Director does not end the game")
 	assert_true(session.service.trust < AgendaSystem.DISMISSAL_TRUST)
 
 

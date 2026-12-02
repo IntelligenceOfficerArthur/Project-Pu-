@@ -125,7 +125,7 @@ func shortfall(cost: Dictionary) -> String:
 	var missing: Array[String] = []
 	if int(cost.get("money", 0)) > service.money:
 		missing.append("money")
-	if int(cost.get("man_hours", 0)) > ServiceState.man_hours_capacity(sim.session.world) - used:
+	if int(cost.get("man_hours", 0)) > ServiceState.man_hours_capacity(sim.session.world, int(sim.session.mod("man_hours"))) - used:
 		missing.append("man-hours")
 	if int(cost.get("red_tape", 0)) > service.red_tape:
 		missing.append("red tape")
@@ -356,6 +356,7 @@ func _warn(c: Character) -> Dictionary:
 			sim.session.actors.grievance[c.id] = minf(actors.grievance_of(c) + GRIEVANCE_SNUBBED, 100.0)
 			_change_trust(TRUST_WARN_FALSE)
 			dismissed["body"] = "The government looked into the warning about %s and found nothing. Word of the accusation has spread.\nThe government's confidence in the service has weakened." % c.display_name()
+			_withdraw(c, "conspiracy")
 			return dismissed
 		var report := _order_report(c, "Warning: " + c.display_name(), "ACTED UPON")
 		var lines: Array[String] = ["Acting on our warning, the government arrested %s for conspiracy." % c.display_name()]
@@ -380,7 +381,15 @@ func _warn(c: Character) -> Dictionary:
 	else:
 		_change_trust(TRUST_WARN_RIVAL_FALSE)
 		result["body"] = "The leader found the warning about %s petty. The government's confidence in the service has weakened." % c.display_name()
+		_withdraw(c, "intrigue")
 	return result
+
+
+## A warning came to nothing: the evidence of that kind is set aside, so the
+## service does not make the same accusation again on the same grounds.
+func _withdraw(c: Character, kind: String) -> void:
+	var s: Dictionary = sim.session.knowledge.suspicions.get(c.id, {})
+	s.erase(kind)
 
 
 func _reexamine(report_id: int) -> Dictionary:

@@ -5,6 +5,11 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 const DESK_SCENE := "res://scenes/debug_desk.tscn"
 const MAP_SCENE := "res://scenes/world_map.tscn"
 const COUNTRY_CHOICE_SCENE := "res://scenes/country_choice.tscn"
+const AGENCY_SCENE := "res://scenes/agency_setup.tscn"
+## "found" (a new agency) or "succession" (a new chief after a dismissal).
+var agency_mode: String = "found"
+## Why a new chief is needed (succession).
+var succession_reason: String = ""
 ## Seed for the country choice screen (-1 = random).
 var pending_seed: int = -1
 ## Modes without their own screen use the debug desk.
@@ -28,15 +33,39 @@ func choose_country(seed_value: int = -1) -> void:
 	get_tree().change_scene_to_file(COUNTRY_CHOICE_SCENE)
 
 
+func _ready() -> void:
+	EventBus.chief_needed.connect(func(reason: String) -> void:
+		succession_reason = reason
+		agency_mode = "succession"
+		get_tree().change_scene_to_file(AGENCY_SCENE))
+
+
+## The player chose a country: next, the agency.
 func start_with_country(home_history_id: String) -> void:
-	GameState.start_prepared(home_history_id)
+	GameState.choose_country(home_history_id)
+	agency_mode = "found"
+	get_tree().change_scene_to_file(AGENCY_SCENE)
+
+
+func found_agency(agency_name: String, points: Dictionary, chief_id: String) -> void:
+	GameState.found_agency(agency_name, points, chief_id)
 	enter_phase(GamePhase.Id.CAMPAIGN)
+
+
+func appoint_chief(chief_id: String) -> void:
+	if GameState.appoint_chief(chief_id):
+		get_tree().change_scene_to_file(MAP_SCENE)
 
 
 func continue_game() -> Error:
 	var err: Error = GameState.load_game()
 	if err == OK:
-		get_tree().change_scene_to_file(scene_for(GameState.session.phase))
+		if GameState.agency.needs_chief():
+			agency_mode = "succession"
+			succession_reason = "The post of Director is vacant."
+			get_tree().change_scene_to_file(AGENCY_SCENE)
+		else:
+			get_tree().change_scene_to_file(scene_for(GameState.session.phase))
 	return err
 
 

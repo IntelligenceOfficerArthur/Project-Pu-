@@ -241,8 +241,7 @@ func review() -> Dictionary:
 
 	var dismissed_now := service.trust < DISMISSAL_TRUST
 	if dismissed_now:
-		service.end_reason = "The government has lost confidence in the Director. You have been dismissed."
-		lines.append(service.end_reason)
+		lines.append("The government has lost confidence in the Director, who is dismissed.")
 	else:
 		service.money += money
 		service.red_tape += red_tape
@@ -259,8 +258,8 @@ func review() -> Dictionary:
 	review_completed.emit(review_record)
 
 	if dismissed_now:
-		session.phase = GamePhase.Id.GAME_OVER
-		dismissed.emit(service.end_reason)
+		# The agency goes on with a new chief (AgencySystem); the new chief gets a new agenda.
+		dismissed.emit("The government lost confidence in the Director.")
 	else:
 		start_new_agenda()
 	return review_record

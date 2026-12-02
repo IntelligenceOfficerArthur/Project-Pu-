@@ -8,7 +8,7 @@ extends RefCounted
 ## confidence is words: the number behind it stays hidden.
 static func resources_line() -> String:
 	var s: GameSession = GameState.session
-	var capacity := ServiceState.man_hours_capacity(s.world)
+	var capacity := ServiceState.man_hours_capacity(s.world, int(s.mod("man_hours")))
 	var free: int = GameState.opportunities.man_hours_free() if GameState.opportunities != null else capacity
 	return "Funds %dk · Man-hours %d/%d · Red tape %d · Confidence: %s" % [
 		s.service.money, free, capacity, s.service.red_tape, trust_words(s.service.trust)]

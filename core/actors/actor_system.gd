@@ -14,7 +14,7 @@ signal news(report: Dictionary)
 signal trace_left(trace: Dictionary)
 ## Trust or other service values changed.
 signal service_changed()
-## A coup succeeded. If the Director was replaced, the session's end_reason is set.
+## A coup succeeded. If the new government replaces the Director, director_replaced says why.
 signal government_changed(old_leader_id: String, new_leader_id: String)
 
 const PLOT_ROLES := ["general", "military_intelligence_chief", "police_chief", "minister"]
@@ -59,6 +59,8 @@ const KEPT_DIRECTOR_TRUST := 40
 var sim: Simulation
 var data: DataRegistry
 var characters: CharacterGenerator
+## Set when a successful coup's new government replaces the Director ("" otherwise).
+var director_replaced: String = ""
 
 
 func _init(p_sim: Simulation, p_data: DataRegistry) -> void:
@@ -400,8 +402,7 @@ func _change_government(new_leader: Character, plan: Dictionary) -> void:
 		sim.session.service.trust = KEPT_DIRECTOR_TRUST
 		body += "\nThe new government keeps the Director in office, for now."
 	else:
-		sim.session.service.end_reason = "A coup brought %s to power, and the new government replaced the Director with one of its own." % new_leader.display_name()
-		sim.session.phase = GamePhase.Id.GAME_OVER
+		director_replaced = "A coup brought %s to power, and the new government wanted its own man at the head of the service." % new_leader.display_name()
 		body += "\nThe new government replaces the Director."
 	_news(new_leader.id, "Coup d'état", body)
 	service_changed.emit()

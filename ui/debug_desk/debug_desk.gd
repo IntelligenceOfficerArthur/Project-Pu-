@@ -131,6 +131,7 @@ func _build_top_bar() -> HBoxContainer:
 	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar.add_child(_resources_label)
+	_make_button(bar, "Agency", func() -> void: _show({"kind": "agency", "id": ""}))
 	_make_button(bar, "Directive", func() -> void: _show({"kind": "agenda", "id": ""}))
 	_make_button(bar, "Archives", func() -> void: _show({"kind": "archives", "id": ""}))
 	_plots_button = _make_button(bar, "Plots", func() -> void: _show({"kind": "plots", "id": ""}))
@@ -209,7 +210,7 @@ func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
 	_fill_reports()
 	_update_opportunity_buttons()
-	if _shown.get("kind") in ["agenda", "opportunity"]:
+	if _shown.get("kind") in ["agenda", "opportunity", "agency"]:
 		_refresh_document()
 
 
@@ -378,6 +379,8 @@ func _refresh_document() -> void:
 			_doc.show_document(_plots_document())
 		"thread":
 			_doc.show_document(DocumentWriter.case_file(GameState.session.story.get_thread(int(_shown["id"]))))
+		"agency":
+			_doc.show_document(DocumentWriter.agency_document())
 		_:
 			_doc.show_document({})
 	_refresh_order_bar()
@@ -397,6 +400,21 @@ func _refresh_order_bar() -> void:
 				button.text = section[1]
 				button.disabled = str(_shown.get("id", "")) == section[0]
 				button.pressed.connect(_show.bind({"kind": "archives", "id": section[0]}))
+				_order_bar.add_child(button)
+		"agency":
+			for d in Data.get_all("directorates"):
+				var id := str(d["id"])
+				var cost: Dictionary = GameState.agency.upgrade_cost(id)
+				var blocker: String = GameState.agency.upgrade_blocker(id)
+				var button := Button.new()
+				button.text = "Expand %s  (%s)" % [d["name"], ServiceText.cost_short(cost)]
+				button.disabled = blocker != ""
+				button.tooltip_text = "%s%s" % [d["description"], ("\n" + blocker) if blocker != "" else ""]
+				button.pressed.connect(func() -> void:
+					if GameState.agency.upgrade(id):
+						_status_label.text = "%s expanded." % d["name"]
+						_refresh_service()
+						_refresh_document())
 				_order_bar.add_child(button)
 		"thread":
 			var t: Dictionary = GameState.session.story.get_thread(int(_shown["id"]))

@@ -88,7 +88,7 @@ static func person_body(c: Character) -> String:
 static func _position(c: Character) -> String:
 	var role := str(Data.get_entry("roles", c.role).get("name", c.role))
 	if c.id == GameState.session.world.player_character_id:
-		return "Director of the intelligence service (yourself)"
+		return "Director of the %s (the agency's chief)" % GameState.session.agency.name
 	for g: Group in GameState.session.world.groups.values():
 		if g.commander_id == c.id:
 			return "%s, commanding the %s" % [role, g.name]
@@ -506,6 +506,48 @@ static func security_words(strength: int) -> String:
 	if strength < 80:
 		return "formidable"
 	return "among the most formidable in the world"
+
+
+# --- The agency ----------------------------------------------------------------
+
+static func agency_document() -> Dictionary:
+	var session: GameSession = GameState.session
+	var agency := session.agency
+	var world := session.world
+	var words := ["skeleton", "modest", "solid", "strong", "formidable"]
+	var lines: Array[String] = []
+	var chief := world.get_character(world.player_character_id)
+	var bg := Data.get_entry("chief_backgrounds", agency.chief_background)
+	lines.append("[b]Director:[/b] %s (%s)" % [chief.full_name() if chief != null else "vacant", bg.get("name", "")])
+	if chief != null and chief.heritage != "":
+		lines.append(chief.heritage)
+	if not bg.is_empty():
+		lines.append("[i]Strength:[/i] %s" % bg.get("strength", ""))
+		lines.append("[i]Weakness:[/i] %s" % bg.get("weakness", ""))
+	lines.append("")
+	lines.append("[b]DIRECTORATES[/b]")
+	for d in Data.get_all("directorates"):
+		var level := agency.level(str(d["id"]))
+		lines.append("[b]%s[/b]: %s. %s" % [d["name"], words[level], d["description"]])
+	lines.append("")
+	lines.append("Officers: %d man-hours a week." % ServiceState.man_hours_capacity(world, int(session.mod("man_hours"))))
+	if agency.chiefs.size() > 1:
+		lines.append("")
+		lines.append("[b]PAST DIRECTORS[/b]")
+		for c in agency.chiefs:
+			if int(c["to"]) >= 0:
+				lines.append("%s (%s), %s to %s. %s" % [c["name"], Data.get_entry("chief_backgrounds", c["background"]).get("name", ""),
+						session.date_at(int(c["from"])).format_long(), session.date_at(int(c["to"])).format_long(), c["reason"]])
+		lines.append("Directors dismissed: %d. After %d, the government will dissolve the agency." % [agency.dismissals, Agency.MAX_DISMISSALS])
+	return {
+		"classification": "TOP SECRET",
+		"file": "THE AGENCY",
+		"date": session.date.format_long(),
+		"title": agency.name,
+		"subject": "Organisation and leadership",
+		"body": "\n".join(lines),
+		"signature": "Office of the Director",
+	}
 
 
 # --- Case files --------------------------------------------------------------

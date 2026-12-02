@@ -28,5 +28,7 @@ signal agenda_set(agenda: Dictionary)
 signal review_completed(review: Dictionary)
 ## The Director was dismissed: the run is over.
 signal dismissed(reason: String)
+## The chief was dismissed; the player must appoint a new one.
+signal chief_needed(reason: String)
 ## Public news: a coup, an arrest, a leak.
 signal news(report: Dictionary)

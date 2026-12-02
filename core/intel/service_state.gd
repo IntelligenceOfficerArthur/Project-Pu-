@@ -39,11 +39,12 @@ func new_order_id() -> int:
 	return _next_order_id - 1
 
 
-## Weekly man-hours: the home Intelligence Officers group, commander included.
-static func man_hours_capacity(world: World) -> int:
+## Weekly man-hours: the home Intelligence Officers group, commander included,
+## plus any bonus (Internal Security, the chief's background).
+static func man_hours_capacity(world: World, bonus: int = 0) -> int:
 	for g: Group in world.groups_in(world.home_country_id):
 		if g.type_id == "intelligence_officers":
-			return g.size() * HOURS_PER_OFFICER
+			return maxi(g.size() * HOURS_PER_OFFICER + bonus, 6)
 	return 0
 
 

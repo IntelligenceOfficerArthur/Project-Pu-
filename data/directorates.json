@@ -1,0 +1,17 @@
+[
+  {"id": "foreign_operations", "name": "Foreign Operations",
+   "description": "Stations and officers abroad. Work in other countries costs less and goes wrong less often.",
+   "per_level": {"foreign_cost_mult": -0.08, "foreign_risk_mult": -0.08}},
+  {"id": "internal_security", "name": "Internal Security",
+   "description": "Watchers, informers and safe houses at home. Cheaper work at home, and more man-hours.",
+   "per_level": {"home_cost_mult": -0.08, "man_hours": 4}},
+  {"id": "technical_services", "name": "Technical Services",
+   "description": "Phone taps, cameras, locks and laboratories. Signs are confirmed more often; operations at home are safer.",
+   "per_level": {"confirm_bonus": 0.04, "home_risk_mult": -0.06}},
+  {"id": "counter_intelligence", "name": "Counter-Intelligence",
+   "description": "Hunting foreign agents and watching our own. More signs noticed; foreign services recruit less easily.",
+   "per_level": {"notice_mult": 0.12, "recruit_mult": -0.08}},
+  {"id": "analysis", "name": "Analysis",
+   "description": "Desk officers who read everything. Observations of people are more precise.",
+   "per_level": {"noise_mult": -0.07}}
+]

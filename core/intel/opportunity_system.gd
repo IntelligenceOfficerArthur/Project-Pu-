@@ -155,7 +155,7 @@ func on_trace(trace: Dictionary) -> void:
 		return
 	if _open_count() >= MAX_OPEN_WITH_SIGNS:
 		return
-	var chance := visibility
+	var chance := visibility * sim.session.mod("notice_mult", 1.0)
 	if agenda != null and agenda.is_of_interest(c):
 		chance *= NOTICE_AGENDA_FACTOR
 	if c.has_trait("cunning") or c.has_trait("cautious"):
@@ -306,7 +306,9 @@ func cost_for(template: Dictionary, target: Character) -> Dictionary:
 		red_tape = maxi(1, ceili(red_tape * float(regime.get("red_tape_multiplier", 1.0))))
 	var money := int(base.get("money", 0))
 	if target.country_id != session.world.home_country_id:
-		money = ceili(money * 1.5)
+		money = ceili(money * 1.5 * session.mod("foreign_cost_mult", 1.0))
+	else:
+		money = ceili(money * session.mod("home_cost_mult", 1.0))
 	return {"money": money, "man_hours": int(base.get("man_hours", 0)), "red_tape": red_tape}
 
 
@@ -323,7 +325,7 @@ func man_hours_in_use() -> int:
 
 
 func man_hours_free() -> int:
-	return ServiceState.man_hours_capacity(sim.session.world) - man_hours_in_use()
+	return ServiceState.man_hours_capacity(sim.session.world, int(sim.session.mod("man_hours"))) - man_hours_in_use()
 
 
 ## Why the service cannot afford this lead, or "" if it can.
@@ -346,6 +348,8 @@ func true_risk(o: Dictionary) -> float:
 	var target := sim.session.world.get_character(o["target_id"])
 	var risk := float(template.get("risk", 0.0))
 	if target != null:
+		var abroad := target.country_id != sim.session.world.home_country_id
+		risk *= sim.session.mod("foreign_risk_mult" if abroad else "home_risk_mult", 1.0)
 		if target.has_trait("paranoid") or target.has_trait("cunning"):
 			risk *= RISK_PARANOID_FACTOR
 		if sim.session.actors.is_alerted(target.id, sim.session.tick):
@@ -468,7 +472,7 @@ func _resolve_confirm(o: Dictionary, template: Dictionary, target: Character, si
 	var quality := float(template.get("quality", 1.0))
 	var name := str(data.get_entry("suspicions", sign).get("name", "something")).to_lower()
 	var real := not involvement(target, sign).is_empty()
-	if o.get("planted", false) or (real and rng.chance(clampf(CONFIRM_CHANCE * quality, 0.3, 0.95))):
+	if o.get("planted", false) or (real and rng.chance(clampf(CONFIRM_CHANCE * quality + sim.session.mod("confirm_bonus"), 0.3, 0.95))):
 		var detail := _employer_detail(o, target) if sign == "foreign_agent" else ""
 		knowledge.add_suspicion(target.id, sign, clampf(CONFIRM_WEIGHT * quality, 0.3, 0.7), report["id"], detail)
 		body.append("The sign holds up. %s may be %s." % [target.display_name(), name])
@@ -555,7 +559,7 @@ func _resolve_investigation(o: Dictionary, template: Dictionary, target: Charact
 		var attribute := data.get_entry("character_attributes", str(attr_id))
 		if attribute.is_empty():
 			continue
-		var sd := noise_sd(attribute) / quality
+		var sd := noise_sd(attribute) / quality * session.mod("noise_mult", 1.0)
 		var value := float(target.get_attribute(str(attr_id))) + session.rng.rand_normal(0.0, sd)
 		session.knowledge.observe(target.id, attribute, value, sd)
 		observed.append(str(attribute["name"]))

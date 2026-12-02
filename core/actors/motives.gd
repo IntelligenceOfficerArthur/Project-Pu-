@@ -9,7 +9,7 @@ extends RefCounted
 ## person really feels, not what the player's service believes.
 
 ## A coup plot can start only above these (and then only rarely).
-const COUP_READINESS := 72.0
+const COUP_READINESS := 65.0
 const COUP_GRIEVANCE := 65.0
 const COUP_COURAGE := 45
 ## Joining someone else's plot is a smaller step, but still a big one.

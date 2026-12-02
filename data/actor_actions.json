@@ -134,7 +134,7 @@
     "id": "plot_coup", "name": "Plot a coup",
     "description": "The big leap: conspire to overthrow the government.",
     "roles": ["general", "military_intelligence_chief", "police_chief", "minister"],
-    "cooldown_days": 365, "requires": "would_plot", "chance": 0.15,
+    "cooldown_days": 365, "requires": "would_plot", "chance": 0.3,
     "predict": {"survival": -30, "growth": 30, "impact": 30},
     "context": {"growth": {"fall_risk": 10}, "survival": {"dictatorship": -5}},
     "effects": {"plan": "coup_plot"}

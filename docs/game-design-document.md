@@ -1100,3 +1100,10 @@ Changes: station exposure halved (0.003 base), upkeep 8/15/30k a month, review b
 agenda's "of interest" check is cached per hour (the 5-year run went from timing out to 34s).
 Open: coups at home never happen in 5 years (the big leap may be too big for a secondary
 system); innocent accusations come mostly from plants that a real player could re-examine.
+
+**Coups at home (tuned after the pass):** coups stay a very big leap, but are no longer
+impossible. The readiness gate is now 65 (was 72; the most coup-ready officer passed 72 in
+only 3 of 600 months), and an eligible plotter starts a plot 30% of the time (was 15%). The
+grievance and courage gates are unchanged. Over 100 world-years: 3 plots started (2
+exposed, 1 launched and failed): roughly one plot per country every 30 years, an actual
+attempt far rarer, more in countries with "A tradition of coups".

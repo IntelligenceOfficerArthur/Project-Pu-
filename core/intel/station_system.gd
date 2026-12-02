@@ -26,7 +26,7 @@ signal resources_changed()
 const CANDIDATES := 3
 ## By size (index 1..3): opening cost, monthly upkeep (thousands), weekly man-hours.
 const OPEN_COST := [0, 50, 100, 200]
-const UPKEEP := [0, 10, 20, 40]
+const UPKEEP := [0, 8, 15, 30]
 const MAN_HOURS := [0, 6, 12, 20]
 const NETWORK_MAX := 100.0
 const DEPUTY_FACTOR := 0.5
@@ -34,7 +34,7 @@ const LEAD_DISCOUNT := 0.5
 const LEAD_RISK_FACTOR := 0.7
 const TRUST_ROLLED_UP := -4
 const TRUST_ROGUE := -5
-const BASE_EXPOSURE := 0.006
+const BASE_EXPOSURE := 0.003
 
 var sim: Simulation
 var data: DataRegistry

@@ -1079,3 +1079,24 @@ counter-intelligence). Moving a chief means starting his network again.
 - **UI:** Desk "Stations" page; station buttons under country briefs; dark-blue station
   pins on the map; the map's country panel says whether we have a station there.
 - Not yet: balance tuning against the reviews, home-station provinces, targets.
+
+## 16. Balance pass, 1949 start (10 worlds x 5 years, `tools/balance_sim.gd`)
+Player: follows the directive, decides every case (first affordable choice), keeps a medium
+station (aggressiveness 5) in the hostile superpower and a small one at home, acts at
+"probably".
+
+| Measure | Before tuning | After |
+| --- | --- | --- |
+| Directors dismissed (50 world-years) | 9, one agency dissolved | 3, none dissolved |
+| Hostile-power station rolled up within 5 years | 10 of 10 | 6 of 10 |
+| Months with under 0.06M | ~54% | ~33% |
+| Coups abroad per world-year | ~5 | ~2 |
+| Events per month | ~3 | ~3 |
+| Accusations: guilty / innocent | 14 / 8 | 18 / 18 (more leads bought; mostly planted ones) |
+| Coups at home | 0 | 0 |
+
+Changes: station exposure halved (0.003 base), upkeep 8/15/30k a month, review budget 60
+(x6), coups abroad weight 0.6 with a 150-day cooldown, leaders' deaths 120 days apart. The
+agenda's "of interest" check is cached per hour (the 5-year run went from timing out to 34s).
+Open: coups at home never happen in 5 years (the big leap may be too big for a secondary
+system); innocent accusations come mostly from plants that a real player could re-examine.

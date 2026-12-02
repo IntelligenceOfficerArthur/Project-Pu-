@@ -34,7 +34,7 @@ const TRUST_PER_MISSED := 6
 const TRUST_ALL_MET_BONUS := 3
 const DISMISSAL_TRUST := 15
 ## Money granted at a review at trust 50 (more with more trust, less with less).
-const BASE_BUDGET := 45
+const BASE_BUDGET := 60
 ## Rising expectations: after every N reviews, objectives ask for one more,
 ## up to a maximum. {objective type: [reviews per step, max extra]}
 const EXPECTATIONS := {"report_on": [3, 2], "uncover_secret": [4, 1], "follow_signs": [4, 1]}
@@ -193,16 +193,24 @@ func progress(objective: Dictionary) -> Array[int]:
 ## Is this person relevant to an objective of the current agenda that is not
 ## met yet? The service looks harder where the government wants it to, so
 ## leads about such people come up more often.
+## Cached for the current hour: who the unmet objectives are about.
+var _interest_tick := -1
+var _interest_ids := {}
+
+
 func is_of_interest(c: Character) -> bool:
-	for objective in sim.session.service.agenda.get("objectives", []):
-		if is_met(objective):
-			continue
-		if objective["type"] == "assess":
-			if objective["target_id"] == c.id:
-				return true
-		elif matching_people(objective).has(c):
-			return true
-	return false
+	if _interest_tick != sim.session.tick:
+		_interest_tick = sim.session.tick
+		_interest_ids.clear()
+		for objective in sim.session.service.agenda.get("objectives", []):
+			if is_met(objective):
+				continue
+			if objective["type"] == "assess":
+				_interest_ids[str(objective["target_id"])] = true
+			else:
+				for person in matching_people(objective):
+					_interest_ids[person.id] = true
+	return _interest_ids.has(c.id)
 
 
 func is_met(objective: Dictionary) -> bool:

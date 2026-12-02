@@ -94,3 +94,54 @@ func test_world_with_history_survives_save_and_load() -> void:
 	assert_true(loaded.history != null, "history kept")
 	assert_eq(loaded.history.events.size(), h.events.size())
 	assert_eq(loaded.home_country().map_indices, w.home_country().map_indices, "provinces kept")
+
+
+func test_every_province_has_a_people() -> void:
+	var h := _history(10)
+	for r in map.regions:
+		var province: Dictionary = h.provinces[int(r["index"])]
+		assert_true(h.peoples.has(str(province["people"])), "province %d has a known people" % r["index"])
+		var o := float(province["oppression"])
+		assert_true(o >= 0.0 and o <= 100.0, "oppression in range")
+	for people in h.peoples.values():
+		assert_false(people["provinces"].is_empty(), "%s have a homeland" % people["name"])
+
+
+func test_minorities_are_repressed_and_rise_up() -> void:
+	var kinds := {}
+	for seed_value in [11, 12, 13]:
+		for e in _history(seed_value).events:
+			kinds[e["kind"]] = true
+	for kind in ["repression", "uprising", "awakening", "concession"]:
+		assert_true(kinds.has(kind), "the history has %s events" % kind)
+
+
+func test_figures_are_named_and_remembered() -> void:
+	var h := _history(14)
+	var roles := {}
+	for f in h.figures.values():
+		roles[f["role"]] = true
+		assert_ne(str(f["name"]), "", "a figure has a name")
+		assert_true(int(f["born"]) < History.END_YEAR, "born in the period")
+	for role in ["rebel leader", "general", "coup leader"]:
+		assert_true(roles.has(role), "there are %ss" % role)
+	var named := 0
+	for f in h.figures.values():
+		for e in h.events:
+			if str(e["text"]).contains(str(f["name"])):
+				named += 1
+				break
+	assert_true(named > 10, "events name figures (%d)" % named)
+
+
+func test_some_1978_people_descend_from_history() -> void:
+	var found := false
+	for seed_value in [15, 16, 17, 18]:
+		var rng := GameRandom.new(seed_value)
+		var h := HistoryGenerator.new(rng, registry, map).generate()
+		var w := WorldGenerator.new(rng, registry).generate(1978, 0, map, h)
+		for c: Character in w.characters.values():
+			if c.heritage != "":
+				found = true
+				assert_true(c.heritage.begins_with("Of the house of") or c.heritage.begins_with("A descendant of"), c.heritage)
+	assert_true(found, "someone in 1978 has a famous ancestor")

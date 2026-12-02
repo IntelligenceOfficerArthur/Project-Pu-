@@ -337,7 +337,13 @@ func _refresh_document() -> void:
 		"agenda":
 			_doc.show_document(DocumentWriter.agenda())
 		"archives":
-			_doc.show_document(DocumentWriter.archives())
+			match str(_shown.get("id", "")):
+				"peoples":
+					_doc.show_document(DocumentWriter.peoples_document())
+				"figures":
+					_doc.show_document(DocumentWriter.figures_document())
+				_:
+					_doc.show_document(DocumentWriter.archives())
 		"plots":
 			_doc.show_document(_plots_document())
 		_:
@@ -353,6 +359,13 @@ func _refresh_order_bar() -> void:
 	var actions: ActionSystem = GameState.actions
 	var person: Character = null
 	match _shown.get("kind", ""):
+		"archives":
+			for section in [["", "Chronicle"], ["peoples", "Peoples of the world"], ["figures", "Who's who"]]:
+				var button := Button.new()
+				button.text = section[1]
+				button.disabled = str(_shown.get("id", "")) == section[0]
+				button.pressed.connect(_show.bind({"kind": "archives", "id": section[0]}))
+				_order_bar.add_child(button)
 		"character":
 			person = world.get_character(_shown["id"])
 		"group":

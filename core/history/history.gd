@@ -4,7 +4,10 @@ extends RefCounted
 ## Plain data, saved with the world. The 1978 countries are the polities still
 ## alive at the end.
 ##
-## provinces: region index -> {name, culture, continent}
+## provinces: region index -> {name, culture, continent, people, oppression (0..100), uprisings}
+## peoples:   id -> {id, name ("the Krasnians"), adjective, culture, continent,
+##                   provinces: [region indices], awakened (year or 0)}
+## figures:   id -> {id, name, role, people, polity, born, died, fame (1..3), deeds: [texts]}
 ## polities:  id -> {
 ##   id, name, adjective, culture, capital (region), regions: [region indices],
 ##   colonies: [region indices, subset of regions], government, founded, ended,
@@ -19,6 +22,8 @@ const END_YEAR := 1977
 
 var provinces: Dictionary = {}
 var polities: Dictionary = {}
+var peoples: Dictionary = {}
+var figures: Dictionary = {}
 var events: Array[Dictionary] = []
 ## bloc id ("western" / "eastern") -> polity id
 var superpowers: Dictionary = {}
@@ -44,6 +49,30 @@ func events_of(polity_id: String) -> Array[Dictionary]:
 	return result
 
 
+func people_of(region: int) -> Dictionary:
+	return peoples.get(str(provinces.get(region, {}).get("people", "")), {})
+
+
+func figures_where(key: String, value: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for f: Dictionary in figures.values():
+		if str(f.get(key, "")) == value:
+			result.append(f)
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["fame"]) > int(b["fame"]))
+	return result
+
+
+## How a people's treatment reads in words, from a province's oppression.
+static func oppression_words(level: float) -> String:
+	if level < 20.0:
+		return "live in peace"
+	if level < 50.0:
+		return "face discrimination"
+	if level < 75.0:
+		return "are repressed"
+	return "are harshly repressed"
+
+
 func province_name(region: int) -> String:
 	return str(provinces.get(region, {}).get("name", "?"))
 
@@ -55,6 +84,7 @@ func to_dict() -> Dictionary:
 	return {
 		"provinces": prov, "polities": polities.values().duplicate(true),
 		"events": events.duplicate(true), "superpowers": superpowers.duplicate(),
+		"peoples": peoples.values().duplicate(true), "figures": figures.values().duplicate(true),
 	}
 
 
@@ -76,6 +106,20 @@ static func from_dict(d: Dictionary) -> History:
 		ev["importance"] = int(ev.get("importance", 1))
 		ev["regions"] = Array(ev.get("regions", [])).map(func(x: Variant) -> int: return int(x))
 		h.events.append(ev)
+	for p in d.get("peoples", []):
+		var people: Dictionary = p.duplicate(true)
+		people["provinces"] = Array(people.get("provinces", [])).map(func(x: Variant) -> int: return int(x))
+		people["continent"] = int(people.get("continent", 0))
+		people["awakened"] = int(people.get("awakened", 0))
+		h.peoples[str(people["id"])] = people
+	for f in d.get("figures", []):
+		var figure: Dictionary = f.duplicate(true)
+		for key in ["born", "died", "fame"]:
+			figure[key] = int(figure.get(key, 0))
+		h.figures[str(figure["id"])] = figure
+	for key in h.provinces:
+		h.provinces[key]["oppression"] = float(h.provinces[key].get("oppression", 0.0))
+		h.provinces[key]["uprisings"] = int(h.provinces[key].get("uprisings", 0))
 	var sp: Dictionary = d.get("superpowers", {})
 	for key in sp:
 		h.superpowers[str(key)] = str(sp[key])

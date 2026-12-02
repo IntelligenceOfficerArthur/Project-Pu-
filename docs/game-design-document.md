@@ -339,6 +339,39 @@ year by year from **1478 to 1977** (`core/history/`, about a quarter of a second
   coups, wars, recent rulers, notable events). The map shows each country in one colour with
   faint lines between its provinces.
 
+### 3.1b Peoples and historical figures (built)
+**Peoples.** Each province has a people: a culture on a continent ("the Krasnians"); each
+continent has up to three. A state belongs to the people of its capital; other peoples in it are
+**minorities**, and their treatment is simulated every year:
+- **Repression** (more likely under empires, dictatorships, juntas and people's republics, in
+  wartime, and where they rose before) raises a province's oppression. What it looks like
+  depends on the era: seized lands, religious persecution and crushing taxes; then language
+  bans, closed schools and newspapers; in the 20th century mass arrests and deportations; and,
+  rarely, in wartime or after a crushed rising, **massacres**, with the official responsible
+  remembered as "the Butcher of" the province.
+- **Concessions** (customs, schools, assemblies, autonomy, an official language) lower it;
+  republics grant them more often, dictatorships never.
+- **National awakenings** (1800-1910): a poet or scholar gives a people a voice; uprisings
+  become likelier.
+- **Uprisings** are likelier the more a people is oppressed. In bigger states they are often
+  **crushed** (the leader executed); otherwise the rebels found a state of their own, with their
+  leader as its first ruler.
+- **In 1978:** typically 9-16 provinces are still under another people's rule, several of them
+  repressed. Each repressed minority province lowers its country's stability.
+
+**Historical figures** arise from events and are named in them: great rulers (with epithets),
+victorious generals and the marshals of the great wars, revolutionaries and dictators, rebel
+leaders (executed martyrs or founders of states), fathers of nations, coup leaders, poets and
+scholars of national awakenings, and notorious oppressors. Rulers have birth years, so reigns and
+lives are plausible. Some people of 1978 **descend from them**: aristocrats from old ruling
+houses of their people ("Of the house of X, which ruled Y from 1520 to 1612"), activists and
+journalists from national heroes. Their personal files say so.
+
+**In the game:** a **Peoples** map mode (each people its own colour, red hatching for repressed
+minorities, the province's people and treatment on hover); country briefs list the state's
+people, its minorities and how they are treated, and its remembered figures; the Archives have
+**Peoples of the world** (homelands, states, minorities, turning points) and **Who's who**.
+
 ### 3.2 Levels of detail
 To keep a global simulation manageable:
 

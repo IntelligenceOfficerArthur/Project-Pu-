@@ -18,7 +18,9 @@ const UNREST_STABILITY := 35
 const LABEL_FONT_SIZE := 64
 const LABEL_COLOR := Color(0.06, 0.06, 0.07, 0.78)
 
-enum Mode { POLITICAL, BLOCS, STABILITY }
+enum Mode { POLITICAL, BLOCS, STABILITY, PEOPLES }
+## In the Peoples mode, provinces of a minority at or above this oppression are hatched.
+const REPRESSED := 50.0
 
 var _map: MapData
 var _camera: Camera3D
@@ -199,14 +201,39 @@ func _focus_on(index: int) -> void:
 # --- Colours -----------------------------------------------------------------
 
 func _refresh_palette() -> void:
+	var history: History = GameState.session.world.history
 	for index in _country_by_index:
 		var c: Country = _country_by_index[index]
-		var col := _country_color(c)
-		col.a = 1.0 if c.stability < UNREST_STABILITY else 0.0
+		var col: Color
+		if _mode == Mode.PEOPLES and history != null:
+			col = _people_color(str(history.provinces[index]["people"]))
+			col.a = 1.0 if _is_repressed(index) else 0.0
+		else:
+			col = _country_color(c)
+			col.a = 1.0 if c.stability < UNREST_STABILITY else 0.0
 		_palette_image.set_pixel(index, 0, col)
 	_palette_texture.update(_palette_image)
-	_legend.text = ["Political map", "Blocs: blue = Western, red = Eastern, grey = Non-aligned",
-			"Stability: red = unstable, green = stable"][_mode] + "  ·  Red hatching = unrest"
+	if _mode == Mode.PEOPLES:
+		_legend.text = "Peoples: each colour a people  ·  Red hatching = a repressed minority"
+	else:
+		_legend.text = ["Political map", "Blocs: blue = Western, red = Eastern, grey = Non-aligned",
+				"Stability: red = unstable, green = stable"][_mode] + "  ·  Red hatching = unrest"
+
+
+## A minority province whose people are repressed by the state ruling it.
+func _is_repressed(index: int) -> bool:
+	var history: History = GameState.session.world.history
+	var c: Country = _country_by_index.get(index)
+	if history == null or c == null:
+		return false
+	var province: Dictionary = history.provinces[index]
+	return province["people"] != history.polity(c.history_id).get("people", "") and float(province["oppression"]) >= REPRESSED
+
+
+func _people_color(people_id: String) -> Color:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(people_id + str(GameState.session.seed_value))
+	return Color.from_hsv(rng.randf(), rng.randf_range(0.3, 0.5), rng.randf_range(0.7, 0.85))
 
 
 func _country_color(c: Country) -> Color:
@@ -340,6 +367,7 @@ func _build_overlay() -> void:
 	_make_button(row, "Political", _set_mode.bind(Mode.POLITICAL))
 	_make_button(row, "Blocs", _set_mode.bind(Mode.BLOCS))
 	_make_button(row, "Stability", _set_mode.bind(Mode.STABILITY))
+	_make_button(row, "Peoples", _set_mode.bind(Mode.PEOPLES))
 	_make_button(row, "Desk", func() -> void: get_tree().change_scene_to_file(PhaseManager.DESK_SCENE))
 	_make_button(row, "Save", func() -> void: GameState.save_game())
 	_make_button(row, "Menu", PhaseManager.return_to_main_menu)
@@ -454,6 +482,20 @@ func _refresh_info() -> void:
 		tags = "  [color=#8b1a1a]HOME[/color]"
 	elif c.is_superpower:
 		tags = "  [color=#8b1a1a]SUPERPOWER[/color]"
+	var history: History = world.history
+	if _mode == Mode.PEOPLES and history != null:
+		var province: Dictionary = history.provinces[index]
+		var people: Dictionary = history.peoples[province["people"]]
+		var ruling := str(history.polity(c.history_id).get("people", ""))
+		var situation := "the ruling people of %s." % c.name if province["people"] == ruling else \
+				"a minority in %s. They %s." % [c.name, History.oppression_words(float(province["oppression"]))]
+		_info.text = "\n".join([
+			"[b][font_size=22]%s[/font_size][/b]" % province["name"],
+			"Province of %s%s" % [c.name, tags],
+			"Inhabited by %s," % people["name"],
+			situation,
+		])
+		return
 	_info.text = "\n".join([
 		"[b][font_size=22]%s[/font_size][/b]%s" % [c.name, tags],
 		"Capital: %s" % c.capital,

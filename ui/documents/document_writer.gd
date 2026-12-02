@@ -46,6 +46,8 @@ static func person_body(c: Character) -> String:
 		factions.append(str(Data.get_entry("factions", f).get("name", f)))
 	if not factions.is_empty():
 		lines.append("[b]Circles:[/b] %s" % _join(factions))
+	if c.heritage != "":
+		lines.append("[b]Family:[/b] %s" % c.heritage)
 	if c.status != "active":
 		lines.append("[b]Status:[/b] %s" % c.status)
 
@@ -252,6 +254,11 @@ static func country(c: Country) -> Dictionary:
 		lines.append("This is our own country.")
 	elif c.is_superpower:
 		lines.append("One of the two great powers.")
+	var peoples := country_peoples(c)
+	if peoples != "":
+		lines.append("")
+		lines.append("[b]PEOPLES[/b]")
+		lines.append(peoples)
 	var past := country_history(c)
 	if past != "":
 		lines.append("")
@@ -303,12 +310,51 @@ static func country_history(c: Country) -> String:
 				label += " " + str(r["epithet"])
 			notable.append("%s (%d-%d)" % [label, int(r["from"]), int(r["to"])])
 		lines.append("Recent rulers: %s." % "; ".join(notable))
+	var remembered := history.figures_where("polity", c.history_id).slice(0, 4)
+	if not remembered.is_empty():
+		var names: Array[String] = []
+		for f in remembered:
+			names.append("%s (%s)" % [f["name"], f["role"]])
+		lines.append("Remembered: %s." % "; ".join(names))
 	var events := history.events_of(c.history_id).filter(func(e: Dictionary) -> bool: return int(e["importance"]) >= 2)
 	if not events.is_empty():
 		lines.append("")
 		for e in events.slice(maxi(0, events.size() - 8)):
 			lines.append("%d   %s" % [int(e["year"]), e["text"]])
 	return "\n".join(lines)
+
+
+## Who lives in the country, and how minorities are treated.
+static func country_peoples(c: Country) -> String:
+	var history: History = GameState.session.world.history
+	if history == null or c.history_id == "":
+		return ""
+	var p := history.polity(c.history_id)
+	var by_people := {}
+	for r in c.map_indices:
+		var people_id := str(history.provinces[r]["people"])
+		if not by_people.has(people_id):
+			by_people[people_id] = []
+		by_people[people_id].append(r)
+	var lines: Array[String] = []
+	var ruling: Dictionary = history.peoples.get(str(p["people"]), {})
+	if not ruling.is_empty():
+		lines.append("The state belongs to %s." % ruling["name"])
+	for people_id in by_people:
+		if people_id == str(p["people"]):
+			continue
+		var people: Dictionary = history.peoples[people_id]
+		var worst := 0.0
+		var provinces: Array[String] = []
+		for r in by_people[people_id]:
+			worst = maxf(worst, float(history.provinces[r]["oppression"]))
+			provinces.append(history.province_name(r))
+		lines.append("%s of %s %s." % [_cap(str(people["name"])), _join(provinces), History.oppression_words(worst)])
+	return "\n".join(lines)
+
+
+static func _cap(text: String) -> String:
+	return text.substr(0, 1).to_upper() + text.substr(1)
 
 
 ## The world's chronicle: the major events of 500 years, by century.
@@ -339,6 +385,76 @@ static func archives() -> Dictionary:
 		"title": "Chronicle of the world",
 		"subject": "%d-%d" % [History.START_YEAR, History.END_YEAR],
 		"body": "\n".join(lines),
+		"signature": "Historical Section, Analysis Directorate",
+	}
+
+
+## The peoples of the world: homelands, where they live in 1978, how they are
+## treated, and the turning points of their history.
+static func peoples_document() -> Dictionary:
+	var world: World = GameState.session.world
+	var history: History = world.history
+	if history == null:
+		return {"title": "Peoples of the world", "body": "[i]No records.[/i]"}
+	var lines: Array[String] = ["The peoples of the world, their states and their treatment, as of %s." % GameState.session.date.format_long()]
+	var country_of := {}
+	for c: Country in world.countries.values():
+		for r in c.map_indices:
+			country_of[r] = c
+	for people: Dictionary in history.peoples.values():
+		lines.append("")
+		lines.append("[b]%s[/b]" % str(people["name"]).to_upper())
+		var own: Array[String] = []
+		var minorities: Array[String] = []
+		for r in people["provinces"]:
+			var c: Country = country_of.get(r)
+			if c == null:
+				continue
+			var owner := history.polity(c.history_id)
+			if str(owner.get("people", "")) == people["id"]:
+				if not own.has(c.name):
+					own.append(c.name)
+			else:
+				minorities.append("in %s (%s), where they %s" % [c.name, history.province_name(r),
+						History.oppression_words(float(history.provinces[r]["oppression"]))])
+		if not own.is_empty():
+			lines.append("States of their own: %s." % _join(own))
+		else:
+			lines.append("No state of their own.")
+		if not minorities.is_empty():
+			lines.append("Living under others: %s." % "; ".join(minorities))
+		if int(people["awakened"]) > 0:
+			lines.append("National awakening: %d." % int(people["awakened"]))
+		var turning: Array = history.events.filter(func(e: Dictionary) -> bool:
+			return e["kind"] in ["massacre", "uprising", "rebellion", "awakening"] and not e["regions"].is_empty() \
+					and people["provinces"].has(int(e["regions"][0])))
+		for e in turning.slice(maxi(0, turning.size() - 4)):
+			lines.append("  %d   %s" % [int(e["year"]), e["text"]])
+	return {
+		"classification": "RESTRICTED", "file": "ARCHIVES", "date": GameState.session.date.format_long(),
+		"title": "Peoples of the world", "subject": "Ethnographic survey", "body": "\n".join(lines),
+		"signature": "Historical Section, Analysis Directorate",
+	}
+
+
+## Who's who: the famous figures of 500 years.
+static func figures_document() -> Dictionary:
+	var history: History = GameState.session.world.history
+	if history == null:
+		return {"title": "Who's who", "body": "[i]No records.[/i]"}
+	var famous: Array = history.figures.values().filter(func(f: Dictionary) -> bool: return int(f["fame"]) >= 2)
+	famous.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["born"]) < int(b["born"]))
+	var lines: Array[String] = ["Figures of note in the history of the world, in order of birth."]
+	for f in famous:
+		var people: Dictionary = history.peoples.get(str(f["people"]), {})
+		var life := "%d-%d" % [int(f["born"]), int(f["died"])] if int(f["died"]) > 0 else "born %d, living" % int(f["born"])
+		lines.append("")
+		lines.append("[b]%s[/b]  (%s)  %s%s" % [f["name"], life, f["role"], (", " + str(people.get("adjective", ""))) if not people.is_empty() else ""])
+		for d in f["deeds"]:
+			lines.append("  " + str(d))
+	return {
+		"classification": "RESTRICTED", "file": "ARCHIVES", "date": GameState.session.date.format_long(),
+		"title": "Who's who", "subject": "Figures of history", "body": "\n".join(lines),
 		"signature": "Historical Section, Analysis Directorate",
 	}
 

@@ -66,14 +66,14 @@ docs/            Design and research documents
 ## Controls
 - **Space**: pause / resume. **1–4**: speed (1, 4, 12 or 48 in-game hours per second).
 - **World map** (opens when a game starts): drag to pan, mouse wheel to zoom, click a country.
-  Map modes: Political, Blocs, Stability. **Desk** opens the debug desk. The top bar shows funds,
+  Map modes: Political, Blocs, Stability, Peoples (repressed minorities hatched). **Desk** opens the debug desk. The top bar shows funds,
   man-hours, red tape and government trust; the panel on the right shows the government's agenda.
 - **Desk:** countries and their people, proposals (Approve/Reject), reports; every file opens
   as a typed document. **Directive** shows the government's agenda. **Map** goes back.
 - **Orders:** under a personal file, buttons to Arrest, Turn or Warn the leader appear when the
   service has grounds; under a report with a sign, Re-examine the source.
-- **Archives** (desk): the world's chronicle, 500 years of generated history. Country briefs
-  have each nation's own history.
+- **Archives** (desk): the world's chronicle, Peoples of the world, and Who's who, from 500
+  years of generated history. Country briefs have each nation's own history and peoples.
 - **F12** (debug builds only): developer view with the hidden truth and the Plots document.
 
 ## Rules of the codebase

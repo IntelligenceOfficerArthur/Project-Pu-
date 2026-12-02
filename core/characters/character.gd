@@ -18,6 +18,9 @@ var attributes: Dictionary = {}    ## attribute id -> int
 ## Hidden truth: the id of the country whose intelligence service this person
 ## secretly works for, or "" if none.
 var secret_employer: String = ""
+## Public family background from the world's history, e.g. "Of the house of
+## Sokolov, which ruled Volgaria from 1520 to 1612." ("" if unremarkable)
+var heritage: String = ""
 
 
 func full_name() -> String:
@@ -51,7 +54,7 @@ func to_dict() -> Dictionary:
 		"gender": gender, "birth_year": birth_year, "country_id": country_id,
 		"role": role, "status": status, "traits": trait_ids.duplicate(),
 		"factions": faction_ids.duplicate(), "attributes": attributes.duplicate(),
-		"secret_employer": secret_employer,
+		"secret_employer": secret_employer, "heritage": heritage,
 	}
 
 
@@ -67,6 +70,7 @@ static func from_dict(d: Dictionary) -> Character:
 	c.role = str(d.get("role", ""))
 	c.status = str(d.get("status", "active"))
 	c.secret_employer = str(d.get("secret_employer", ""))
+	c.heritage = str(d.get("heritage", ""))
 	for t in d.get("traits", []):
 		c.trait_ids.append(str(t))
 	for f in d.get("factions", []):

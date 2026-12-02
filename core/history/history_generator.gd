@@ -18,13 +18,23 @@ extends RefCounted
 ##   1945-      the two strongest victors become the superpowers; colonies win
 ##              independence (some through wars); young states suffer coups
 ##
+## PEOPLES: each province's people is a culture on a continent ("the Krasnians").
+## A people ruled by a state of another people is a minority, and its treatment
+## is simulated: repression by era (land seizures, religious persecution,
+## language bans, mass arrests, deportations, and in wartime massacres),
+## concessions, national awakenings led by poets and scholars, and uprisings,
+## crushed or successful. Repression makes uprisings more likely.
+##
+## FIGURES: famous people arise along the way: generals, revolutionaries, rebel
+## leaders, fathers of nations, coup leaders, poets, notorious oppressors, and
+## great rulers. Events name them.
+##
 ## All randomness comes from the given GameRandom, so a seed gives the same history.
 
 const START_YEAR := History.START_YEAR
 const END_YEAR := History.END_YEAR
 
 ## Chances per polity per year unless stated.
-const MONARCH_DEATH := 0.035
 const STRONGMAN_FALL := 0.05
 const SUCCESSION_CRISIS := 0.08
 const WAR_CHANCE := 0.022
@@ -53,6 +63,32 @@ var _next_id := 1
 var _used_names: Dictionary = {}
 var _great_wars: Array[Dictionary] = []   ## {start, end, name, number}
 var _year := START_YEAR
+var _next_figure := 1
+
+## Minority policy.
+const OPPRESSION_DECAY := 0.5
+const REPRESSION := 0.008
+const REPRESSION_STEP := 30.0
+const CONCESSION := 0.003
+const CONCESSION_STEP := 30.0
+const AWAKENING := 0.01
+const UPRISING_CRUSHED := 0.6
+const MASSACRE_SHARE := 0.12
+
+## What repression looks like, by era. {target} is the people, {province} the province.
+const REPRESSION_ACTS := {
+	1478: ["seized the lands of the {adj} nobility in {province}", "persecuted the faith of the {target} in {province}",
+			"raised crushing taxes on the {target} of {province}"],
+	1800: ["banned the {adj} language in the schools of {province}", "closed the {adj} newspapers of {province}",
+			"forbade the {target} of {province} to own land"],
+	1914: ["arrested the {adj} leaders of {province} by the hundreds", "deported thousands of {target} from {province}",
+			"banned the {adj} language in {province} altogether"],
+}
+const CONCESSIONS := {
+	1478: ["granted the {target} of {province} the right to keep their own customs"],
+	1800: ["allowed the {target} of {province} their own schools", "granted the {target} of {province} an assembly of their own"],
+	1914: ["granted {province} autonomy within the state", "recognised the {adj} language as official in {province}"],
+}
 
 
 func _init(p_rng: GameRandom, p_data: DataRegistry, p_map: MapData) -> void:
@@ -83,18 +119,20 @@ func generate() -> History:
 func _setup_provinces() -> void:
 	var culture_ids: Array = data.get_all("cultures").map(func(c: Dictionary) -> String: return c["id"])
 	rng.shuffle(culture_ids)
+	# Each continent has up to three peoples: a main one and two others.
 	var main := {}
-	var second := {}
+	var others := {}
 	var k := 0
 	for r in map.regions:
 		var continent: int = r["continent"]
 		if not main.has(continent):
 			main[continent] = culture_ids[k % culture_ids.size()]
-			second[continent] = rng.pick(culture_ids)
+			others[continent] = [rng.pick(culture_ids), rng.pick(culture_ids)]
 			k += 1
 	var used := {}
 	for r in map.regions:
-		var culture_id: String = main[r["continent"]] if rng.chance(0.75) else second[r["continent"]]
+		var continent: int = r["continent"]
+		var culture_id: String = rng.weighted_pick([main[continent], others[continent][0], others[continent][1]], [55, 30, 15])
 		var culture := data.get_entry("cultures", culture_id)
 		var province := names.city_name(culture)
 		for attempt in 20:
@@ -102,7 +140,21 @@ func _setup_provinces() -> void:
 				break
 			province = names.city_name(culture)
 		used[province] = true
-		h.provinces[int(r["index"])] = {"name": province, "culture": culture_id, "continent": int(r["continent"])}
+		var people_id := _people_for(culture_id, int(r["continent"]))
+		h.peoples[people_id]["provinces"].append(int(r["index"]))
+		h.provinces[int(r["index"])] = {"name": province, "culture": culture_id, "continent": int(r["continent"]),
+				"people": people_id, "oppression": 0.0, "uprisings": 0}
+
+
+## One people per culture and continent: "the Krasnians".
+func _people_for(culture_id: String, continent: int) -> String:
+	var id := "people_%s_%d" % [culture_id, continent]
+	if not h.peoples.has(id):
+		var adjective := str(names.country_name(data.get_entry("cultures", culture_id))["adjective"])
+		var plural := adjective if adjective.ends_with("ish") or adjective.ends_with("i") else adjective + "s"
+		h.peoples[id] = {"id": id, "name": "the " + plural, "adjective": adjective, "culture": culture_id,
+				"continent": continent, "provinces": [], "awakened": 0}
+	return id
 
 
 func _setup_polities() -> void:
@@ -145,6 +197,7 @@ func _new_polity(capital: int, government: String, year: int) -> Dictionary:
 	var p := {
 		"id": "polity_%d" % _next_id, "name": n["name"], "adjective": n["adjective"],
 		"culture": culture_id, "capital": capital, "regions": [], "colonies": [],
+		"people": str(h.provinces[capital]["people"]),
 		"government": government, "founded": year, "ended": -1, "end_reason": "",
 		"rulers": [], "ruler": {}, "dynasty": names.family_name(culture),
 		"colonial_master": "", "independence_year": 0, "coups": 0, "coup_years": [],
@@ -177,9 +230,11 @@ func _new_ruler(p: Dictionary, year: int, same_dynasty: bool) -> void:
 		display = "%s %s" % [given, _roman(count)] if count > 1 else given
 	else:
 		display = "%s %s" % [given, family]
+	var age := rng.rand_int(16, 45) if monarchy else rng.rand_int(40, 65)
 	p["ruler"] = {
 		"given": given, "family": family, "gender": gender, "name": display,
 		"title": _title(p["government"], gender, year), "from": year, "gains": 0, "losses": 0,
+		"born": year - age,
 	}
 
 
@@ -197,9 +252,12 @@ func _end_reign(p: Dictionary, year: int, how: String) -> void:
 	elif year - int(r["from"]) >= 40:
 		epithet = "the Old"
 	p["rulers"].append({
-		"name": r["name"], "given": r["given"], "title": r["title"], "from": r["from"], "to": year,
-		"epithet": epithet, "how": how,
+		"name": r["name"], "given": r["given"], "family": r.get("family", ""), "title": r["title"],
+		"from": r["from"], "to": year, "epithet": epithet, "how": how,
 	})
+	if epithet == "the Great" or epithet == "the Conqueror":
+		_figure("%s %s %s" % [r["title"], r["name"], epithet], "ruler", str(p["people"]), p["id"], year, 2,
+				"Ruled %s from %d to %d and enlarged it by conquest." % [p["name"], int(r["from"]), year], int(r.get("born", int(r["from"]) - 30)), year)
 
 
 func ruler_label(p: Dictionary) -> String:
@@ -245,6 +303,7 @@ func _simulate_year(year: int) -> void:
 	_start_wars(year)
 	if year >= 1500 and year <= 1900:
 		_colonise(year)
+	_peoples(year)
 	_rebellions(year)
 	if year >= 1830 and year <= 1890:
 		_unify(year)
@@ -259,8 +318,10 @@ func _simulate_year(year: int) -> void:
 func _rulers(year: int) -> void:
 	for p in h.alive_polities():
 		var g: String = p["government"]
+		var age := year - int(p["ruler"].get("born", year - 40))
 		if _is_monarchy(g):
-			if rng.chance(MONARCH_DEATH):
+			# The older the monarch, the likelier their death; nobody reaches 100.
+			if age >= 95 or rng.chance(0.01 + 0.005 * maxi(age - 45, 0)):
 				var old_ruler := ruler_label(p)
 				_end_reign(p, year, "died")
 				if rng.chance(SUCCESSION_CRISIS) and p["regions"].size() >= 2:
@@ -271,7 +332,7 @@ func _rulers(year: int) -> void:
 			if year - int(p["ruler"]["from"]) >= rng.rand_int(4, 8):
 				_end_reign(p, year, "term ended")
 				_new_ruler(p, year, false)
-		elif rng.chance(STRONGMAN_FALL):
+		elif age >= 90 or rng.chance(STRONGMAN_FALL * 0.6 + 0.004 * maxi(age - 55, 0)):
 			_end_reign(p, year, "died")
 			_new_ruler(p, year, false)
 
@@ -367,6 +428,10 @@ func _conquer(winner: Dictionary, loser: Dictionary, year: int, war_name: String
 	if border.is_empty():
 		_event(year, "peace", 1, "%s ended in a victory for %s, without a change of borders." % [_cap(war_name), winner["name"]], [winner["id"], loser["id"]], [])
 		return
+	if rng.chance(0.25):
+		var culture := data.get_entry("cultures", winner["culture"])
+		_figure("General " + names.person_name(culture, "male"), "general", str(winner["people"]), winner["id"], year, 1,
+				"Victor of %s (%d) for %s." % [war_name, year, winner["name"]], year - rng.rand_int(35, 60))
 	var region: int = rng.pick(border)
 	var was_colony: bool = loser["colonies"].has(region)
 	_give(region, winner, was_colony)
@@ -447,7 +512,11 @@ func _end_great_war(gw: Dictionary, year: int) -> void:
 	var a_wins := _side_strength(side_a) * rng.rand_float_range(0.8, 1.2) >= _side_strength(side_b) * rng.rand_float_range(0.8, 1.2)
 	var winners: Array = side_a if a_wins else side_b
 	var losers: Array = side_b if a_wins else side_a
-	_event(year, "great_war", 3, "%s ended in victory for %s." % [_cap(gw["name"]), _list_names(winners)],
+	var lead: Dictionary = winners[0]
+	var marshal := _figure("Marshal " + names.person_name(data.get_entry("cultures", lead["culture"]), "male"), "general",
+			str(lead["people"]), lead["id"], year, 3, "Commanded the armies of %s to victory in %s." % [lead["name"], gw["name"]],
+			year - rng.rand_int(45, 65))
+	_event(year, "great_war", 3, "%s ended in victory for %s, whose armies were led by %s." % [_cap(gw["name"]), _list_names(winners), marshal["name"]],
 			gw["a"] + gw["b"], [])
 	for loser in losers:
 		# Lost provinces: peoples of other cultures go free, colonies change hands.
@@ -457,7 +526,7 @@ func _end_great_war(gw: Dictionary, year: int) -> void:
 			if loser["colonies"].has(r):
 				if rng.chance(0.5):
 					_give(r, rng.pick(winners), true)
-			elif h.provinces[r]["culture"] != loser["culture"] and rng.chance(0.6):
+			elif h.provinces[r]["people"] != loser["people"] and rng.chance(0.6):
 				var freed := _new_polity(r, "republic", year)
 				_give(r, freed)
 				freed["independence_year"] = year
@@ -548,28 +617,61 @@ func _colonise(year: int) -> void:
 
 
 func _rebellions(year: int) -> void:
-	var chance := 0.004
+	var chance := 0.003
 	if year >= 1789:
-		chance = 0.012
+		chance = 0.007
 	if year >= 1914:
-		chance = 0.018
+		chance = 0.01
 	for p in h.alive_polities():
 		for r in p["regions"].duplicate():
-			if r == int(p["capital"]) or h.provinces[r]["culture"] == p["culture"]:
+			var province: Dictionary = h.provinces[r]
+			if r == int(p["capital"]) or province["people"] == p["people"]:
 				continue
+			var people: Dictionary = h.peoples[province["people"]]
 			var c := chance * (0.4 if p["colonies"].has(r) and year < 1900 else 1.0)
+			c *= 1.0 + float(province["oppression"]) / 40.0
+			if int(people["awakened"]) > 0:
+				c *= 1.5
 			if p["superpower"] != "":
 				c *= 0.3
 			if not rng.chance(c):
+				continue
+			province["uprisings"] = int(province["uprisings"]) + 1
+			var leader_gender := "male" if rng.chance(0.9) else "female"
+			var leader := _figure(names.person_name(data.get_entry("cultures", people["culture"]), leader_gender),
+					"rebel leader", people["id"], "", year, 1, "", year - rng.rand_int(22, 45))
+			leader["gender"] = leader_gender
+			leader["family"] = str(leader["name"]).split(" ")[-1]
+			var crush := UPRISING_CRUSHED if p["regions"].size() >= 3 else (0.3 if p["regions"].size() == 2 else 0.0)
+			if rng.chance(crush):
+				_crush_uprising(p, r, people, leader, year)
 				continue
 			var free := _new_polity(r, "republic" if year >= 1789 else "kingdom", year)
 			free["independence_year"] = year
 			if p["colonies"].has(r):
 				free["colonial_master"] = p["name"]
 			_give(r, free)
+			_make_founder(free, leader, year)
 			p["ruler"]["losses"] = int(p["ruler"]["losses"]) + 1
-			_event(year, "rebellion", 2, "The people of %s rose against %s and founded %s." % [
-					h.province_name(r), p["name"], _state_name(free)], [p["id"], free["id"]], [r])
+			leader["polity"] = free["id"]
+			leader["fame"] = 2
+			leader["deeds"].append("Led the %s of %s against %s in %d and founded %s." % [people["name"].trim_prefix("the "), province["name"], p["name"], year, _state_name(free)])
+			_event(year, "rebellion", 2, "The %s of %s rose against %s under %s and founded %s." % [
+					people["name"].trim_prefix("the "), h.province_name(r), p["name"], leader["name"], _state_name(free)], [p["id"], free["id"]], [r])
+
+
+func _crush_uprising(p: Dictionary, r: int, people: Dictionary, leader: Dictionary, year: int) -> void:
+	var province: Dictionary = h.provinces[r]
+	province["oppression"] = minf(float(province["oppression"]) + 20.0, 100.0)
+	leader["died"] = year
+	leader["deeds"].append("Led the %s rising in %s in %d; executed when it was crushed." % [people["adjective"], province["name"], year])
+	if rng.chance(MASSACRE_SHARE):
+		var butcher := _oppressor(p, r, year)
+		_event(year, "massacre", 3, "The %s rising in %s, led by %s, was crushed by %s. %s had the rebels and thousands of villagers killed; %s was executed." % [
+				people["adjective"], province["name"], leader["name"], p["name"], butcher["name"], leader["name"]], [p["id"]], [r])
+	else:
+		_event(year, "uprising", 2, "The %s rising in %s, led by %s, was crushed by %s. %s was executed." % [
+				people["adjective"], province["name"], leader["name"], p["name"], leader["name"]], [p["id"]], [r])
 
 
 func _unify(year: int) -> void:
@@ -619,6 +721,9 @@ func _revolution(p: Dictionary, year: int, to: String, cause: String) -> void:
 	if to == "republic":
 		p["republic_since"] = year
 	_new_ruler(p, year, false)
+	var fame := 3 if p["superpower"] != "" or (to == "peoples_republic" and p["regions"].size() >= 4) else 2
+	_figure(ruler_label(p), "revolutionary" if to in ["republic", "peoples_republic"] else "dictator", str(p["people"]), p["id"], year, fame,
+			"Took power in %s in %d after %s." % [p["name"], year, cause], year - rng.rand_int(30, 55))
 	if to == "dictatorship" or to == "junta":
 		_event(year, "revolution", 2, "%s: %s fell, and %s ruled %s alone." % [
 				_cap(cause), from, ruler_label(p), p["name"]], [p["id"]], [])
@@ -640,6 +745,8 @@ func _decolonise(year: int) -> void:
 			free["colonial_master"] = p["name"]
 			free["independence_year"] = year
 			_give(r, free)
+			_figure(ruler_label(free), "father of the nation", str(free["people"]), free["id"], year, 2,
+					"Led %s to independence from %s in %d." % [free["name"], p["name"], year], year - rng.rand_int(30, 55))
 			if rng.chance(INDEPENDENCE_WAR):
 				var war_name := "the %s War of Independence" % free["adjective"]
 				free["wars"].append(war_name)
@@ -671,11 +778,145 @@ func _coups(year: int) -> void:
 		p["coups"] = int(p["coups"]) + 1
 		p["coup_years"].append(year)
 		_new_ruler(p, year, false)
+		_figure(ruler_label(p), "coup leader", str(p["people"]), p["id"], year, 1,
+				"Seized power in %s in the coup of %d." % [p["name"], year], year - rng.rand_int(35, 55))
 		_event(year, "coup", 2, "Coup d'état in %s: %s seized power." % [p["name"], ruler_label(p)], [p["id"]], [])
 
 
 func _finish() -> void:
 	h.events.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["year"]) < int(b["year"]))
+
+
+# --- Peoples -----------------------------------------------------------------
+
+## How states treat the peoples they rule over.
+func _peoples(year: int) -> void:
+	var at_war := {}
+	for w in _wars:
+		at_war[w["a"]] = true
+		at_war[w["b"]] = true
+	for gw in _great_wars:
+		if year >= int(gw["start"]) and year <= int(gw["end"]):
+			for id in gw.get("a", []) + gw.get("b", []):
+				at_war[id] = true
+	for p in h.alive_polities():
+		for r in p["regions"]:
+			var province: Dictionary = h.provinces[r]
+			if province["people"] == p["people"]:
+				province["oppression"] = maxf(float(province["oppression"]) - OPPRESSION_DECAY * 2.0, 0.0)
+				continue
+			province["oppression"] = maxf(float(province["oppression"]) - OPPRESSION_DECAY, 0.0)
+			var people: Dictionary = h.peoples[province["people"]]
+			if rng.chance(_repression_chance(p, province, at_war.has(p["id"]))):
+				_repress(p, r, people, year, at_war.has(p["id"]))
+			elif float(province["oppression"]) > 20.0 and rng.chance(_concession_chance(p)):
+				province["oppression"] = maxf(float(province["oppression"]) - CONCESSION_STEP, 0.0)
+				var act := str(rng.pick(_by_era(CONCESSIONS, year)))
+				_event(year, "concession", 1, "%s %s." % [p["name"], _fill(act, people, province)], [p["id"]], [r])
+			if year >= 1800 and year <= 1910 and int(people["awakened"]) == 0 and rng.chance(AWAKENING):
+				_awaken(people, r, year)
+
+
+func _repression_chance(p: Dictionary, province: Dictionary, at_war: bool) -> float:
+	var c := REPRESSION
+	match str(p["government"]):
+		"empire":
+			c *= 1.5
+		"dictatorship", "junta", "peoples_republic":
+			c *= 1.8
+		"republic":
+			c *= 0.6 if _year >= 1800 else 1.0
+	c *= 1.0 + 0.5 * int(province["uprisings"])
+	if at_war:
+		c *= 2.0
+	return c
+
+
+func _concession_chance(p: Dictionary) -> float:
+	match str(p["government"]):
+		"republic":
+			return CONCESSION * (2.0 if _year >= 1848 else 1.0)
+		"dictatorship", "junta":
+			return 0.0
+	return CONCESSION
+
+
+func _repress(p: Dictionary, r: int, people: Dictionary, year: int, at_war: bool) -> void:
+	var province: Dictionary = h.provinces[r]
+	province["oppression"] = minf(float(province["oppression"]) + REPRESSION_STEP, 100.0)
+	if year >= 1900 and at_war and rng.chance(MASSACRE_SHARE):
+		var butcher := _oppressor(p, r, year)
+		_event(year, "massacre", 3, "In the war, %s's forces under %s killed thousands of %s in %s." % [
+				p["name"], butcher["name"], people["name"].trim_prefix("the "), province["name"]], [p["id"]], [r])
+		return
+	var act := str(rng.pick(_by_era(REPRESSION_ACTS, year)))
+	var importance := 2 if float(province["oppression"]) >= 70.0 else 1
+	_event(year, "repression", importance, "%s %s." % [p["name"], _fill(act, people, province)], [p["id"]], [r])
+
+
+## A notorious official remembered for repression.
+func _oppressor(p: Dictionary, r: int, year: int) -> Dictionary:
+	var culture := data.get_entry("cultures", p["culture"])
+	var title := "General" if year >= 1800 else "Governor"
+	var f := _figure("%s %s" % [title, names.person_name(culture, "male")], "oppressor", str(p["people"]), p["id"], year, 2,
+			"Remembered as the Butcher of %s for what was done there in %d." % [h.province_name(r), year], year - rng.rand_int(35, 55))
+	return f
+
+
+func _awaken(people: Dictionary, r: int, year: int) -> void:
+	people["awakened"] = year
+	var culture := data.get_entry("cultures", people["culture"])
+	var role := "poet" if rng.chance(0.6) else "scholar"
+	var f := _figure(names.person_name(culture, "female" if rng.chance(0.2) else "male"), role, people["id"], "", year, 2,
+			"Gave the %s a voice: the %s of their national awakening." % [people["name"].trim_prefix("the "), role], year - rng.rand_int(25, 45))
+	var work := "a book of poems in the %s language" % people["adjective"] if role == "poet" else "a history of the %s people" % people["adjective"]
+	_event(year, "awakening", 2, "%s published %s. The %s began to speak of a nation of their own." % [
+			f["name"], work, people["name"].trim_prefix("the ")], [], [r])
+
+
+func _by_era(table: Dictionary, year: int) -> Array:
+	var best := 1478
+	for start in table:
+		if year >= int(start) and int(start) >= best:
+			best = int(start)
+	return table[best]
+
+
+func _fill(act: String, people: Dictionary, province: Dictionary) -> String:
+	return act.replace("{target}", people["name"].trim_prefix("the ")).replace("{adj}", people["adjective"]).replace("{province}", province["name"])
+
+
+# --- Figures -----------------------------------------------------------------
+
+func _figure(name: String, role: String, people_id: String, polity_id: String, year: int, fame: int,
+		deed: String, born: int = -1, died: int = -1) -> Dictionary:
+	var f := {
+		"id": "figure_%d" % _next_figure, "name": name, "role": role, "people": people_id, "polity": polity_id,
+		"born": born if born > 0 else year - rng.rand_int(25, 55),
+		"died": died if died > 0 else mini(year + rng.rand_int(3, 35), END_YEAR + 50),
+		"fame": fame, "deeds": [] if deed == "" else [deed],
+	}
+	_next_figure += 1
+	if int(f["died"]) > END_YEAR:
+		f["died"] = 0   # still alive in 1978
+	h.figures[f["id"]] = f
+	return f
+
+
+## The rebel leader becomes the new state's first ruler.
+func _make_founder(p: Dictionary, leader: Dictionary, year: int) -> void:
+	var parts := str(leader["name"]).split(" ")
+	var gender := str(leader.get("gender", "male"))
+	p["ruler"]["given"] = parts[0]
+	p["ruler"]["family"] = parts[-1] if parts.size() > 1 else ""
+	p["ruler"]["name"] = leader["name"] if not _is_monarchy(p["government"]) else parts[0]
+	p["ruler"]["gender"] = gender
+	p["ruler"]["title"] = _title(p["government"], gender, year)
+	p["ruler"]["from"] = year
+	p["ruler"]["born"] = int(leader["born"])
+	if _is_monarchy(p["government"]):
+		p["dynasty"] = p["ruler"]["family"]
+	leader["name"] = ruler_label(p)
 
 
 # --- Helpers -----------------------------------------------------------------

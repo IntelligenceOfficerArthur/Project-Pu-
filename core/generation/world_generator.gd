@@ -135,7 +135,7 @@ func _generate_from_history(year: int, map: MapData, history: History) -> World:
 		c.regime_type = _regime_from_history(p)
 		c.bloc = str(p["superpower"]) if c.is_superpower else _bloc_from_history(p, history)
 		c.population_millions = snappedf(maxf(area * 4200.0 * rng.rand_float_range(0.6, 1.4), 0.8), 0.1)
-		c.stability = _stability_from_history(p, c)
+		c.stability = _stability_from_history(p, c, history)
 		c.counterintel_strength = rng.rand_int(20, 70) + (15 if c.regime_type == "one_party_state" else 0)
 		if c.is_superpower:
 			c.population_millions = maxf(c.population_millions, rng.rand_float_range(150.0, 250.0))
@@ -173,7 +173,43 @@ func _generate_from_history(year: int, map: MapData, history: History) -> World:
 			"superpower":
 				for sp in superpowers:
 					_make_group(world, sp, group_type, year)
+	_give_heritage(world, history, polity_of[home.id])
 	return world
+
+
+## Some people of 1978 descend from the history: aristocrats from old ruling
+## houses of their people, activists and journalists from national heroes.
+func _give_heritage(world: World, history: History, home_polity: Dictionary) -> void:
+	var people_id := str(home_polity["people"])
+	var houses: Array = []
+	for p: Dictionary in history.polities.values():
+		if str(p.get("people", "")) != people_id:
+			continue
+		var spans := {}
+		for r in p["rulers"]:
+			var family := str(r.get("family", ""))
+			if family == "" or not (str(r["title"]) in ["King", "Queen", "Emperor", "Empress"]):
+				continue
+			if not spans.has(family):
+				spans[family] = [int(r["from"]), int(r["to"])]
+			spans[family][0] = mini(spans[family][0], int(r["from"]))
+			spans[family][1] = maxi(spans[family][1], int(r["to"]))
+		for family in spans:
+			houses.append({"family": family, "state": p["name"], "from": spans[family][0], "to": spans[family][1]})
+	var heroes: Array = history.figures_where("people", people_id).filter(func(f: Dictionary) -> bool:
+		return f["role"] in ["rebel leader", "father of the nation", "poet", "scholar", "revolutionary"] and int(f["fame"]) >= 2)
+	for c in world.characters_in(world.home_country_id):
+		if c.id == world.player_character_id or c.id == world.home_country().leader_id:
+			continue
+		var noble := c.has_trait("old_money") or c.in_faction("aristocracy") or c.in_faction("royal_court") or c.in_faction("landowners")
+		if noble and not houses.is_empty() and rng.chance(0.6):
+			var house: Dictionary = rng.pick(houses)
+			c.family_name = str(house["family"])
+			c.heritage = "Of the house of %s, which ruled %s from %d to %d." % [house["family"], house["state"], int(house["from"]), int(house["to"])]
+		elif c.role in ["opposition_leader", "journalist", "union_leader"] and not heroes.is_empty() and rng.chance(0.35):
+			var hero: Dictionary = rng.pick(heroes)
+			c.family_name = str(hero.get("family", str(hero["name"]).split(" ")[-1]))
+			c.heritage = "A descendant of %s. %s" % [hero["name"], hero["deeds"][0] if not hero["deeds"].is_empty() else ""]
 
 
 func _regime_from_history(p: Dictionary) -> String:
@@ -208,8 +244,16 @@ func _bloc_from_history(p: Dictionary, history: History) -> String:
 	return _pick_bloc(data.get_entry("cultures", p["culture"]))
 
 
-func _stability_from_history(p: Dictionary, c: Country) -> int:
+func _stability_from_history(p: Dictionary, c: Country, history: History = null) -> int:
 	var s := rng.rand_int(35, 75)
+	# Repressed minorities make a country less stable.
+	if history != null:
+		var penalty := 0
+		for r in p["regions"]:
+			var province: Dictionary = history.provinces[r]
+			if province["people"] != p["people"] and float(province["oppression"]) >= 50.0:
+				penalty += 5
+		s -= mini(penalty, 20)
 	for y in p["coup_years"]:
 		if int(y) >= 1946:
 			s -= 7

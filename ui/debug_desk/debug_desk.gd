@@ -480,6 +480,7 @@ func _refresh_order_bar() -> void:
 		_captive_buttons(person)
 		return
 	_operation_buttons(person.id, ["burglary", "snatch"])
+	_secret_buttons(person)
 	if person.status != "active":
 		return
 	_investigate_buttons(person)
@@ -523,6 +524,18 @@ func _contact_button(person: Character) -> void:
 ## On the Agency page: messages without words to services we are fighting.
 func _signal_buttons() -> void:
 	var politics: PoliticsSystem = GameState.politics
+	var hidden := politics.hidden_skeletons()
+	for i in hidden.size():
+		var sk: Dictionary = hidden[i]
+		if sk.has("knowers") and (sk["knowers"] as Array).is_empty():
+			continue
+		var index := i
+		var poor := GameState.session.service.money < politics.silence_cost()
+		_small_button("Buy silence (%s): %s" % [ServiceText.millions(politics.silence_cost()), str(sk["what"]) if str(sk["what"]).length() <= 40 else str(sk["what"]).left(38) + "..."], func() -> void:
+			if politics.buy_silence(index):
+				_status_label.text = "Those who know have been looked after."
+			_refresh_service()
+			_refresh_document(), poor, "A promotion, a quiet posting, an envelope: those who know will be less inclined to talk.")
 	for id in politics.fights():
 		var country := GameState.session.world.get_country(id)
 		var why := politics.signal_blocker(id)
@@ -697,6 +710,25 @@ func _operation_buttons(target_id: String, types: Array) -> void:
 				if not ops.launch(t, target_id, true).is_empty():
 					_status_label.text = "Operation launched, without a warrant."
 				redo.call(), why_illegal != "", "Illegal: a skeleton in the service's closet.\n" + why_illegal)
+
+
+## What we hold on a person: leak it, or hand it to the government.
+func _secret_buttons(person: Character) -> void:
+	var secrets: SecretSystem = GameState.secrets
+	var home := person.country_id == GameState.session.world.home_country_id
+	for item: Dictionary in secrets.secrets_on(person.id):
+		var kind := str(item["kind"])
+		var why := secrets.leak_blocker(person.id, kind)
+		_small_button("Leak: " + secrets._deed(kind, item), func() -> void:
+			secrets.leak(person.id, kind)
+			_refresh_service()
+			_refresh_document(), why != "", "Give it to the press. If it is true, it may end them; if not, it will end on us.\n" + why)
+		if home:
+			var why_give := secrets.give_blocker(person.id, kind)
+			_small_button("Tell the government", func() -> void:
+				secrets.give_to_government(person.id, kind)
+				_refresh_service()
+				_refresh_document(), why_give != "", "Quietly: the government will be grateful.\n" + why_give)
 
 
 ## A foreign agent in our hands: what to do with them.

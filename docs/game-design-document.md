@@ -1444,3 +1444,34 @@ and the risk in words.
 
 **Chains.** Document evidence makes a recruitment pitch easier (+0.25 to the chance, any motive);
 secrets and leaks (section 25) use it too. A snatch fills the prisoners' list.
+
+## 25. Secrets and leaks (built)
+
+Everyone has something to hide, and a service's real currency is what it can prove
+(`core/intel/secret_system.gd`; evidence in `ServiceState.evidence`, shared with operations).
+
+**Evidence.** Each month what the service knows becomes usable:
+
+- a known **scandalous habit** (heavy drinker, womanizer, gambler, addict, corrupt, sadistic,
+  bigot) is an *allegation*;
+- a suspicion of working for a foreign service (treason) or of a conspiracy at 0.35 or more is an
+  allegation, at 0.8 or more a *document*. It may be wrong: evidence remembers whether it is true;
+- a black-bag job (section 24) brings *documents* (or forgeries, if the other side was watching).
+
+**What it is worth** depends on the country. In democracies and monarchies a mistress or a needle
+ends careers (severity 2); in juntas and one-party states nobody cares about a drinker (0).
+Treason and conspiracy are 3 everywhere. The person's file lists what we hold, how solid it is
+and what it would do.
+
+**Uses** (buttons on the person's file):
+
+| Use | Effect |
+| --- | --- |
+| Leak to the press | true: the target falls with 25% per severity (+30% with documents); a fallen leader costs their country 10 stability, and any leak abroad -3 per severity. At home, 20% the press traces it to us (-2 trust). False: the target proves it, -5 trust, a grey skeleton, the target embittered. |
+| Tell the government (home only, once each) | +2 trust, +3 need. |
+| Hold it | leverage: +0.25 to the chance of a recruitment pitch (section 20). |
+
+**Skeletons have knowers.** Each skeleton (section 21) is known to the deputy and one officer.
+Its monthly chance of coming out is x0.5 when they are content and up to x1.5 when they are
+bitter. **Buy silence** (0.12M, Agency page): a promotion or an envelope, -30 grievance each; with
+nobody left to talk the chance falls to x0.3 (it is still in the files for a new government).

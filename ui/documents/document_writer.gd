@@ -59,6 +59,10 @@ static func person_body(c: Character) -> String:
 		if not case.is_empty():
 			lines.append("[b]Under investigation:[/b] case %d, goal: %s, %s." % [int(case["id"]),
 					GameState.investigations.goal_name(str(case["goal"])).to_lower(), GameState.investigations.progress_words(case)])
+	if GameState.secrets != null:
+		var items: Array = GameState.secrets.secrets_on(c.id)
+		if not items.is_empty():
+			lines.append("[b]What we hold on them:[/b] " + "; ".join(items.map(func(e: Dictionary) -> String: return GameState.secrets.line(c.id, e))) + ".")
 	if GameState.operations != null:
 		var op: Dictionary = GameState.operations.operation_on(c.id)
 		if not op.is_empty():
@@ -607,6 +611,12 @@ static func politics_text() -> String:
 		lines.append("Personal contact: %s, %s." % [c.display_name() if c != null else "?",
 				("a friend in government" if c != null and c.country_id == world.home_country_id else "a back channel to their service") if pc.get("established", false) else "still being cultivated"])
 	lines.append("Skeletons: %s" % PoliticsSystem.skeleton_words(politics.hidden_skeletons().size()))
+	for sk: Dictionary in politics.hidden_skeletons():
+		var knowers: Array = sk.get("knowers", []).map(func(id: Variant) -> String:
+			var k := GameState.session.world.get_character(str(id))
+			return k.display_name() if k != null else "?")
+		lines.append("   %s: the service %s.%s" % [GameState.session.date_at(int(sk["tick"])).format_long(), sk["what"],
+				(" Known to %s." % " and ".join(knowers)) if not knowers.is_empty() else (" Those who know have been looked after." if sk.has("knowers") else "")])
 	var fights := politics.fights()
 	if not fights.is_empty():
 		lines.append("")

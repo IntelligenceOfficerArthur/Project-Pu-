@@ -28,6 +28,7 @@ var sources: SourceSystem = null
 var politics: PoliticsSystem = null
 var captives: CaptiveSystem = null
 var operations: OperationSystem = null
+var secrets: SecretSystem = null
 ## The world map (provinces, distances), loaded once.
 var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
@@ -264,6 +265,14 @@ func _set_session(new_session: GameSession) -> void:
 	operations.resources_changed.connect(EventBus.resources_changed.emit)
 	operations.operations_changed.connect(EventBus.threads_changed.emit)
 	operations.report_received.connect(func(r: Dictionary) -> void:
+		if r.get("kind") == "news":
+			EventBus.news.emit(r)
+		EventBus.report_received.emit(r))
+	secrets = SecretSystem.new(simulation, Data.registry)
+	secrets.actors = actors
+	simulation.add_system(secrets)
+	secrets.resources_changed.connect(EventBus.resources_changed.emit)
+	secrets.report_received.connect(func(r: Dictionary) -> void:
 		if r.get("kind") == "news":
 			EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

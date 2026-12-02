@@ -59,6 +59,9 @@ const TRUST_FRIEND_FELL := -3
 const SKELETON_MONTHLY := 0.012      ## per skeleton, x the regime's press factor
 const SKELETON_NEW_GOVERNMENT := 0.25
 const TRUST_SKELETON := {"illegal": -4, "grey": -1}
+## Who knows: the deputy and an officer who took part. A resentful knower talks.
+const SILENCE_COST := 20
+const NO_KNOWERS_FACTOR := 0.3
 
 const SIGNAL_COOLDOWN_DAYS := 60
 const CALM_CHANCE := 0.45
@@ -274,7 +277,8 @@ func hidden_skeletons() -> Array:
 ## Each hidden skeleton may come out (chance each).
 func _skeletons_surface(chance: float) -> void:
 	for s: Dictionary in hidden_skeletons():
-		if sim.session.rng.chance(chance):
+		_assign_knowers(s)
+		if sim.session.rng.chance(chance if chance >= 1.0 else chance * knower_factor(s)):
 			s["out"] = true
 			var change := int(TRUST_SKELETON.get(str(s["severity"]), -1))
 			sim.session.service.trust = clampi(sim.session.service.trust + change, 0, 100)
@@ -284,6 +288,58 @@ func _skeletons_surface(chance: float) -> void:
 					"without any legal authority" if s["severity"] == "illegal" else "in a way many call harassment"],
 					{"kind": "news", "map_index": sim.session.world.home_country().map_index})
 			report_received.emit(report)
+
+
+## The deputy and one officer know of each skeleton (set when first checked).
+func _assign_knowers(s: Dictionary) -> void:
+	if s.has("knowers"):
+		return
+	var knowers: Array = []
+	var d := deputy()
+	if d != null:
+		knowers.append(d.id)
+	var world := sim.session.world
+	var officers := world.characters_in(world.home_country_id).filter(func(c: Character) -> bool:
+		return c.status == "active" and c.role == "intelligence_officer" and c.id != world.player_character_id and (d == null or c.id != d.id))
+	if not officers.is_empty():
+		knowers.append((sim.session.rng.pick(officers) as Character).id)
+	s["knowers"] = knowers
+
+
+## x0.5 (content knowers) to x1.5 (bitter ones); x0.3 once all are silenced.
+func knower_factor(s: Dictionary) -> float:
+	var knowers: Array = s.get("knowers", []).filter(func(id: Variant) -> bool:
+		var c := sim.session.world.get_character(str(id))
+		return c != null and c.status == "active")
+	if knowers.is_empty():
+		return NO_KNOWERS_FACTOR if s.has("knowers") else 1.0
+	var total := 0.0
+	for id in knowers:
+		total += float(sim.session.actors.grievance.get(str(id), 50.0))
+	return 0.5 + total / knowers.size() / 100.0
+
+
+func silence_cost() -> int:
+	return SILENCE_COST * ServiceState.MONEY_SCALE
+
+
+## Pays the knowers of a skeleton to keep quiet (a promotion, a posting, cash).
+func buy_silence(index: int) -> bool:
+	var hidden := hidden_skeletons()
+	if index < 0 or index >= hidden.size():
+		return false
+	var s: Dictionary = hidden[index]
+	_assign_knowers(s)
+	var knowers: Array = s["knowers"]
+	if knowers.is_empty() or _service().money < silence_cost():
+		return false
+	_service().money -= silence_cost()
+	for id in knowers:
+		sim.session.actors.grievance[str(id)] = maxf(float(sim.session.actors.grievance.get(str(id), 50.0)) - 30.0, 0.0)
+	s["knowers"] = []
+	politics_changed.emit()
+	resources_changed.emit()
+	return true
 
 
 ## A new government opens the files.

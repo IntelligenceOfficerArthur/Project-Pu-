@@ -459,6 +459,8 @@ func _refresh_order_bar() -> void:
 		"country":
 			_station_buttons(world.get_country(_shown["id"]))
 			_operation_buttons(str(_shown["id"]), ["bugging"])
+			if str(GameState.escalation.pending().get("country_id", "")) == str(_shown["id"]):
+				_assessment_buttons()
 		"stations":
 			_section_buttons()
 		"ci":
@@ -470,6 +472,8 @@ func _refresh_order_bar() -> void:
 		"report":
 			for r in GameState.session.knowledge.reports:
 				if int(r["id"]) == int(_shown["id"]):
+					if str(r.get("assessment", "")) != "" and str(GameState.escalation.pending().get("country_id", "")) == str(r["assessment"]):
+						_assessment_buttons()
 					var blocker := actions.report_blocker(r)
 					if r.get("kind", "") == "intel" and (str(r.get("sign", "")) != "" or r.get("confirmed", false) or int(r.get("source_id", 0)) > 0):
 						_add_order_button("reexamine", blocker, actions.cost_for("reexamine"),
@@ -729,6 +733,16 @@ func _secret_buttons(person: Character) -> void:
 				secrets.give_to_government(person.id, kind)
 				_refresh_service()
 				_refresh_document(), why_give != "", "Quietly: the government will be grateful.\n" + why_give)
+
+
+## The government wants our reading of a great power's move.
+func _assessment_buttons() -> void:
+	for how in EscalationSystem.ANSWERS:
+		var h: String = how
+		_small_button("Tell them: " + EscalationSystem.answer_words(h), func() -> void:
+			GameState.escalation.answer(h)
+			_refresh_service()
+			_refresh_document(), false, "Check what our stations, sections and sources in that country say first (its brief).")
 
 
 ## A foreign agent in our hands: what to do with them.

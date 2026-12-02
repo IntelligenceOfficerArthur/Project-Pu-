@@ -1475,3 +1475,46 @@ and what it would do.
 Its monthly chance of coming out is x0.5 when they are content and up to x1.5 when they are
 bitter. **Buy silence** (0.12M, Agency page): a promotion or an envelope, -30 grievance each; with
 nobody left to talk the chance falls to x0.3 (it is still in the files for a new government).
+
+## 26. The escalation ladder (built)
+
+The two great powers stand on a ladder of seven rungs (`core/intel/escalation_system.gd`, state
+in `ServiceState.escalation`): At peace, Watchful, Rattling sabres, Mobilising, Forces forward,
+Weapons readied, On the brink.
+
+**Real and shown.** Each power has a REAL rung (what it does) and a SHOWN one (what it lets the
+world see): real -1 (hiding, 20%), the same (60%), +1 (15%) or +2 (5%) (bluffing). A posture is
+kept for months (15% a month to change it). Each month a power moves at most one real rung (50%)
+towards a target: 0.7 x the rival's shown rung, +3 in times of tension (world events with
+`tension_days`), plus noise. The **taboo**, the highest rung either side has crossed (it starts
+at Mobilising), holds it back: going past it succeeds 10% of the time, 30% in a crisis; once
+crossed it is the new normal for both, and long calm lets it fade (4% a month). The player sees
+what the world sees: the shown rungs and the highest rung anyone has been seen to reach.
+
+**Our reading.** What we believe (in the power's brief, in words) is the shown rung pulled
+towards the truth by our eyes there: a station (0.2 + network/250), each section (0.2), each
+source (0.2) or agent in place (0.35), up to 0.95. With nobody there, "we know only what they
+show". A **dangle** among our sources feeds us a false picture: an alarming one when they bluff
+nothing, the shown rung when they hide. Seeing a hidden escalation in time (the real rung above
+the shown one, and our reading reaching it) earns +4 trust and +5 need, once per rung.
+
+**The government asks.** When a power's shown rung climbs to Mobilising or higher, the government
+asks (at most every 180 days per power) for an assessment within 14 days. The request is a
+report; the answer buttons are on it and on the power's brief:
+
+| Answer | If right | If wrong |
+| --- | --- | --- |
+| It is a bluff | +5 trust, +3 need | -4 trust |
+| It is real | +5 trust, +3 need | -6 trust and -2 home stability if it was a bluff (a false alarm) |
+| They are hiding more | +5 trust, +3 need | -4 trust |
+
+No answer in time: -2 trust. While a foreign power shows Forces forward or more, need rises by 3 a
+month.
+
+**Tuning.** With every jump of two rungs triggering a request, nearly all requests were bluffs
+(guessing "bluff" always won) and the penalties cost the scripted player 5 dismissals in 10 worlds.
+Asking only from Mobilising up, steadier postures and crises that really escalate give a mix of
+about 60% bluffs and 40% real moves (10 worlds x 3 years, a 60-day crisis each year, 0.7 requests a
+world-year). The balance run (`tools/balance_sim.gd`, which now answers from our reading) is back
+near the previous figures: dismissals 2 (one world), months short of money 107 (102 before),
+final trust 79 (78), right answers 24 of 39.

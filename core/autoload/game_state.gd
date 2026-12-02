@@ -29,6 +29,7 @@ var politics: PoliticsSystem = null
 var captives: CaptiveSystem = null
 var operations: OperationSystem = null
 var secrets: SecretSystem = null
+var escalation: EscalationSystem = null
 ## The world map (provinces, distances), loaded once.
 var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
@@ -276,6 +277,12 @@ func _set_session(new_session: GameSession) -> void:
 		if r.get("kind") == "news":
 			EventBus.news.emit(r)
 		EventBus.report_received.emit(r))
+	escalation = EscalationSystem.new(simulation, Data.registry)
+	escalation.stations = stations
+	escalation.sections = sections
+	simulation.add_system(escalation)
+	escalation.resources_changed.connect(EventBus.resources_changed.emit)
+	escalation.report_received.connect(EventBus.report_received.emit)
 	actors.news.connect(func(r: Dictionary) -> void:
 		EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

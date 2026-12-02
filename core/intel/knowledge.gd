@@ -226,6 +226,7 @@ func load_dict(data: Dictionary) -> void:
 			"planted_by": str(r.get("planted_by", "")), "stamp": str(r.get("stamp", "")),
 			"source_id": int(r.get("source_id", 0)), "grade": str(r.get("grade", "")),
 			"case_id": int(r.get("case_id", 0)), "falsehoods": Array(r.get("falsehoods", [])),
+			"assessment": str(r.get("assessment", "")), "false_name": str(r.get("false_name", "")),
 		})
 	_next_report_id = int(data.get("next_report_id", reports.size() + 1))
 	suspicions.clear()

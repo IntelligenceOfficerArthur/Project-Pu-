@@ -83,6 +83,11 @@ func _run() -> void:
 			for sec in gs.sections.all_sections():
 				if str(sec["chief_id"]) == "":
 					gs.sections.appoint_chief(int(sec["id"]), str(gs.sections.offer_candidates()[0]))
+			# The government's requests about the great powers: answer from our reading.
+			var a: Dictionary = gs.escalation.pending()
+			if not a.is_empty():
+				var est := roundi(float(gs.escalation.state_of(str(a["country_id"]))["estimate"]))
+				gs.escalation.answer("bluff" if est < int(a["shown"]) else ("hiding" if est > int(a["shown"]) else "real"))
 			if day % 7 == 0:
 				_act(gs, tot, accused)
 			if day % 30 == 0 and gs.session.service.money < 60:
@@ -95,6 +100,14 @@ func _run() -> void:
 			if str(r["title"]).contains("has left the country"): tot["fled"] += 1
 		for p in gs.session.actors.plans.values():
 			if p["type"] == "coup_plot" and p["status"] in ["succeeded", "failed"]: tot["home_coups"] += 1
+		var asked := 0
+		var right := 0
+		var found := 0
+		for r in gs.session.knowledge.reports:
+			if str(r.get("stamp", "")) == "URGENT": asked += 1
+			if str(r.get("stamp", "")) == "ASSESSED" and str(r["body"]).contains("bore the service out"): right += 1
+			if str(r.get("stamp", "")) == "HIDDEN": found += 1
+		print("   great powers: asked %d, right %d, hidden found %d" % [asked, right, found])
 		tot["rolled_up"] += rolled
 		tot["broke_months"] += broke
 		tot["dismissals"] += gs.session.agency.dismissals

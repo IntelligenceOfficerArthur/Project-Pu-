@@ -311,8 +311,16 @@ static func country(c: Country) -> Dictionary:
 			for id in traits:
 				var t := Data.get_entry("country_traits", str(id))
 				lines.append("- %s [b]%s.[/b] %s" % ["Strength:" if t.get("kind") == "strength" else "Weakness:", t.get("name", id), t.get("text", "")])
-	elif c.is_superpower:
-		lines.append("One of the two great powers.")
+	if c.is_superpower:
+		if c.id != world.home_country_id:
+			lines.append("One of the two great powers.")
+		if GameState.escalation != null:
+			lines.append("")
+			lines.append("[b]THE GREAT POWERS[/b]")
+			lines.append(GameState.escalation.text())
+			if GameState.debug_reveal:
+				var st: Dictionary = GameState.escalation.state_of(c.id)
+				lines.append("[color=%s]DEBUG: real %d, shown %d, estimate %.1f, taboo %d[/color]" % [DEBUG_COLOR, int(st["real"]), int(st["shown"]), float(st["estimate"]), int(st["taboo"])])
 	var peoples := country_peoples(c)
 	if peoples != "":
 		lines.append("")

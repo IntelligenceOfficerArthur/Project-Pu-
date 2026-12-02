@@ -77,6 +77,11 @@ var listening_posts: Dictionary = {}
 ## Evidence of people's secrets: character id -> [{kind, level, tick, true, what}].
 ## level: "allegation" (word of mouth) or "document" (photographs, recordings).
 var evidence: Dictionary = {}
+## The great powers on the escalation ladder (EscalationSystem): country id ->
+## {real, shown, estimate, taboo, found, asked}.
+var escalation: Dictionary = {}
+## The government's pending request for an assessment, or {}.
+var assessment: Dictionary = {}
 
 
 func new_case_id() -> int:
@@ -161,6 +166,7 @@ func to_dict() -> Dictionary:
 		"captives": captives.duplicate(true), "held_abroad": held_abroad.duplicate(true),
 		"operations": operations.duplicate(true), "next_operation_id": _next_operation_id,
 		"listening_posts": listening_posts.duplicate(), "evidence": evidence.duplicate(true),
+		"escalation": escalation.duplicate(true), "assessment": assessment.duplicate(true),
 	}
 
 
@@ -252,6 +258,11 @@ func load_dict(data: Dictionary) -> void:
 		for item in ev[key]:
 			items.append(_ints(item, ["tick"]))
 		evidence[str(key)] = items
+	escalation.clear()
+	var es: Dictionary = data.get("escalation", {})
+	for key in es:
+		escalation[str(key)] = _ints(es[key], ["real", "shown", "taboo", "found", "asked", "bluff"])
+	assessment = _ints(data.get("assessment", {}), ["shown", "real", "report_id", "deadline"])
 	buried.clear()
 	var b: Dictionary = data.get("buried", {})
 	for key in b:

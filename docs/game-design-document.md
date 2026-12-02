@@ -1135,3 +1135,18 @@ are genuine, in one 50%.
 Balance (10 worlds x 5 years): innocent people accused fell from 18 to 9 (guilty 9); no
 Director dismissed. The remaining false accusations are mostly ambitious officials lobbying
 for promotion, which looks like intrigue.
+
+## 18. The world map (built)
+`tools/build_world_map.py` builds the game's fixed world (the hybrid world of section 3.1):
+
+| Continent | Peoples (naming style) |
+| --- | --- |
+| The Occident (north-west) | Albrians (anglo; western superpower heartland), Calderians (anglo), Valerians and Lusians (franco), Hallanders and Norrlanders (germanic) |
+| The Great Plain (north-east, the largest) | Rusovians (slavic; eastern superpower heartland), Dravians and Polinians (slavic), Varnians (balkan), Teutans (germanic), Kazars (sarric) |
+| The Middle Lands (centre-south) | Aquians (balkan), Jazari and Amaziri (sarric) |
+| Kwenda (south-west) | Kwe, Mbaru, Ndari (kwendan) |
+| The Eastern Isles (south-east) | Sindari (sarric), Malu (kwendan), Ostrans (franco) |
+
+110 provinces with names in their people's style; peoples' homelands overlap at their edges,
+so minorities arise where history draws borders across them. Each game's history still decides
+the states, borders, regimes, superpowers' names and everything else.

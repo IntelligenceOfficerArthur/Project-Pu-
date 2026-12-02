@@ -1,5 +1,13 @@
 # Making the World Map — Tools
 
+**The world map now exists:** `tools/build_world_map.py` builds it (fixed seed 1949, so the same
+map every time): 5 continents (the Occident, the Great Plain, the Middle Lands, Kwenda, the
+Eastern Isles), 110 provinces with names, 19 peoples with their homelands, and the heartlands of
+the two superpowers (the Albrians in the west of the Occident, the Rusovians across the Great
+Plain). Edit the `CONTINENTS` and `PEOPLES` lists in the script and rerun it to reshape the world,
+or edit names directly in `assets/map/map.json`. Azgaar (below) remains an option for a hand-drawn
+replacement later.
+
 **Decision: a hybrid world.** The map, its provinces and its peoples are made by hand once;
 the history, politics and people are generated each game (see the design document §3.1).
 The map is made in **Azgaar's Fantasy Map Generator** and converted with

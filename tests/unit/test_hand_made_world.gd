@@ -58,10 +58,10 @@ func test_the_map_file_can_carry_peoples_names_and_anchors() -> void:
 	DirAccess.remove_absolute(path)
 
 
-func test_the_placeholder_map_is_not_hand_made() -> void:
+func test_the_world_map_is_hand_made() -> void:
 	var map := MapData.load_from()
-	assert_false(map.has_authored_peoples())
-	assert_true(map.anchors.is_empty())
+	assert_true(map.has_authored_peoples(), "the world map names its peoples")
+	assert_true(map.anchors.has("western_superpower") and map.anchors.has("eastern_superpower"), "and the superpowers' heartlands")
 
 
 func test_provinces_keep_their_names_and_peoples() -> void:

@@ -7,10 +7,13 @@ extends Control
 
 const HEIGHTMAP := preload("res://assets/map/heightmap.png")
 const COUNTRY_IDS := preload("res://assets/map/countries.png")
+const TERRAIN := preload("res://assets/map/terrain.png")
 const SHADER := preload("res://ui/world_map/world_map.gdshader")
 
 ## World size of the map plane (2:1, like the images).
 const PLANE_SIZE := Vector2(8.0, 4.0)
+## Province numbers are stored in two colour channels (red + 256 x green).
+const MAX_PROVINCES := 1024
 const CAMERA_PITCH_DEGREES := 58.0
 const MIN_DISTANCE := 0.35
 const MAX_DISTANCE := 7.5
@@ -18,7 +21,7 @@ const UNREST_STABILITY := 35
 const LABEL_FONT_SIZE := 64
 const LABEL_COLOR := Color(0.06, 0.06, 0.07, 0.78)
 
-enum Mode { POLITICAL, BLOCS, STABILITY, PEOPLES }
+enum Mode { POLITICAL, BLOCS, STABILITY, PEOPLES, TERRAIN }
 ## In the Peoples mode, provinces of a minority at or above this oppression are hatched.
 const REPRESSED := 50.0
 
@@ -112,16 +115,18 @@ func _build_world(viewport: SubViewport) -> void:
 	world_env.environment = env
 	viewport.add_child(world_env)
 
-	_palette_image = Image.create(256, 1, false, Image.FORMAT_RGBA8)
+	_palette_image = Image.create(MAX_PROVINCES, 1, false, Image.FORMAT_RGBA8)
 	_palette_texture = ImageTexture.create_from_image(_palette_image)
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	_material.set_shader_parameter("heightmap", HEIGHTMAP)
 	_material.set_shader_parameter("country_ids", COUNTRY_IDS)
+	_material.set_shader_parameter("terrain_tex", TERRAIN)
 	_material.set_shader_parameter("palette", _palette_texture)
-	_owners_image = Image.create(256, 1, false, Image.FORMAT_RGBA8)
+	_owners_image = Image.create(MAX_PROVINCES, 1, false, Image.FORMAT_RGBA8)
 	for index in _country_by_index:
-		_owners_image.set_pixel(index, 0, Color(_owner_number[_country_by_index[index].id] / 255.0, 0, 0, 1))
+		var n: int = _owner_number[_country_by_index[index].id]
+		_owners_image.set_pixel(index, 0, Color8(n % 256, n / 256, 0, 255))
 	_owners_texture = ImageTexture.create_from_image(_owners_image)
 	_material.set_shader_parameter("owners", _owners_texture)
 	_material.set_shader_parameter("map_size", Vector2(_id_image.get_width(), _id_image.get_height()))
@@ -219,6 +224,8 @@ func _refresh_palette() -> void:
 		if _mode == Mode.PEOPLES and history != null:
 			col = _people_color(str(history.provinces[index]["people"]))
 			col.a = 1.0 if _is_repressed(index) else 0.0
+		elif _mode == Mode.TERRAIN:
+			col = Color(0, 0, 0, 0)
 		else:
 			col = _country_color(c)
 			col.a = 1.0 if c.stability < UNREST_STABILITY else 0.0
@@ -226,6 +233,8 @@ func _refresh_palette() -> void:
 	_palette_texture.update(_palette_image)
 	if _mode == Mode.PEOPLES:
 		_legend.text = "Peoples: each colour a people  ·  Red hatching = a repressed minority"
+	elif _mode == Mode.TERRAIN:
+		_legend.text = "Terrain: lowlands green, hills brown, mountains grey and white"
 	else:
 		_legend.text = ["Political map", "Blocs: blue = Western, red = Eastern, grey = Non-aligned",
 				"Stability: red = unstable, green = stable"][_mode] + "  ·  Red hatching = unrest"
@@ -260,11 +269,12 @@ func _country_color(c: Country) -> Color:
 			# the map never consumes the game's random numbers.
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(c.id + str(GameState.session.seed_value))
-			return Color.from_hsv(rng.randf(), rng.randf_range(0.28, 0.45), rng.randf_range(0.72, 0.86))
+			return Color.from_hsv(rng.randf(), rng.randf_range(0.42, 0.62), rng.randf_range(0.66, 0.86))
 
 
 func _set_mode(mode: int) -> void:
 	_mode = mode
+	_material.set_shader_parameter("terrain_mode", mode == Mode.TERRAIN)
 	_refresh_palette()
 
 
@@ -336,7 +346,8 @@ func _index_at(screen_pos: Vector2) -> int:
 		return 0
 	var px := int(uv.x * _id_image.get_width())
 	var py := int(uv.y * _id_image.get_height())
-	return int(round(_id_image.get_pixel(px, py).r * 255.0))
+	var c := _id_image.get_pixel(px, py)
+	return int(round(c.r * 255.0)) + 256 * int(round(c.g * 255.0))
 
 
 func _owner_at(index: int) -> int:
@@ -371,7 +382,7 @@ func _build_overlay() -> void:
 		_speed_buttons.append(_make_button(row, ">".repeat(i), GameState.set_speed.bind(i)))
 	_resources_label = Label.new()
 	_resources_label.add_theme_color_override("font_color", Palette.INK)
-	_resources_label.add_theme_font_size_override("font_size", 13)
+	_resources_label.add_theme_font_size_override("font_size", 12)
 	_resources_label.clip_text = true
 	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -380,6 +391,7 @@ func _build_overlay() -> void:
 	_make_button(row, "Blocs", _set_mode.bind(Mode.BLOCS))
 	_make_button(row, "Stability", _set_mode.bind(Mode.STABILITY))
 	_make_button(row, "Peoples", _set_mode.bind(Mode.PEOPLES))
+	_make_button(row, "Terrain", _set_mode.bind(Mode.TERRAIN))
 	_make_button(row, "Directive", _toggle_directive)
 	_make_button(row, "Desk", func() -> void: get_tree().change_scene_to_file(PhaseManager.DESK_SCENE))
 	_make_button(row, "Save", func() -> void: GameState.save_game())
@@ -460,6 +472,7 @@ func _paper_style() -> StyleBoxFlat:
 func _make_button(parent: Node, text: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
+	button.add_theme_font_size_override("font_size", 13)
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	return button

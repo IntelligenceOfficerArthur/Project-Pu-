@@ -1,2360 +1,10802 @@
 {
  "placeholder": false,
- "source": "tools/build_world_map.py",
- "seed": 1949,
+ "source": "azgaar",
+ "source_name": "Scipionia",
  "width": 4096,
  "height": 2048,
- "land_fraction": 0.4367,
+ "land_fraction": 0.4473,
  "continents": [
   {
    "id": 0,
-   "name": "the Occident",
    "label": [
-    0.1878,
-    0.2648
+    0.665,
+    0.5298
    ],
-   "area": 0.1488
+   "area": 0.5204
   },
   {
    "id": 1,
-   "name": "the Great Plain",
    "label": [
-    0.6546,
-    0.2439
+    0.2619,
+    0.4807
    ],
-   "area": 0.4824
-  },
-  {
-   "id": 2,
-   "name": "the Middle Lands",
-   "label": [
-    0.4701,
-    0.5841
-   ],
-   "area": 0.1302
-  },
-  {
-   "id": 3,
-   "name": "Kwenda",
-   "label": [
-    0.4431,
-    0.7737
-   ],
-   "area": 0.1214
-  },
-  {
-   "id": 4,
-   "name": "the Eastern Isles",
-   "label": [
-    0.8427,
-    0.7507
-   ],
-   "area": 0.1171
+   "area": 0.4796
   }
  ],
  "peoples": [
   {
-   "id": "albrians",
-   "name": "the Albrians",
-   "adjective": "Albrian",
+   "id": "inuk",
+   "name": "the Inuks",
+   "adjective": "Inuk",
+   "culture": "germanic"
+  },
+  {
+   "id": "gaelan",
+   "name": "the Gaelans",
+   "adjective": "Gaelan",
    "culture": "anglo"
   },
   {
-   "id": "calderians",
-   "name": "the Calderians",
-   "adjective": "Calderian",
+   "id": "guantzu",
+   "name": "the Guantzus",
+   "adjective": "Guantzu",
+   "culture": "sinic"
+  },
+  {
+   "id": "abyssini",
+   "name": "the Abyssini",
+   "adjective": "Abyssini",
+   "culture": "balkan"
+  },
+  {
+   "id": "turhan",
+   "name": "the Turhans",
+   "adjective": "Turhan",
+   "culture": "slavic"
+  },
+  {
+   "id": "luari",
+   "name": "the Luari",
+   "adjective": "Luari",
+   "culture": "franco"
+  },
+  {
+   "id": "astellian",
+   "name": "the Astellians",
+   "adjective": "Astellian",
+   "culture": "franco"
+  },
+  {
+   "id": "navahan",
+   "name": "the Navahans",
+   "adjective": "Navahan",
+   "culture": "malay"
+  },
+  {
+   "id": "elladan",
+   "name": "the Elladans",
+   "adjective": "Elladan",
+   "culture": "balkan"
+  },
+  {
+   "id": "wildlands",
+   "name": "the Wildlands",
+   "adjective": "Wildlands",
    "culture": "anglo"
   },
   {
-   "id": "valerians",
-   "name": "the Valerians",
-   "adjective": "Valerian",
-   "culture": "franco"
+   "id": "angshire",
+   "name": "the Angshires",
+   "adjective": "Angshire",
+   "culture": "anglo"
   },
   {
-   "id": "lusians",
-   "name": "the Lusians",
-   "adjective": "Lusian",
-   "culture": "franco"
-  },
-  {
-   "id": "hallanders",
-   "name": "the Hallanders",
-   "adjective": "Hallish",
-   "culture": "germanic"
-  },
-  {
-   "id": "norrlanders",
-   "name": "the Norrlanders",
-   "adjective": "Norrish",
-   "culture": "germanic"
-  },
-  {
-   "id": "rusovians",
-   "name": "the Rusovians",
-   "adjective": "Rusovian",
-   "culture": "slavic"
-  },
-  {
-   "id": "dravians",
-   "name": "the Dravians",
-   "adjective": "Dravian",
-   "culture": "slavic"
-  },
-  {
-   "id": "polinians",
-   "name": "the Polinians",
-   "adjective": "Polinian",
-   "culture": "slavic"
-  },
-  {
-   "id": "varnians",
-   "name": "the Varnians",
-   "adjective": "Varnian",
+   "id": "litvan",
+   "name": "the Litvans",
+   "adjective": "Litvan",
    "culture": "balkan"
   },
   {
-   "id": "teutans",
-   "name": "the Teutans",
-   "adjective": "Teutan",
-   "culture": "germanic"
-  },
-  {
-   "id": "kazars",
-   "name": "the Kazars",
-   "adjective": "Kazar",
+   "id": "tehrani",
+   "name": "the Tehrani",
+   "adjective": "Tehrani",
    "culture": "sarric"
   },
   {
-   "id": "sindari",
-   "name": "the Sindari",
-   "adjective": "Sindari",
-   "culture": "sarric"
-  },
-  {
-   "id": "aquians",
-   "name": "the Aquians",
-   "adjective": "Aquian",
+   "id": "vengrian",
+   "name": "the Vengrians",
+   "adjective": "Vengrian",
    "culture": "balkan"
   },
   {
-   "id": "jazari",
-   "name": "the Jazari",
-   "adjective": "Jazari",
-   "culture": "sarric"
+   "id": "rucian",
+   "name": "the Rucians",
+   "adjective": "Rucian",
+   "culture": "slavic"
   },
   {
-   "id": "amaziri",
-   "name": "the Amaziri",
-   "adjective": "Amaziri",
-   "culture": "sarric"
+   "id": "raskan",
+   "name": "the Raskans",
+   "adjective": "Raskan",
+   "culture": "slavic"
   },
   {
-   "id": "kwe",
-   "name": "the Kwe",
-   "adjective": "Kwe",
+   "id": "ulus",
+   "name": "the Ulus",
+   "adjective": "Ulus",
+   "culture": "sinic"
+  },
+  {
+   "id": "batavan",
+   "name": "the Batavans",
+   "adjective": "Batavan",
+   "culture": "germanic"
+  },
+  {
+   "id": "zulandi",
+   "name": "the Zulandi",
+   "adjective": "Zulandi",
    "culture": "kwendan"
   },
   {
-   "id": "mbaru",
-   "name": "the Mbaru",
-   "adjective": "Mbaru",
-   "culture": "kwendan"
+   "id": "romian",
+   "name": "the Romians",
+   "adjective": "Romian",
+   "culture": "franco"
   },
   {
-   "id": "ndari",
-   "name": "the Ndari",
-   "adjective": "Ndari",
-   "culture": "kwendan"
+   "id": "tibalaya",
+   "name": "the Tibalayas",
+   "adjective": "Tibalaya",
+   "culture": "sinic"
   },
   {
-   "id": "malu",
-   "name": "the Malu",
-   "adjective": "Malu",
-   "culture": "kwendan"
+   "id": "sanskara",
+   "name": "the Sanskaras",
+   "adjective": "Sanskara",
+   "culture": "indic"
   },
   {
-   "id": "ostrans",
-   "name": "the Ostrans",
-   "adjective": "Ostran",
+   "id": "portuzian",
+   "name": "the Portuzians",
+   "adjective": "Portuzian",
    "culture": "franco"
   }
  ],
  "anchors": {
   "western_superpower": [
    1,
+   2,
+   3,
    4,
    5,
    6,
    7,
+   8,
+   9,
    10,
-   14
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   22,
+   23,
+   24,
+   25,
+   26,
+   28,
+   30,
+   31,
+   33,
+   36,
+   38,
+   39,
+   40,
+   41,
+   44,
+   46,
+   48,
+   52,
+   54,
+   57,
+   59,
+   68,
+   81,
+   87
   ],
   "eastern_superpower": [
-   59,
-   63,
-   68,
-   69,
-   71,
-   73,
-   74,
-   76,
-   80,
-   81,
-   82,
-   85,
-   86,
-   90,
-   92,
-   94,
-   96,
-   97,
-   100,
-   101,
-   104,
-   107,
-   110,
-   111
+   348,
+   362,
+   364,
+   371,
+   383,
+   386,
+   387,
+   389,
+   392,
+   394,
+   400,
+   407,
+   410,
+   413,
+   415,
+   417,
+   418,
+   422,
+   423,
+   425,
+   426,
+   427,
+   428,
+   429,
+   430,
+   432,
+   434,
+   436,
+   439,
+   441,
+   446,
+   448,
+   452,
+   460,
+   461,
+   463,
+   465,
+   466,
+   467,
+   469,
+   474,
+   476,
+   477,
+   479,
+   482,
+   483,
+   490,
+   491,
+   495,
+   496,
+   498,
+   502,
+   503
   ]
  },
  "regions": [
   {
    "index": 1,
-   "name": "Lanby",
-   "people": "calderians",
-   "continent": 0,
+   "name": "Kangip Nunaataaq",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.0518,
-    0.2363
+    0.0049,
+    0.5332
    ],
-   "label_radius": 0.0215,
-   "area": 0.01435,
+   "label_radius": 0.002,
+   "area": 0.000284,
    "neighbours": [
-    3,
-    4
-   ],
-   "coastal": true
-  },
-  {
-   "index": 2,
-   "name": "Marac",
-   "people": "valerians",
-   "continent": 0,
-   "label": [
-    0.0713,
-    0.4121
-   ],
-   "label_radius": 0.0137,
-   "area": 0.00466,
-   "neighbours": [
-    3
-   ],
-   "coastal": true
-  },
-  {
-   "index": 3,
-   "name": "Serano",
-   "people": "valerians",
-   "continent": 0,
-   "label": [
-    0.0947,
-    0.3574
-   ],
-   "label_radius": 0.0293,
-   "area": 0.01218,
-   "neighbours": [
-    1,
-    2,
-    4,
-    5
-   ],
-   "coastal": true
-  },
-  {
-   "index": 4,
-   "name": "Stanton",
-   "people": "albrians",
-   "continent": 0,
-   "label": [
-    0.1104,
-    0.2871
-   ],
-   "label_radius": 0.0156,
-   "area": 0.00806,
-   "neighbours": [
-    1,
-    3,
-    5,
-    6,
-    7
-   ],
-   "coastal": true
-  },
-  {
-   "index": 5,
-   "name": "Brookbury",
-   "people": "albrians",
-   "continent": 0,
-   "label": [
-    0.1455,
-    0.3379
-   ],
-   "label_radius": 0.0195,
-   "area": 0.01222,
-   "neighbours": [
-    3,
-    4,
     7,
     8
    ],
    "coastal": true
   },
   {
-   "index": 6,
-   "name": "Wickchester",
-   "people": "albrians",
-   "continent": 0,
+   "index": 2,
+   "name": "Nunataaq",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.1631,
-    0.2129
+    0.022,
+    0.5039
    ],
-   "label_radius": 0.0273,
-   "area": 0.01074,
+   "label_radius": 0.0039,
+   "area": 0.000312,
    "neighbours": [
-    4,
-    7,
-    10
+    7
    ],
    "coastal": true
   },
   {
-   "index": 7,
-   "name": "Aldfield",
-   "people": "albrians",
-   "continent": 0,
+   "index": 3,
+   "name": "Sarip Nunaa",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.1826,
-    0.2793
+    0.0203,
+    0.6997
    ],
-   "label_radius": 0.0215,
-   "area": 0.01153,
+   "label_radius": 0.002,
+   "area": 3.5e-05,
+   "neighbours": [
+    6
+   ],
+   "coastal": true
+  },
+  {
+   "index": 4,
+   "name": "Kanep Nunaa",
+   "people": "inuk",
+   "continent": 1,
+   "label": [
+    0.0127,
+    0.6211
+   ],
+   "label_radius": 0.0117,
+   "area": 0.004154,
+   "neighbours": [
+    5,
+    8,
+    10,
+    18
+   ],
+   "coastal": true
+  },
+  {
+   "index": 5,
+   "name": "Qungap Nunaat",
+   "people": "inuk",
+   "continent": 1,
+   "label": [
+    0.02,
+    0.6479
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001145,
    "neighbours": [
     4,
-    5,
     6,
-    8,
-    9,
     10,
     11
    ],
    "coastal": true
   },
   {
-   "index": 8,
-   "name": "Verelle",
-   "people": "lusians",
-   "continent": 0,
+   "index": 6,
+   "name": "Nunaat Qaqortoq",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.1924,
-    0.4082
+    0.0303,
+    0.687
    ],
-   "label_radius": 0.0117,
-   "area": 0.00379,
+   "label_radius": 0.0059,
+   "area": 0.00065,
    "neighbours": [
+    3,
     5,
-    7,
+    11
+   ],
+   "coastal": true
+  },
+  {
+   "index": 7,
+   "name": "Kangip Nunaa",
+   "people": "inuk",
+   "continent": 1,
+   "label": [
+    0.0332,
+    0.5107
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000914,
+   "neighbours": [
+    1,
+    2,
+    9
+   ],
+   "coastal": true
+  },
+  {
+   "index": 8,
+   "name": "Ingap Nunaa",
+   "people": "inuk",
+   "continent": 1,
+   "label": [
+    0.0403,
+    0.5762
+   ],
+   "label_radius": 0.0176,
+   "area": 0.006636,
+   "neighbours": [
+    1,
+    4,
     9,
-    13
+    12,
+    18
    ],
    "coastal": true
   },
   {
    "index": 9,
-   "name": "Ostvik",
-   "people": "hallanders",
-   "continent": 0,
+   "name": "Sarvut",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2256,
-    0.3418
+    0.0439,
+    0.5205
    ],
-   "label_radius": 0.0234,
-   "area": 0.00909,
+   "label_radius": 0.0039,
+   "area": 0.000287,
    "neighbours": [
     7,
     8,
-    11,
-    13,
-    18
+    12
    ],
    "coastal": true
   },
   {
    "index": 10,
-   "name": "Wesham",
-   "people": "albrians",
-   "continent": 0,
+   "name": "Kianap Nunaat",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2275,
-    0.1973
+    0.0483,
+    0.6572
    ],
-   "label_radius": 0.0254,
-   "area": 0.01195,
+   "label_radius": 0.0098,
+   "area": 0.001691,
    "neighbours": [
-    6,
-    7,
+    4,
+    5,
     11,
-    12,
-    14
+    18
    ],
    "coastal": true
   },
   {
    "index": 11,
-   "name": "Hohendorf",
-   "people": "hallanders",
-   "continent": 0,
+   "name": "Anunip Nunaa",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2275,
-    0.2715
+    0.0391,
+    0.6772
    ],
-   "label_radius": 0.0137,
-   "area": 0.00531,
+   "label_radius": 0.0039,
+   "area": 0.000414,
    "neighbours": [
-    7,
-    9,
+    5,
+    6,
     10,
-    14,
-    16,
-    18
+    15
    ],
-   "coastal": false
+   "coastal": true
   },
   {
    "index": 12,
-   "name": "Linau",
-   "people": "norrlanders",
-   "continent": 0,
+   "name": "Kiviuqvut",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2529,
-    0.1074
+    0.0554,
+    0.5117
    ],
-   "label_radius": 0.0117,
-   "area": 0.00308,
+   "label_radius": 0.0078,
+   "area": 0.00158,
    "neighbours": [
-    10,
-    14,
-    17
+    8,
+    9,
+    13,
+    18,
+    25
    ],
    "coastal": true
   },
   {
    "index": 13,
-   "name": "Rossais",
-   "people": "lusians",
-   "continent": 0,
+   "name": "Nunaa Utoqqaq",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2549,
-    0.3887
+    0.063,
+    0.5312
    ],
-   "label_radius": 0.0117,
-   "area": 0.00378,
+   "label_radius": 0.002,
+   "area": 9.3e-05,
    "neighbours": [
-    8,
-    9,
-    18
+    12,
+    18,
+    25
    ],
-   "coastal": true
+   "coastal": false
   },
   {
    "index": 14,
-   "name": "Saxbury",
-   "people": "albrians",
-   "continent": 0,
+   "name": "Nunaa Unnuartalik",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2627,
-    0.209
+    0.064,
+    0.4062
    ],
-   "label_radius": 0.0137,
-   "area": 0.0058,
+   "label_radius": 0.0059,
+   "area": 0.000362,
    "neighbours": [
-    10,
-    11,
-    12,
-    16,
-    17
+    25
    ],
    "coastal": true
   },
   {
    "index": 15,
-   "name": "Morvár",
-   "people": "aquians",
-   "continent": 2,
+   "name": "Uyaraup Nunaa",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2783,
-    0.5801
+    0.0671,
+    0.6978
    ],
-   "label_radius": 0.0176,
-   "area": 0.0055,
+   "label_radius": 0.0039,
+   "area": 0.000229,
    "neighbours": [
-    19,
-    21,
-    22
+    11,
+    20
    ],
    "coastal": true
   },
   {
    "index": 16,
-   "name": "Nordborg",
-   "people": "hallanders",
-   "continent": 0,
+   "name": "Aapakup Nunaat",
+   "people": "inuk",
+   "continent": 1,
    "label": [
-    0.2627,
-    0.2715
+    0.0732,
+    0.5391
    ],
-   "label_radius": 0.0195,
-   "area": 0.00608,
+   "label_radius": 0.002,
+   "area": 0.000104,
    "neighbours": [
-    11,
-    14,
     18,
-    20
+    25
    ],
    "coastal": true
   },
   {
    "index": 17,
-   "name": "Rheinheim",
-   "people": "norrlanders",
-   "continent": 0,
-   "label": [
-    0.2959,
-    0.0801
-   ],
-   "label_radius": 0.0273,
-   "area": 0.01729,
-   "neighbours": [
-    12,
-    14,
-    24
-   ],
-   "coastal": true
-  },
-  {
-   "index": 18,
-   "name": "Frishafen",
-   "people": "hallanders",
-   "continent": 0,
-   "label": [
-    0.2861,
-    0.3145
-   ],
-   "label_radius": 0.0195,
-   "area": 0.00891,
-   "neighbours": [
-    9,
-    11,
-    13,
-    16,
-    20
-   ],
-   "coastal": true
-  },
-  {
-   "index": 19,
-   "name": "Careşti",
-   "people": "aquians",
-   "continent": 2,
-   "label": [
-    0.3037,
-    0.6699
-   ],
-   "label_radius": 0.0098,
-   "area": 0.00238,
-   "neighbours": [
-    15,
-    22,
-    23
-   ],
-   "coastal": true
-  },
-  {
-   "index": 20,
-   "name": "Svalau",
-   "people": "teutans",
+   "name": "Kaupong Nutaaq",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.3252,
-    0.2715
+    0.0693,
+    0.2192
    ],
-   "label_radius": 0.0195,
-   "area": 0.00801,
+   "label_radius": 0.0039,
+   "area": 0.000381,
    "neighbours": [
-    16,
-    18,
-    24,
-    26
-   ],
-   "coastal": true
-  },
-  {
-   "index": 21,
-   "name": "Vladograd",
-   "people": "aquians",
-   "continent": 2,
-   "label": [
-    0.3213,
-    0.5566
-   ],
-   "label_radius": 0.0215,
-   "area": 0.01012,
-   "neighbours": [
-    15,
-    22,
-    28
-   ],
-   "coastal": true
-  },
-  {
-   "index": 22,
-   "name": "Morac",
-   "people": "aquians",
-   "continent": 2,
-   "label": [
-    0.3193,
-    0.6309
-   ],
-   "label_radius": 0.0195,
-   "area": 0.00752,
-   "neighbours": [
-    15,
-    19,
-    21,
-    23,
-    25,
-    28
-   ],
-   "coastal": false
-  },
-  {
-   "index": 23,
-   "name": "Mosbo",
-   "people": "kwe",
-   "continent": 3,
-   "label": [
-    0.3291,
-    0.709
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01088,
-   "neighbours": [
-    19,
-    22,
-    25,
     27
    ],
    "coastal": true
   },
   {
-   "index": 24,
-   "name": "Doninsk",
-   "people": "polinians",
+   "index": 18,
+   "name": "Nuvup Nunaa",
+   "people": "inuk",
    "continent": 1,
    "label": [
-    0.3525,
-    0.1895
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01205,
-   "neighbours": [
-    17,
-    20,
-    26,
-    30
-   ],
-   "coastal": true
-  },
-  {
-   "index": 25,
-   "name": "Mosville",
-   "people": "kwe",
-   "continent": 3,
-   "label": [
-    0.3584,
-    0.6426
+    0.0693,
+    0.6011
    ],
    "label_radius": 0.0176,
-   "area": 0.00679,
+   "area": 0.007364,
    "neighbours": [
-    22,
-    23,
-    27,
-    28,
-    31,
-    34
-   ],
-   "coastal": false
-  },
-  {
-   "index": 26,
-   "name": "Elbheim",
-   "people": "teutans",
-   "continent": 1,
-   "label": [
-    0.3662,
-    0.2715
-   ],
-   "label_radius": 0.0215,
-   "area": 0.01112,
-   "neighbours": [
+    4,
+    8,
+    10,
+    12,
+    13,
+    16,
     20,
-    24,
-    29,
+    25,
+    26,
     30,
-    32
+    33
    ],
    "coastal": true
   },
   {
-   "index": 27,
-   "name": "Kisani",
-   "people": "kwe",
-   "continent": 3,
+   "index": 19,
+   "name": "Kaupong",
+   "people": "guantzu",
+   "continent": 1,
    "label": [
-    0.374,
-    0.7363
+    0.0813,
+    0.3091
    ],
-   "label_radius": 0.0293,
-   "area": 0.01718,
+   "label_radius": 0.0078,
+   "area": 0.00152,
    "neighbours": [
     23,
-    25,
-    33,
-    34
+    24
    ],
    "coastal": true
   },
   {
-   "index": 28,
-   "name": "Ostrovo",
-   "people": "aquians",
-   "continent": 2,
-   "label": [
-    0.376,
-    0.541
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01253,
-   "neighbours": [
-    21,
-    22,
-    25,
-    31,
-    35
-   ],
-   "coastal": true
-  },
-  {
-   "index": 29,
-   "name": "Elbvik",
-   "people": "teutans",
+   "index": 20,
+   "name": "Aapakukvut",
+   "people": "inuk",
    "continent": 1,
    "label": [
-    0.3896,
-    0.3457
+    0.0854,
+    0.6812
    ],
-   "label_radius": 0.0293,
-   "area": 0.01369,
+   "label_radius": 0.0078,
+   "area": 0.001085,
    "neighbours": [
-    26,
-    32,
-    41
+    15,
+    18,
+    33
    ],
    "coastal": true
   },
   {
-   "index": 30,
-   "name": "Donovo",
-   "people": "polinians",
+   "index": 21,
+   "name": "Tyrdoo",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.3975,
-    0.1855
+    0.0649,
+    0.2012
    ],
-   "label_radius": 0.0137,
-   "area": 0.00724,
+   "label_radius": 0.002,
+   "area": 6.2e-05,
+   "neighbours": [
+    27
+   ],
+   "coastal": true
+  },
+  {
+   "index": 22,
+   "name": "Benaneasker",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.0874,
+    0.2563
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00038,
    "neighbours": [
     24,
-    26,
-    32,
-    36,
-    39
+    27
    ],
    "coastal": true
   },
   {
-   "index": 31,
-   "name": "Nurabad",
-   "people": "jazari",
-   "continent": 2,
-   "label": [
-    0.417,
-    0.5996
-   ],
-   "label_radius": 0.0176,
-   "area": 0.00726,
-   "neighbours": [
-    25,
-    28,
-    34,
-    35,
-    40
-   ],
-   "coastal": false
-  },
-  {
-   "index": 32,
-   "name": "Uralov",
-   "people": "dravians",
+   "index": 23,
+   "name": "Yuemei",
+   "people": "guantzu",
    "continent": 1,
    "label": [
-    0.4131,
-    0.2871
+    0.0879,
+    0.3945
    ],
-   "label_radius": 0.0176,
-   "area": 0.00827,
+   "label_radius": 0.0156,
+   "area": 0.004581,
    "neighbours": [
-    26,
-    29,
-    30,
-    36,
-    41
-   ],
-   "coastal": false
-  },
-  {
-   "index": 33,
-   "name": "Ndovusa",
-   "people": "mbaru",
-   "continent": 3,
-   "label": [
-    0.4268,
-    0.7441
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01231,
-   "neighbours": [
-    27,
-    34,
-    37,
+    19,
+    24,
+    25,
     42
    ],
    "coastal": true
   },
   {
-   "index": 34,
-   "name": "Kasville",
-   "people": "kwe",
-   "continent": 3,
+   "index": 24,
+   "name": "Kilduncan Deas",
+   "people": "guantzu",
+   "continent": 1,
    "label": [
-    0.4229,
-    0.6621
+    0.0896,
+    0.3462
    ],
-   "label_radius": 0.0156,
-   "area": 0.01093,
+   "label_radius": 0.0137,
+   "area": 0.004537,
    "neighbours": [
-    25,
+    19,
+    22,
+    23,
     27,
-    31,
-    33,
-    40,
-    42,
-    43,
-    51
+    42
    ],
    "coastal": true
   },
   {
-   "index": 35,
-   "name": "Jazshahr",
-   "people": "jazari",
-   "continent": 2,
+   "index": 25,
+   "name": "Longuk",
+   "people": "guantzu",
+   "continent": 1,
    "label": [
-    0.4385,
-    0.5449
+    0.1006,
+    0.4829
    ],
-   "label_radius": 0.0234,
-   "area": 0.01031,
+   "label_radius": 0.0352,
+   "area": 0.021886,
+   "neighbours": [
+    12,
+    13,
+    14,
+    16,
+    18,
+    23,
+    29,
+    30,
+    42,
+    54,
+    58
+   ],
+   "coastal": true
+  },
+  {
+   "index": 26,
+   "name": "Tikaanivut",
+   "people": "inuk",
+   "continent": 1,
+   "label": [
+    0.1028,
+    0.5879
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001993,
+   "neighbours": [
+    18,
+    33
+   ],
+   "coastal": true
+  },
+  {
+   "index": 27,
+   "name": "Kilnafinnoge",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1033,
+    0.2358
+   ],
+   "label_radius": 0.0117,
+   "area": 0.0033,
+   "neighbours": [
+    17,
+    21,
+    22,
+    24,
+    32,
+    34,
+    35,
+    42,
+    50
+   ],
+   "coastal": true
+  },
+  {
+   "index": 28,
+   "name": "Adi Iyoas",
+   "people": "abyssini",
+   "continent": 1,
+   "label": [
+    0.1128,
+    0.7935
+   ],
+   "label_radius": 0.002,
+   "area": 2.9e-05,
+   "neighbours": [
+    31
+   ],
+   "coastal": true
+  },
+  {
+   "index": 29,
+   "name": "Bonyakdala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.1157,
+    0.4058
+   ],
+   "label_radius": 0.002,
+   "area": 3.2e-05,
+   "neighbours": [
+    25,
+    42
+   ],
+   "coastal": false
+  },
+  {
+   "index": 30,
+   "name": "Kamfaipong",
+   "people": "guantzu",
+   "continent": 1,
+   "label": [
+    0.116,
+    0.5596
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000324,
+   "neighbours": [
+    18,
+    25,
+    33,
+    54
+   ],
+   "coastal": false
+  },
+  {
+   "index": 31,
+   "name": "Kaydinber",
+   "people": "abyssini",
+   "continent": 1,
+   "label": [
+    0.1279,
+    0.752
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000364,
    "neighbours": [
     28,
-    31,
     40
    ],
    "coastal": true
   },
   {
-   "index": 36,
-   "name": "Dravsk",
-   "people": "dravians",
+   "index": 32,
+   "name": "Kildonough",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.4385,
-    0.2285
+    0.1184,
+    0.2856
    ],
-   "label_radius": 0.0332,
-   "area": 0.01853,
+   "label_radius": 0.0039,
+   "area": 0.000265,
    "neighbours": [
-    30,
-    32,
-    39,
-    41,
-    45,
-    50,
-    53
+    27,
+    34,
+    42
    ],
    "coastal": false
   },
   {
-   "index": 37,
-   "name": "Burusa",
-   "people": "ndari",
-   "continent": 3,
+   "index": 33,
+   "name": "Tarajorfik",
+   "people": "abyssini",
+   "continent": 1,
    "label": [
-    0.4502,
-    0.8418
+    0.1277,
+    0.6226
    ],
    "label_radius": 0.0176,
-   "area": 0.00787,
+   "area": 0.009734,
+   "neighbours": [
+    18,
+    20,
+    26,
+    30,
+    36,
+    38,
+    39,
+    44,
+    46,
+    48,
+    52,
+    54,
+    59
+   ],
+   "coastal": true
+  },
+  {
+   "index": 34,
+   "name": "Kilach",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1243,
+    0.2769
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001275,
+   "neighbours": [
+    27,
+    32,
+    35,
+    37,
+    42,
+    43
+   ],
+   "coastal": false
+  },
+  {
+   "index": 35,
+   "name": "Lisnoe",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1223,
+    0.2466
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000429,
+   "neighbours": [
+    27,
+    34,
+    37
+   ],
+   "coastal": true
+  },
+  {
+   "index": 36,
+   "name": "Baediya",
+   "people": "abyssini",
+   "continent": 1,
+   "label": [
+    0.124,
+    0.7065
+   ],
+   "label_radius": 0.002,
+   "area": 5.6e-05,
    "neighbours": [
     33,
-    38,
-    42,
-    44
+    40
+   ],
+   "coastal": true
+  },
+  {
+   "index": 37,
+   "name": "Glenbehy",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1328,
+    0.2744
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000394,
+   "neighbours": [
+    34,
+    35,
+    43
    ],
    "coastal": true
   },
   {
    "index": 38,
-   "name": "Kisola",
-   "people": "ndari",
-   "continent": 3,
+   "name": "Warka Irsha",
+   "people": "abyssini",
+   "continent": 1,
    "label": [
-    0.4619,
-    0.9395
+    0.1345,
+    0.6826
    ],
-   "label_radius": 0.0195,
-   "area": 0.00725,
+   "label_radius": 0.0117,
+   "area": 0.00213,
    "neighbours": [
-    37,
-    44,
+    33,
+    40,
     48
    ],
    "coastal": true
   },
   {
    "index": 39,
-   "name": "Plesets",
-   "people": "polinians",
+   "name": "Shingyik",
+   "people": "guantzu",
    "continent": 1,
    "label": [
-    0.4502,
-    0.1426
+    0.1318,
+    0.5791
    ],
-   "label_radius": 0.0215,
-   "area": 0.00979,
+   "label_radius": 0.002,
+   "area": 1.9e-05,
    "neighbours": [
-    30,
-    36,
-    45
+    33,
+    54
    ],
-   "coastal": true
+   "coastal": false
   },
   {
    "index": 40,
-   "name": "Ardiya",
-   "people": "jazari",
-   "continent": 2,
-   "label": [
-    0.4736,
-    0.5801
-   ],
-   "label_radius": 0.0234,
-   "area": 0.01058,
-   "neighbours": [
-    31,
-    34,
-    35,
-    43,
-    49
-   ],
-   "coastal": true
-  },
-  {
-   "index": 41,
-   "name": "Drinograd",
-   "people": "varnians",
+   "name": "Zigba Mishig",
+   "people": "abyssini",
    "continent": 1,
    "label": [
-    0.4736,
-    0.3301
+    0.137,
+    0.7314
    ],
-   "label_radius": 0.0273,
-   "area": 0.0169,
+   "label_radius": 0.0078,
+   "area": 0.00122,
    "neighbours": [
-    29,
-    32,
+    31,
     36,
-    53
-   ],
-   "coastal": true
-  },
-  {
-   "index": 42,
-   "name": "Kasani",
-   "people": "mbaru",
-   "continent": 3,
-   "label": [
-    0.4756,
-    0.7832
-   ],
-   "label_radius": 0.0273,
-   "area": 0.01312,
-   "neighbours": [
-    33,
-    34,
-    37,
-    44,
-    46,
-    51
-   ],
-   "coastal": false
-  },
-  {
-   "index": 43,
-   "name": "Tamah",
-   "people": "jazari",
-   "continent": 2,
-   "label": [
-    0.4893,
-    0.6387
-   ],
-   "label_radius": 0.0195,
-   "area": 0.00877,
-   "neighbours": [
-    34,
-    40,
-    47,
-    49,
-    51,
-    52
-   ],
-   "coastal": false
-  },
-  {
-   "index": 44,
-   "name": "Bomola",
-   "people": "ndari",
-   "continent": 3,
-   "label": [
-    0.4932,
-    0.8848
-   ],
-   "label_radius": 0.0254,
-   "area": 0.00997,
-   "neighbours": [
-    37,
     38,
-    42,
-    46,
     48
    ],
    "coastal": true
   },
   {
-   "index": 45,
-   "name": "Yuggrad",
-   "people": "dravians",
+   "index": 41,
+   "name": "Shubar Eli",
+   "people": "turhan",
    "continent": 1,
    "label": [
-    0.501,
-    0.1621
+    0.1358,
+    0.4583
    ],
-   "label_radius": 0.0215,
-   "area": 0.01324,
-   "neighbours": [
-    36,
-    39,
-    50,
-    54
-   ],
+   "label_radius": 0.002,
+   "area": 1.7e-05,
+   "neighbours": [],
    "coastal": true
   },
   {
-   "index": 46,
-   "name": "Ndovka",
-   "people": "mbaru",
-   "continent": 3,
+   "index": 42,
+   "name": "Kishi Eli",
+   "people": "turhan",
+   "continent": 1,
    "label": [
-    0.5166,
-    0.791
+    0.1377,
+    0.3589
    ],
-   "label_radius": 0.0156,
-   "area": 0.00682,
+   "label_radius": 0.0273,
+   "area": 0.015672,
    "neighbours": [
-    42,
-    44,
-    51,
-    55
-   ],
-   "coastal": true
-  },
-  {
-   "index": 47,
-   "name": "Hajshahr",
-   "people": "jazari",
-   "continent": 2,
-   "label": [
-    0.5264,
-    0.6348
-   ],
-   "label_radius": 0.0176,
-   "area": 0.00811,
-   "neighbours": [
-    43,
-    49,
-    52,
-    56
-   ],
-   "coastal": true
-  },
-  {
-   "index": 48,
-   "name": "Luaani",
-   "people": "ndari",
-   "continent": 3,
-   "label": [
-    0.5205,
-    0.9043
-   ],
-   "label_radius": 0.0117,
-   "area": 0.00582,
-   "neighbours": [
-    38,
-    44
-   ],
-   "coastal": true
-  },
-  {
-   "index": 49,
-   "name": "Qasriya",
-   "people": "jazari",
-   "continent": 2,
-   "label": [
-    0.5283,
-    0.5449
-   ],
-   "label_radius": 0.0195,
-   "area": 0.0083,
-   "neighbours": [
-    40,
+    23,
+    24,
+    25,
+    27,
+    29,
+    32,
+    34,
     43,
     47,
-    56,
-    57
+    51,
+    58,
+    61,
+    62,
+    80,
+    85
    ],
    "coastal": true
   },
   {
-   "index": 50,
-   "name": "Yugets",
-   "people": "dravians",
+   "index": 43,
+   "name": "Bunory",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.5283,
-    0.2012
+    0.1372,
+    0.292
    ],
-   "label_radius": 0.0215,
-   "area": 0.01013,
+   "label_radius": 0.0059,
+   "area": 0.000653,
    "neighbours": [
-    36,
-    45,
-    53,
+    34,
+    37,
+    42,
+    47
+   ],
+   "coastal": true
+  },
+  {
+   "index": 44,
+   "name": "Medre Himber",
+   "people": "abyssini",
+   "continent": 1,
+   "label": [
+    0.1416,
+    0.5981
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00028,
+   "neighbours": [
+    33,
     54,
-    59,
-    60
+    59
    ],
    "coastal": false
   },
   {
-   "index": 51,
-   "name": "Ndovola",
-   "people": "mbaru",
-   "continent": 3,
+   "index": 45,
+   "name": "Saint-Pierre",
+   "people": "luari",
+   "continent": 1,
    "label": [
-    0.5342,
-    0.7441
+    0.146,
+    0.2388
    ],
-   "label_radius": 0.0137,
-   "area": 0.00532,
-   "neighbours": [
-    34,
-    42,
-    43,
-    46,
-    52,
-    55
-   ],
+   "label_radius": 0.002,
+   "area": 3e-05,
+   "neighbours": [],
    "coastal": true
   },
   {
-   "index": 52,
-   "name": "Bahrur",
-   "people": "jazari",
-   "continent": 2,
+   "index": 46,
+   "name": "Worku Dinber",
+   "people": "abyssini",
+   "continent": 1,
    "label": [
-    0.5361,
-    0.6934
+    0.1477,
+    0.6162
    ],
-   "label_radius": 0.0137,
-   "area": 0.00377,
+   "label_radius": 0.002,
+   "area": 5.8e-05,
    "neighbours": [
+    33,
+    59
+   ],
+   "coastal": false
+  },
+  {
+   "index": 47,
+   "name": "Ballymaconall",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.1484,
+    0.3052
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000682,
+   "neighbours": [
+    42,
     43,
-    47,
     51
    ],
    "coastal": true
   },
   {
-   "index": 53,
-   "name": "Polkinsk",
-   "people": "dravians",
+   "index": 48,
+   "name": "Hagere Mera",
+   "people": "abyssini",
    "continent": 1,
    "label": [
-    0.5283,
-    0.2988
+    0.1511,
+    0.7002
    ],
-   "label_radius": 0.0293,
-   "area": 0.02131,
+   "label_radius": 0.0117,
+   "area": 0.001858,
    "neighbours": [
-    36,
-    41,
-    50,
-    60,
+    33,
+    38,
+    40,
+    52
+   ],
+   "coastal": true
+  },
+  {
+   "index": 49,
+   "name": "Monacht",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1543,
+    0.2666
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000544,
+   "neighbours": [
+    53
+   ],
+   "coastal": true
+  },
+  {
+   "index": 50,
+   "name": "Boulay",
+   "people": "luari",
+   "continent": 1,
+   "label": [
+    0.1582,
+    0.2139
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000939,
+   "neighbours": [
+    27,
+    53,
+    55,
+    63,
+    75
+   ],
+   "coastal": true
+  },
+  {
+   "index": 51,
+   "name": "Tirdoo",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1602,
+    0.314
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000434,
+   "neighbours": [
+    42,
+    47,
     61
    ],
    "coastal": true
   },
   {
-   "index": 54,
-   "name": "Seversk",
-   "people": "dravians",
+   "index": 52,
+   "name": "Ihitmeder",
+   "people": "abyssini",
    "continent": 1,
    "label": [
-    0.5479,
-    0.1309
+    0.1577,
+    0.6685
    ],
-   "label_radius": 0.0176,
-   "area": 0.00761,
+   "label_radius": 0.0059,
+   "area": 0.001,
    "neighbours": [
-    45,
-    50,
-    59
-   ],
-   "coastal": true
-  },
-  {
-   "index": 55,
-   "name": "Bomka",
-   "people": "mbaru",
-   "continent": 3,
-   "label": [
-    0.5654,
-    0.791
-   ],
-   "label_radius": 0.0098,
-   "area": 0.00252,
-   "neighbours": [
-    46,
-    51,
-    58
-   ],
-   "coastal": true
-  },
-  {
-   "index": 56,
-   "name": "Nurah",
-   "people": "amaziri",
-   "continent": 2,
-   "label": [
-    0.5674,
-    0.6035
-   ],
-   "label_radius": 0.0273,
-   "area": 0.01562,
-   "neighbours": [
-    47,
-    49,
+    33,
+    48,
     57,
-    65
-   ],
-   "coastal": true
-  },
-  {
-   "index": 57,
-   "name": "Ardshahr",
-   "people": "amaziri",
-   "continent": 2,
-   "label": [
-    0.5791,
-    0.5293
-   ],
-   "label_radius": 0.0195,
-   "area": 0.00726,
-   "neighbours": [
-    49,
-    56,
-    62,
-    65
-   ],
-   "coastal": true
-  },
-  {
-   "index": 58,
-   "name": "Kisbo",
-   "people": "ndari",
-   "continent": 3,
-   "label": [
-    0.583,
-    0.8613
-   ],
-   "label_radius": 0.0137,
-   "area": 0.00462,
-   "neighbours": [
-    55
-   ],
-   "coastal": true
-  },
-  {
-   "index": 59,
-   "name": "Volgov",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.583,
-    0.1426
-   ],
-   "label_radius": 0.0215,
-   "area": 0.00948,
-   "neighbours": [
-    50,
-    54,
-    60,
-    63,
+    59,
     68
    ],
    "coastal": true
   },
   {
-   "index": 60,
-   "name": "Zarah",
-   "people": "kazars",
+   "index": 53,
+   "name": "Lugnafushoge",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.5908,
-    0.2363
+    0.166,
+    0.2651
    ],
-   "label_radius": 0.0195,
-   "area": 0.00586,
+   "label_radius": 0.0078,
+   "area": 0.001248,
    "neighbours": [
+    49,
     50,
-    53,
-    59,
-    61,
-    63,
-    66
-   ],
-   "coastal": false
-  },
-  {
-   "index": 61,
-   "name": "Hajur",
-   "people": "kazars",
-   "continent": 1,
-   "label": [
-    0.5928,
-    0.3145
-   ],
-   "label_radius": 0.0195,
-   "area": 0.00743,
-   "neighbours": [
-    53,
+    55,
+    56,
     60,
-    62,
-    64,
-    66
+    64
    ],
    "coastal": true
   },
   {
-   "index": 62,
-   "name": "Jazur",
-   "people": "kazars",
+   "index": 54,
+   "name": "Pakkong",
+   "people": "guantzu",
    "continent": 1,
    "label": [
-    0.6064,
-    0.3965
+    0.1655,
+    0.5444
    ],
-   "label_radius": 0.0098,
-   "area": 0.00421,
+   "label_radius": 0.0234,
+   "area": 0.013579,
    "neighbours": [
+    25,
+    30,
+    33,
+    39,
+    44,
+    58,
+    59,
+    81,
+    87
+   ],
+   "coastal": true
+  },
+  {
+   "index": 55,
+   "name": "Kinelowen",
+   "people": "luari",
+   "continent": 1,
+   "label": [
+    0.1633,
+    0.2344
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000814,
+   "neighbours": [
+    50,
+    53,
+    63,
+    64,
+    65
+   ],
+   "coastal": true
+  },
+  {
+   "index": 56,
+   "name": "Killataggart",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1719,
+    0.2993
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000386,
+   "neighbours": [
+    53,
+    60,
+    67
+   ],
+   "coastal": true
+  },
+  {
+   "index": 57,
+   "name": "Wibmeder",
+   "people": "abyssini",
+   "continent": 1,
+   "label": [
+    0.1711,
+    0.6421
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001252,
+   "neighbours": [
+    52,
+    59,
+    68
+   ],
+   "coastal": false
+  },
+  {
+   "index": 58,
+   "name": "Dala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.1816,
+    0.415
+   ],
+   "label_radius": 0.0176,
+   "area": 0.01108,
+   "neighbours": [
+    25,
+    42,
+    54,
+    62,
+    80,
+    81,
+    100
+   ],
+   "coastal": true
+  },
+  {
+   "index": 59,
+   "name": "Sindi Dinber",
+   "people": "abyssini",
+   "continent": 1,
+   "label": [
+    0.1594,
+    0.6177
+   ],
+   "label_radius": 0.0137,
+   "area": 0.005297,
+   "neighbours": [
+    33,
+    44,
+    46,
+    52,
+    54,
     57,
-    61,
+    68,
+    87,
+    95
+   ],
+   "coastal": true
+  },
+  {
+   "index": 60,
+   "name": "Cleetuath",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1726,
+    0.2837
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000234,
+   "neighbours": [
+    53,
+    56,
     64,
     67
    ],
    "coastal": true
   },
   {
-   "index": 63,
-   "name": "Yugovo",
-   "people": "rusovians",
+   "index": 61,
+   "name": "Hybelmu",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.6221,
-    0.1699
+    0.175,
+    0.3267
    ],
-   "label_radius": 0.0215,
-   "area": 0.01043,
+   "label_radius": 0.002,
+   "area": 0.000117,
    "neighbours": [
-    59,
-    60,
-    66,
-    68,
-    69
-   ],
-   "coastal": true
-  },
-  {
-   "index": 64,
-   "name": "Rubiya",
-   "people": "kazars",
-   "continent": 1,
-   "label": [
-    0.6318,
-    0.3535
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01033,
-   "neighbours": [
-    61,
-    62,
-    66,
+    42,
+    51,
     67,
-    70
-   ],
-   "coastal": false
-  },
-  {
-   "index": 65,
-   "name": "Suran",
-   "people": "amaziri",
-   "continent": 2,
-   "label": [
-    0.6377,
-    0.6113
-   ],
-   "label_radius": 0.0254,
-   "area": 0.0122,
-   "neighbours": [
-    56,
-    57,
-    75
-   ],
-   "coastal": true
-  },
-  {
-   "index": 66,
-   "name": "Kalshahr",
-   "people": "kazars",
-   "continent": 1,
-   "label": [
-    0.6416,
-    0.248
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01163,
-   "neighbours": [
-    60,
-    61,
-    63,
-    64,
-    69,
-    70,
-    71
-   ],
-   "coastal": false
-  },
-  {
-   "index": 67,
-   "name": "Zarabad",
-   "people": "sindari",
-   "continent": 1,
-   "label": [
-    0.6436,
-    0.4238
-   ],
-   "label_radius": 0.0176,
-   "area": 0.00514,
-   "neighbours": [
-    62,
-    64,
-    70,
-    72
-   ],
-   "coastal": true
-  },
-  {
-   "index": 68,
-   "name": "Donsk",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.6494,
-    0.0801
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01296,
-   "neighbours": [
-    59,
-    63,
-    69,
-    73
-   ],
-   "coastal": true
-  },
-  {
-   "index": 69,
-   "name": "Severino",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.6611,
-    0.1582
-   ],
-   "label_radius": 0.0215,
-   "area": 0.00995,
-   "neighbours": [
-    63,
-    66,
-    68,
-    71,
-    73,
-    74
-   ],
-   "coastal": false
-  },
-  {
-   "index": 70,
-   "name": "Hajiya",
-   "people": "sindari",
-   "continent": 1,
-   "label": [
-    0.6885,
-    0.3652
-   ],
-   "label_radius": 0.0234,
-   "area": 0.01229,
-   "neighbours": [
-    64,
-    66,
-    67,
-    71,
-    72,
-    76,
-    78
-   ],
-   "coastal": true
-  },
-  {
-   "index": 71,
-   "name": "Plesinsk",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.6846,
-    0.2715
-   ],
-   "label_radius": 0.0195,
-   "area": 0.00614,
-   "neighbours": [
-    66,
-    69,
-    70,
-    74,
-    76
-   ],
-   "coastal": false
-  },
-  {
-   "index": 72,
-   "name": "Bahrabad",
-   "people": "sindari",
-   "continent": 1,
-   "label": [
-    0.6943,
-    0.4785
-   ],
-   "label_radius": 0.0117,
-   "area": 0.00612,
-   "neighbours": [
-    67,
-    70,
-    75,
-    78
-   ],
-   "coastal": true
-  },
-  {
-   "index": 73,
-   "name": "Uralets",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.7119,
-    0.0762
-   ],
-   "label_radius": 0.0254,
-   "area": 0.0096,
-   "neighbours": [
-    68,
-    69,
-    74,
-    81,
-    82
-   ],
-   "coastal": true
-  },
-  {
-   "index": 74,
-   "name": "Yuginsk",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.7061,
-    0.1699
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01108,
-   "neighbours": [
-    69,
-    71,
-    73,
-    76,
-    80,
-    82
-   ],
-   "coastal": false
-  },
-  {
-   "index": 75,
-   "name": "Suriya",
-   "people": "sindari",
-   "continent": 1,
-   "label": [
-    0.7119,
-    0.5488
-   ],
-   "label_radius": 0.0215,
-   "area": 0.00946,
-   "neighbours": [
-    65,
-    72,
-    77,
-    78
-   ],
-   "coastal": true
-  },
-  {
-   "index": 76,
-   "name": "Ladograd",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.7158,
-    0.2715
-   ],
-   "label_radius": 0.0137,
-   "area": 0.0102,
-   "neighbours": [
-    70,
-    71,
-    74,
-    78,
-    80
-   ],
-   "coastal": true
-  },
-  {
-   "index": 77,
-   "name": "Burola",
-   "people": "malu",
-   "continent": 4,
-   "label": [
-    0.7334,
-    0.5957
-   ],
-   "label_radius": 0.0156,
-   "area": 0.00408,
-   "neighbours": [
-    75,
-    83
-   ],
-   "coastal": true
-  },
-  {
-   "index": 78,
-   "name": "Surshahr",
-   "people": "sindari",
-   "continent": 1,
-   "label": [
-    0.7178,
-    0.4512
-   ],
-   "label_radius": 0.0176,
-   "area": 0.00627,
-   "neighbours": [
-    70,
-    72,
-    75,
-    76
-   ],
-   "coastal": true
-  },
-  {
-   "index": 79,
-   "name": "Burani",
-   "people": "malu",
-   "continent": 4,
-   "label": [
-    0.749,
-    0.7168
-   ],
-   "label_radius": 0.0156,
-   "area": 0.00558,
-   "neighbours": [
-    83,
-    84
-   ],
-   "coastal": true
-  },
-  {
-   "index": 80,
-   "name": "Yugsk",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.7568,
-    0.2285
-   ],
-   "label_radius": 0.0254,
-   "area": 0.01262,
-   "neighbours": [
-    74,
-    76,
-    82,
-    86,
-    94
-   ],
-   "coastal": true
-  },
-  {
-   "index": 81,
-   "name": "Severinsk",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.7451,
-    0.0527
-   ],
-   "label_radius": 0.0137,
-   "area": 0.00325,
-   "neighbours": [
-    73,
-    82,
     85
    ],
    "coastal": true
   },
   {
-   "index": 82,
-   "name": "Borino",
-   "people": "rusovians",
+   "index": 62,
+   "name": "Kun Eli",
+   "people": "turhan",
    "continent": 1,
    "label": [
-    0.7471,
-    0.1309
+    0.1746,
+    0.377
    ],
-   "label_radius": 0.0215,
-   "area": 0.00739,
+   "label_radius": 0.002,
+   "area": 1.5e-05,
    "neighbours": [
-    73,
-    74,
-    80,
-    81,
-    85,
-    86
+    42,
+    58
    ],
    "coastal": false
   },
   {
-   "index": 83,
-   "name": "Burville",
-   "people": "malu",
-   "continent": 4,
+   "index": 63,
+   "name": "Havre-Bertrand",
+   "people": "luari",
+   "continent": 1,
    "label": [
-    0.7529,
-    0.6387
+    0.1748,
+    0.2139
    ],
-   "label_radius": 0.0234,
-   "area": 0.00941,
+   "label_radius": 0.0059,
+   "area": 0.00078,
    "neighbours": [
+    50,
+    55,
+    65,
+    73
+   ],
+   "coastal": true
+  },
+  {
+   "index": 64,
+   "name": "Tirstrat",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1746,
+    0.271
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000346,
+   "neighbours": [
+    53,
+    55,
+    60,
+    65,
+    66
+   ],
+   "coastal": true
+  },
+  {
+   "index": 65,
+   "name": "Tir Ahinch",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1782,
+    0.2427
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000401,
+   "neighbours": [
+    55,
+    63,
+    64,
+    66,
+    70,
+    73
+   ],
+   "coastal": true
+  },
+  {
+   "index": 66,
+   "name": "Gortnahilt",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1792,
+    0.2681
+   ],
+   "label_radius": 0.002,
+   "area": 0.000106,
+   "neighbours": [
+    64,
+    65,
+    70
+   ],
+   "coastal": true
+  },
+  {
+   "index": 67,
+   "name": "Loch",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.1809,
+    0.3101
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000717,
+   "neighbours": [
+    56,
+    60,
+    61,
     77,
+    85
+   ],
+   "coastal": true
+  },
+  {
+   "index": 68,
+   "name": "Medre Naod",
+   "people": "abyssini",
+   "continent": 1,
+   "label": [
+    0.1851,
+    0.6411
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001334,
+   "neighbours": [
+    52,
+    57,
+    59
+   ],
+   "coastal": true
+  },
+  {
+   "index": 69,
+   "name": "Tyroe",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1813,
+    0.2828
+   ],
+   "label_radius": 0.002,
+   "area": 1.4e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 70,
+   "name": "Dunmacha",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1863,
+    0.2607
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000221,
+   "neighbours": [
+    65,
+    66,
+    72,
+    73
+   ],
+   "coastal": true
+  },
+  {
+   "index": 71,
+   "name": "Alcázar",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.1875,
+    0.8032
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001067,
+   "neighbours": [
     79,
+    83
+   ],
+   "coastal": true
+  },
+  {
+   "index": 72,
+   "name": "Tirkinver",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1885,
+    0.2705
+   ],
+   "label_radius": 0.0039,
+   "area": 8.4e-05,
+   "neighbours": [
+    70,
+    76
+   ],
+   "coastal": true
+  },
+  {
+   "index": 73,
+   "name": "Cloghlea",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.187,
+    0.2412
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000573,
+   "neighbours": [
+    63,
+    65,
+    70
+   ],
+   "coastal": true
+  },
+  {
+   "index": 74,
+   "name": "Lambertie",
+   "people": "luari",
+   "continent": 1,
+   "label": [
+    0.1885,
+    0.2208
+   ],
+   "label_radius": 0.002,
+   "area": 1.3e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 75,
+   "name": "Coingie",
+   "people": "luari",
+   "continent": 1,
+   "label": [
+    0.1953,
+    0.1938
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000395,
+   "neighbours": [
+    50,
     84,
-    89
+    93
+   ],
+   "coastal": true
+  },
+  {
+   "index": 76,
+   "name": "Caherdodder",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1902,
+    0.2788
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000219,
+   "neighbours": [
+    72,
+    77
+   ],
+   "coastal": true
+  },
+  {
+   "index": 77,
+   "name": "Clanforfar",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.1951,
+    0.3057
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001297,
+   "neighbours": [
+    67,
+    76,
+    85
+   ],
+   "coastal": true
+  },
+  {
+   "index": 78,
+   "name": "Donagne",
+   "people": "luari",
+   "continent": 1,
+   "label": [
+    0.196,
+    0.229
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000424,
+   "neighbours": [
+    82,
+    84,
+    88
+   ],
+   "coastal": true
+  },
+  {
+   "index": 79,
+   "name": "Saucania",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.198,
+    0.8105
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000705,
+   "neighbours": [
+    71,
+    83,
+    91
+   ],
+   "coastal": true
+  },
+  {
+   "index": 80,
+   "name": "Otrardala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2073,
+    0.4004
+   ],
+   "label_radius": 0.0117,
+   "area": 0.003593,
+   "neighbours": [
+    42,
+    58,
+    85,
+    99,
+    100
+   ],
+   "coastal": false
+  },
+  {
+   "index": 81,
+   "name": "Kone Orda",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2061,
+    0.5078
+   ],
+   "label_radius": 0.0098,
+   "area": 0.002,
+   "neighbours": [
+    54,
+    58,
+    87,
+    98,
+    100
+   ],
+   "coastal": true
+  },
+  {
+   "index": 82,
+   "name": "Moybeg",
+   "people": "luari",
+   "continent": 1,
+   "label": [
+    0.2036,
+    0.2476
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000195,
+   "neighbours": [
+    78,
+    88
+   ],
+   "coastal": true
+  },
+  {
+   "index": 83,
+   "name": "Zarzar",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.1995,
+    0.7686
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001013,
+   "neighbours": [
+    71,
+    79,
+    86,
+    117
    ],
    "coastal": true
   },
   {
    "index": 84,
-   "name": "Calès",
-   "people": "ostrans",
-   "continent": 4,
+   "name": "Longue-Rive",
+   "people": "luari",
+   "continent": 1,
    "label": [
-    0.7822,
-    0.7832
+    0.2024,
+    0.2168
    ],
-   "label_radius": 0.0234,
-   "area": 0.01504,
+   "label_radius": 0.0059,
+   "area": 0.001315,
    "neighbours": [
-    79,
-    83,
-    89,
-    91,
+    75,
+    78,
+    88,
     93
    ],
    "coastal": true
   },
   {
    "index": 85,
-   "name": "Dravograd",
-   "people": "rusovians",
+   "name": "Nadreagh",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.7803,
-    0.084
+    0.21,
+    0.3125
    ],
-   "label_radius": 0.0293,
-   "area": 0.01087,
+   "label_radius": 0.0039,
+   "area": 0.000964,
    "neighbours": [
-    81,
-    82,
-    86,
-    90
+    42,
+    61,
+    67,
+    77,
+    80,
+    89,
+    94,
+    99
    ],
    "coastal": true
   },
   {
    "index": 86,
-   "name": "Plesgrad",
-   "people": "rusovians",
+   "name": "Mencania",
+   "people": "astellian",
    "continent": 1,
    "label": [
-    0.7959,
-    0.1699
+    0.2078,
+    0.7256
    ],
-   "label_radius": 0.0234,
-   "area": 0.00813,
+   "label_radius": 0.0078,
+   "area": 0.001154,
    "neighbours": [
-    80,
-    82,
-    85,
-    90,
-    92,
-    94
+    83,
+    90
    ],
    "coastal": true
   },
   {
    "index": 87,
-   "name": "Darah",
-   "people": "sindari",
+   "name": "Newland",
+   "people": "abyssini",
    "continent": 1,
    "label": [
-    0.8076,
-    0.3457
+    0.2056,
+    0.5601
    ],
-   "label_radius": 0.0137,
-   "area": 0.00539,
+   "label_radius": 0.0156,
+   "area": 0.004514,
    "neighbours": [
-    88,
-    94,
-    95
+    54,
+    59,
+    81,
+    95,
+    98,
+    105
    ],
-   "coastal": true
+   "coastal": false
   },
   {
    "index": 88,
-   "name": "Sahur",
-   "people": "sindari",
+   "name": "Denisogne",
+   "people": "luari",
    "continent": 1,
    "label": [
-    0.8252,
-    0.4824
+    0.2117,
+    0.2354
    ],
-   "label_radius": 0.0176,
-   "area": 0.00547,
+   "label_radius": 0.0039,
+   "area": 0.000562,
    "neighbours": [
-    87,
-    95
-   ],
-   "coastal": true
-  },
-  {
-   "index": 89,
-   "name": "Mosani",
-   "people": "malu",
-   "continent": 4,
-   "label": [
-    0.8369,
-    0.6152
-   ],
-   "label_radius": 0.0176,
-   "area": 0.00905,
-   "neighbours": [
-    83,
+    78,
+    82,
     84,
-    91,
-    98,
-    102
-   ],
-   "coastal": true
-  },
-  {
-   "index": 90,
-   "name": "Plesov",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.8213,
-    0.0645
-   ],
-   "label_radius": 0.0195,
-   "area": 0.00814,
-   "neighbours": [
-    85,
-    86,
-    92,
+    93,
     96
    ],
    "coastal": true
   },
   {
-   "index": 91,
-   "name": "Lorès",
-   "people": "ostrans",
-   "continent": 4,
+   "index": 89,
+   "name": "Clanphelan",
+   "people": "gaelan",
+   "continent": 1,
    "label": [
-    0.8232,
-    0.7871
+    0.2168,
+    0.2554
    ],
-   "label_radius": 0.0195,
-   "area": 0.00801,
+   "label_radius": 0.002,
+   "area": 0.000151,
    "neighbours": [
-    84,
-    89,
-    93,
-    98,
-    99
+    85,
+    94,
+    96,
+    97
+   ],
+   "coastal": true
+  },
+  {
+   "index": 90,
+   "name": "Villarrami Norte",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.2195,
+    0.6846
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000768,
+   "neighbours": [
+    86,
+    95
+   ],
+   "coastal": true
+  },
+  {
+   "index": 91,
+   "name": "Megia",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.1965,
+    0.8418
+   ],
+   "label_radius": 0.002,
+   "area": 0.000153,
+   "neighbours": [
+    79
    ],
    "coastal": true
   },
   {
    "index": 92,
-   "name": "Slavino",
-   "people": "rusovians",
+   "name": "Terre-Belle",
+   "people": "luari",
    "continent": 1,
    "label": [
-    0.8369,
-    0.1738
+    0.22,
+    0.1074
    ],
-   "label_radius": 0.0195,
-   "area": 0.00731,
+   "label_radius": 0.002,
+   "area": 0.00015,
    "neighbours": [
-    86,
-    90,
-    94,
-    96,
-    97,
-    100
+    93,
+    115
    ],
-   "coastal": false
+   "coastal": true
   },
   {
    "index": 93,
-   "name": "Lorelle",
-   "people": "ostrans",
-   "continent": 4,
+   "name": "Saint-Thierry",
+   "people": "luari",
+   "continent": 1,
    "label": [
-    0.8389,
-    0.8535
+    0.2131,
+    0.1792
    ],
-   "label_radius": 0.0273,
-   "area": 0.01185,
+   "label_radius": 0.0098,
+   "area": 0.0044,
    "neighbours": [
+    75,
     84,
-    91,
-    99
+    88,
+    92,
+    96,
+    115,
+    129
    ],
    "coastal": true
   },
   {
    "index": 94,
-   "name": "Slavsk",
-   "people": "rusovians",
+   "name": "Claracht",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.8428,
-    0.2715
+    0.2241,
+    0.292
    ],
-   "label_radius": 0.0312,
-   "area": 0.01717,
+   "label_radius": 0.002,
+   "area": 3.8e-05,
    "neighbours": [
-    80,
-    86,
-    87,
-    92,
-    95,
-    97,
-    101
-   ],
-   "coastal": true
-  },
-  {
-   "index": 95,
-   "name": "Sahshahr",
-   "people": "sindari",
-   "continent": 1,
-   "label": [
-    0.8467,
-    0.4121
-   ],
-   "label_radius": 0.0273,
-   "area": 0.01452,
-   "neighbours": [
-    87,
-    88,
-    94,
-    101,
-    103
-   ],
-   "coastal": true
-  },
-  {
-   "index": 96,
-   "name": "Donino",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.8604,
-    0.1113
-   ],
-   "label_radius": 0.0234,
-   "area": 0.01175,
-   "neighbours": [
-    90,
-    92,
-    100,
-    107
-   ],
-   "coastal": true
-  },
-  {
-   "index": 97,
-   "name": "Zemlograd",
-   "people": "rusovians",
-   "continent": 1,
-   "label": [
-    0.8682,
-    0.2051
-   ],
-   "label_radius": 0.0137,
-   "area": 0.00381,
-   "neighbours": [
-    92,
-    94,
-    100,
-    101,
-    104
-   ],
-   "coastal": false
-  },
-  {
-   "index": 98,
-   "name": "Luausa",
-   "people": "malu",
-   "continent": 4,
-   "label": [
-    0.8623,
-    0.6738
-   ],
-   "label_radius": 0.0117,
-   "area": 0.00791,
-   "neighbours": [
+    85,
     89,
-    91,
+    97,
     99,
     102
    ],
    "coastal": true
   },
   {
-   "index": 99,
-   "name": "Calais",
-   "people": "ostrans",
-   "continent": 4,
-   "label": [
-    0.8818,
-    0.7871
-   ],
-   "label_radius": 0.0312,
-   "area": 0.01368,
-   "neighbours": [
-    91,
-    93,
-    98,
-    105
-   ],
-   "coastal": true
-  },
-  {
-   "index": 100,
-   "name": "Karograd",
-   "people": "rusovians",
+   "index": 95,
+   "name": "Morem Meder",
+   "people": "abyssini",
    "continent": 1,
    "label": [
-    0.8896,
-    0.1543
+    0.2246,
+    0.6177
    ],
-   "label_radius": 0.0195,
-   "area": 0.00585,
+   "label_radius": 0.0254,
+   "area": 0.010905,
    "neighbours": [
-    92,
-    96,
-    97,
-    104,
-    107
+    59,
+    87,
+    90,
+    105,
+    112,
+    133
    ],
    "coastal": true
   },
   {
-   "index": 101,
-   "name": "Krasnovo",
-   "people": "rusovians",
+   "index": 96,
+   "name": "Moyderg",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.8916,
-    0.3027
+    0.229,
+    0.2378
    ],
-   "label_radius": 0.0176,
-   "area": 0.00674,
+   "label_radius": 0.0078,
+   "area": 0.001011,
    "neighbours": [
-    94,
-    95,
-    97,
-    103,
-    104
-   ],
-   "coastal": true
-  },
-  {
-   "index": 102,
-   "name": "Moska",
-   "people": "malu",
-   "continent": 4,
-   "label": [
-    0.8975,
-    0.5957
-   ],
-   "label_radius": 0.0156,
-   "area": 0.00911,
-   "neighbours": [
+    88,
     89,
-    98
-   ],
-   "coastal": true
-  },
-  {
-   "index": 103,
-   "name": "Marah",
-   "people": "sindari",
-   "continent": 1,
-   "label": [
-    0.8838,
-    0.373
-   ],
-   "label_radius": 0.0176,
-   "area": 0.00498,
-   "neighbours": [
-    95,
+    93,
+    97,
     101
    ],
    "coastal": true
   },
   {
-   "index": 104,
-   "name": "Yugov",
-   "people": "rusovians",
+   "index": 97,
+   "name": "Dalshan",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.9072,
-    0.2207
+    0.2285,
+    0.2661
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001097,
+   "neighbours": [
+    89,
+    94,
+    96,
+    101,
+    102
+   ],
+   "coastal": true
+  },
+  {
+   "index": 98,
+   "name": "Manlands",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.2222,
+    0.4985
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001725,
+   "neighbours": [
+    81,
+    87,
+    100,
+    105,
+    118,
+    120
+   ],
+   "coastal": false
+  },
+  {
+   "index": 99,
+   "name": "Drehidtuath",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2297,
+    0.3452
+   ],
+   "label_radius": 0.0234,
+   "area": 0.010656,
+   "neighbours": [
+    80,
+    85,
+    94,
+    100,
+    102,
+    103,
+    111,
+    121,
+    124
+   ],
+   "coastal": false
+  },
+  {
+   "index": 100,
+   "name": "Kush Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2346,
+    0.439
+   ],
+   "label_radius": 0.0234,
+   "area": 0.011406,
+   "neighbours": [
+    58,
+    80,
+    81,
+    98,
+    99,
+    118,
+    124
+   ],
+   "coastal": false
+  },
+  {
+   "index": 101,
+   "name": "Coortiar",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2354,
+    0.249
+   ],
+   "label_radius": 0.002,
+   "area": 6.9e-05,
+   "neighbours": [
+    96,
+    97
+   ],
+   "coastal": true
+  },
+  {
+   "index": 102,
+   "name": "Clonfadda",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2383,
+    0.2808
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000639,
+   "neighbours": [
+    94,
+    97,
+    99,
+    103
+   ],
+   "coastal": true
+  },
+  {
+   "index": 103,
+   "name": "Clanbun",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2402,
+    0.2959
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000212,
+   "neighbours": [
+    99,
+    102,
+    111
+   ],
+   "coastal": true
+  },
+  {
+   "index": 104,
+   "name": "Medinayuso",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.2488,
+    0.7524
+   ],
+   "label_radius": 0.002,
+   "area": 6e-06,
+   "neighbours": [
+    109,
+    113
+   ],
+   "coastal": true
+  },
+  {
+   "index": 105,
+   "name": "Atheria",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.2534,
+    0.5562
    ],
    "label_radius": 0.0215,
-   "area": 0.0069,
+   "area": 0.006969,
    "neighbours": [
-    97,
-    100,
-    101,
+    87,
+    95,
+    98,
+    120,
+    133
+   ],
+   "coastal": false
+  },
+  {
+   "index": 106,
+   "name": "Dunalasdair",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2488,
+    0.2676
+   ],
+   "label_radius": 0.002,
+   "area": 2.7e-05,
+   "neighbours": [
+    107
+   ],
+   "coastal": true
+  },
+  {
+   "index": 107,
+   "name": "Lughacht",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2532,
+    0.2617
+   ],
+   "label_radius": 0.002,
+   "area": 9.6e-05,
+   "neighbours": [
+    106,
+    110,
+    111,
+    116
+   ],
+   "coastal": true
+  },
+  {
+   "index": 108,
+   "name": "Ptilis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.2517,
+    0.7739
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000524,
+   "neighbours": [
+    113,
+    117,
+    119
+   ],
+   "coastal": true
+  },
+  {
+   "index": 109,
+   "name": "Conia",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.2539,
+    0.7476
+   ],
+   "label_radius": 0.002,
+   "area": 0.000102,
+   "neighbours": [
+    104,
+    113
+   ],
+   "coastal": true
+  },
+  {
+   "index": 110,
+   "name": "Dalachlan",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2542,
+    0.2402
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000672,
+   "neighbours": [
     107,
+    116,
+    126
+   ],
+   "coastal": true
+  },
+  {
+   "index": 111,
+   "name": "Ballyenda",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2534,
+    0.2988
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001893,
+   "neighbours": [
+    99,
+    103,
+    107,
+    116,
+    121,
+    122,
+    125
+   ],
+   "coastal": true
+  },
+  {
+   "index": 112,
+   "name": "Parania",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.2595,
+    0.646
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00184,
+   "neighbours": [
+    95,
+    133,
+    138
+   ],
+   "coastal": true
+  },
+  {
+   "index": 113,
+   "name": "Vatis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.2563,
+    0.7593
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000672,
+   "neighbours": [
+    104,
     108,
+    109,
+    114,
+    119,
+    138
+   ],
+   "coastal": true
+  },
+  {
+   "index": 114,
+   "name": "Vicentania",
+   "people": "astellian",
+   "continent": 1,
+   "label": [
+    0.2573,
+    0.7266
+   ],
+   "label_radius": 0.002,
+   "area": 8.6e-05,
+   "neighbours": [
+    113,
+    138
+   ],
+   "coastal": true
+  },
+  {
+   "index": 115,
+   "name": "Neuf-Coortiar",
+   "people": "luari",
+   "continent": 1,
+   "label": [
+    0.2771,
+    0.0449
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001377,
+   "neighbours": [
+    92,
+    93,
+    129,
+    136,
+    137,
+    141
+   ],
+   "coastal": true
+  },
+  {
+   "index": 116,
+   "name": "Dalfergus",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.26,
+    0.2505
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000235,
+   "neighbours": [
+    107,
     110,
     111
    ],
    "coastal": true
   },
   {
-   "index": 105,
-   "name": "Nevano",
-   "people": "ostrans",
-   "continent": 4,
+   "index": 117,
+   "name": "Chenopetra",
+   "people": "elladan",
+   "continent": 1,
    "label": [
-    0.915,
-    0.8379
+    0.2625,
+    0.7939
    ],
-   "label_radius": 0.0254,
-   "area": 0.01147,
+   "label_radius": 0.0078,
+   "area": 0.001082,
+   "neighbours": [
+    83,
+    108,
+    119,
+    123
+   ],
+   "coastal": true
+  },
+  {
+   "index": 118,
+   "name": "Bar Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2717,
+    0.4434
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002523,
+   "neighbours": [
+    98,
+    100,
+    120,
+    124,
+    130,
+    135
+   ],
+   "coastal": false
+  },
+  {
+   "index": 119,
+   "name": "Mylai",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.2673,
+    0.7695
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00137,
+   "neighbours": [
+    108,
+    113,
+    117,
+    123,
+    127,
+    128,
+    138
+   ],
+   "coastal": true
+  },
+  {
+   "index": 120,
+   "name": "Adamland",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.2761,
+    0.5298
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002442,
+   "neighbours": [
+    98,
+    105,
+    118,
+    130,
+    133,
+    142
+   ],
+   "coastal": false
+  },
+  {
+   "index": 121,
+   "name": "Bumyn Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2729,
+    0.3457
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001859,
    "neighbours": [
     99,
-    106,
-    109
+    111,
+    124,
+    125
    ],
    "coastal": true
   },
   {
-   "index": 106,
-   "name": "Serac",
-   "people": "ostrans",
-   "continent": 4,
-   "label": [
-    0.9443,
-    0.9004
-   ],
-   "label_radius": 0.0176,
-   "area": 0.00861,
-   "neighbours": [
-    105,
-    109
-   ],
-   "coastal": true
-  },
-  {
-   "index": 107,
-   "name": "Belinsk",
-   "people": "rusovians",
+   "index": 122,
+   "name": "Neuf-Moybeg",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.9326,
-    0.1621
+    0.2729,
+    0.2676
    ],
-   "label_radius": 0.0215,
-   "area": 0.00765,
+   "label_radius": 0.002,
+   "area": 7.4e-05,
    "neighbours": [
-    96,
+    111
+   ],
+   "coastal": true
+  },
+  {
+   "index": 123,
+   "name": "Neaulon",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.2751,
+    0.7974
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000273,
+   "neighbours": [
+    117,
+    119
+   ],
+   "coastal": true
+  },
+  {
+   "index": 124,
+   "name": "Ak Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2734,
+    0.3872
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002626,
+   "neighbours": [
+    99,
     100,
-    104,
-    110
+    118,
+    121,
+    125,
+    135,
+    140
    ],
-   "coastal": true
+   "coastal": false
   },
   {
-   "index": 108,
-   "name": "Hajah",
-   "people": "sindari",
+   "index": 125,
+   "name": "Hyauchi",
+   "people": "turhan",
    "continent": 1,
    "label": [
-    0.9561,
-    0.3574
+    0.2759,
+    0.3013
    ],
-   "label_radius": 0.0176,
-   "area": 0.00905,
+   "label_radius": 0.0117,
+   "area": 0.002517,
    "neighbours": [
-    104,
-    111
+    111,
+    121,
+    124,
+    132,
+    139,
+    140
    ],
    "coastal": true
   },
   {
-   "index": 109,
-   "name": "Fiorelle",
-   "people": "ostrans",
-   "continent": 4,
-   "label": [
-    0.9482,
-    0.8457
-   ],
-   "label_radius": 0.0098,
-   "area": 0.00332,
-   "neighbours": [
-    105,
-    106
-   ],
-   "coastal": true
-  },
-  {
-   "index": 110,
-   "name": "Belovo",
-   "people": "rusovians",
+   "index": 126,
+   "name": "Ballymurdo",
+   "people": "gaelan",
    "continent": 1,
    "label": [
-    0.9541,
-    0.1934
+    0.28,
+    0.1514
    ],
-   "label_radius": 0.0137,
-   "area": 0.00397,
+   "label_radius": 0.0078,
+   "area": 0.001454,
    "neighbours": [
-    104,
-    107,
-    111
+    110,
+    129,
+    134,
+    139
    ],
    "coastal": true
   },
   {
-   "index": 111,
-   "name": "Donets",
-   "people": "rusovians",
+   "index": 127,
+   "name": "Rhamia",
+   "people": "elladan",
    "continent": 1,
    "label": [
-    0.958,
-    0.248
+    0.2764,
+    0.7642
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000353,
+   "neighbours": [
+    119,
+    128
+   ],
+   "coastal": true
+  },
+  {
+   "index": 128,
+   "name": "Kastelli Platonos",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.2749,
+    0.7354
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001271,
+   "neighbours": [
+    119,
+    127,
+    131,
+    138
+   ],
+   "coastal": true
+  },
+  {
+   "index": 129,
+   "name": "Culyacht",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.282,
+    0.1274
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001247,
+   "neighbours": [
+    93,
+    115,
+    126,
+    134,
+    141
+   ],
+   "coastal": true
+  },
+  {
+   "index": 130,
+   "name": "Elfgaria",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.2834,
+    0.478
    ],
    "label_radius": 0.0156,
-   "area": 0.005,
+   "area": 0.005505,
    "neighbours": [
-    104,
-    108,
-    110
+    118,
+    120,
+    135,
+    142,
+    144
    ],
+   "coastal": false
+  },
+  {
+   "index": 131,
+   "name": "Akris",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.2876,
+    0.7393
+   ],
+   "label_radius": 0.0059,
+   "area": 0.00069,
+   "neighbours": [
+    128,
+    138
+   ],
+   "coastal": true
+  },
+  {
+   "index": 132,
+   "name": "Clancarder",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.2881,
+    0.2861
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000453,
+   "neighbours": [
+    125,
+    139
+   ],
+   "coastal": false
+  },
+  {
+   "index": 133,
+   "name": "Kesia",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.2935,
+    0.584
+   ],
+   "label_radius": 0.0215,
+   "area": 0.010614,
+   "neighbours": [
+    95,
+    105,
+    112,
+    120,
+    138,
+    142,
+    147,
+    150
+   ],
+   "coastal": false
+  },
+  {
+   "index": 134,
+   "name": "Neuve-Denisogne",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2896,
+    0.1567
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000368,
+   "neighbours": [
+    126,
+    129,
+    139,
+    141
+   ],
+   "coastal": false
+  },
+  {
+   "index": 135,
+   "name": "Keyah Libai",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.2932,
+    0.4038
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001912,
+   "neighbours": [
+    118,
+    124,
+    130,
+    140,
+    144
+   ],
+   "coastal": false
+  },
+  {
+   "index": 136,
+   "name": "Neuve-Gautierie",
+   "people": "wildlands",
+   "continent": 1,
+   "label": [
+    0.2965,
+    0.0079
+   ],
+   "label_radius": 0.002,
+   "area": 1.3e-05,
+   "neighbours": [
+    115,
+    141
+   ],
+   "coastal": true
+  },
+  {
+   "index": 137,
+   "name": "Whitland",
+   "people": "wildlands",
+   "continent": 1,
+   "label": [
+    0.3003,
+    0.002
+   ],
+   "label_radius": 0.002,
+   "area": 2.5e-05,
+   "neighbours": [
+    115,
+    141
+   ],
+   "coastal": false
+  },
+  {
+   "index": 138,
+   "name": "Katagros",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3096,
+    0.6841
+   ],
+   "label_radius": 0.0293,
+   "area": 0.017206,
+   "neighbours": [
+    112,
+    113,
+    114,
+    119,
+    128,
+    131,
+    133,
+    145,
+    146,
+    150,
+    161,
+    165
+   ],
+   "coastal": true
+  },
+  {
+   "index": 139,
+   "name": "Oscaracht",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.3005,
+    0.2578
+   ],
+   "label_radius": 0.0215,
+   "area": 0.01326,
+   "neighbours": [
+    125,
+    126,
+    132,
+    134,
+    140,
+    141,
+    148,
+    151,
+    154,
+    155
+   ],
+   "coastal": true
+  },
+  {
+   "index": 140,
+   "name": "Tauekeleli",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.3035,
+    0.3521
+   ],
+   "label_radius": 0.0176,
+   "area": 0.005874,
+   "neighbours": [
+    124,
+    125,
+    135,
+    139,
+    144,
+    155
+   ],
+   "coastal": false
+  },
+  {
+   "index": 141,
+   "name": "Neuve-Donagne",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.2952,
+    0.0957
+   ],
+   "label_radius": 0.0156,
+   "area": 0.010597,
+   "neighbours": [
+    115,
+    129,
+    134,
+    136,
+    137,
+    139,
+    143,
+    154
+   ],
+   "coastal": true
+  },
+  {
+   "index": 142,
+   "name": "Keyah Lichii'",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.3074,
+    0.5254
+   ],
+   "label_radius": 0.0137,
+   "area": 0.003383,
+   "neighbours": [
+    120,
+    130,
+    133,
+    144,
+    147,
+    160
+   ],
+   "coastal": false
+  },
+  {
+   "index": 143,
+   "name": "Crossland",
+   "people": "wildlands",
+   "continent": 1,
+   "label": [
+    0.322,
+    0.0059
+   ],
+   "label_radius": 0.002,
+   "area": 7.9e-05,
+   "neighbours": [
+    141
+   ],
+   "coastal": true
+  },
+  {
+   "index": 144,
+   "name": "Juzimdala",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.3223,
+    0.4404
+   ],
+   "label_radius": 0.0273,
+   "area": 0.013864,
+   "neighbours": [
+    130,
+    135,
+    140,
+    142,
+    155,
+    159,
+    160,
+    167,
+    168
+   ],
+   "coastal": false
+  },
+  {
+   "index": 145,
+   "name": "Elektria",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3215,
+    0.7642
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000534,
+   "neighbours": [
+    138,
+    146,
+    149
+   ],
+   "coastal": true
+  },
+  {
+   "index": 146,
+   "name": "Stratis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.325,
+    0.7324
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000421,
+   "neighbours": [
+    138,
+    145,
+    149,
+    165
+   ],
+   "coastal": false
+  },
+  {
+   "index": 147,
+   "name": "Gaagii Bikeyah",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.3301,
+    0.5615
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001849,
+   "neighbours": [
+    133,
+    142,
+    150,
+    160,
+    171
+   ],
+   "coastal": false
+  },
+  {
+   "index": 148,
+   "name": "Khaknazar Orda",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3298,
+    0.2476
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001421,
+   "neighbours": [
+    139,
+    152,
+    155,
+    157,
+    163
+   ],
+   "coastal": true
+  },
+  {
+   "index": 149,
+   "name": "Ochthe",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.335,
+    0.7339
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001086,
+   "neighbours": [
+    145,
+    146,
+    153,
+    162,
+    165
+   ],
+   "coastal": true
+  },
+  {
+   "index": 150,
+   "name": "Keyah Likan",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.3296,
+    0.6196
+   ],
+   "label_radius": 0.0137,
+   "area": 0.003842,
+   "neighbours": [
+    133,
+    138,
+    147,
+    161,
+    169,
+    171
+   ],
+   "coastal": false
+  },
+  {
+   "index": 151,
+   "name": "Janajar",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3298,
+    0.1733
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002922,
+   "neighbours": [
+    139,
+    152,
+    154,
+    158
+   ],
+   "coastal": true
+  },
+  {
+   "index": 152,
+   "name": "Gula Dala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3391,
+    0.2153
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000816,
+   "neighbours": [
+    148,
+    151,
+    158
+   ],
+   "coastal": true
+  },
+  {
+   "index": 153,
+   "name": "Kyanopolis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3391,
+    0.7612
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000664,
+   "neighbours": [
+    149,
+    162
+   ],
+   "coastal": true
+  },
+  {
+   "index": 154,
+   "name": "Tinacht",
+   "people": "gaelan",
+   "continent": 1,
+   "label": [
+    0.3291,
+    0.1274
+   ],
+   "label_radius": 0.0137,
+   "area": 0.003651,
+   "neighbours": [
+    139,
+    141,
+    151
+   ],
+   "coastal": true
+  },
+  {
+   "index": 155,
+   "name": "Shaganungir",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3369,
+    0.3032
+   ],
+   "label_radius": 0.0156,
+   "area": 0.005637,
+   "neighbours": [
+    139,
+    140,
+    144,
+    148,
+    163,
+    168
+   ],
+   "coastal": true
+  },
+  {
+   "index": 156,
+   "name": "Grike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3408,
+    0.7998
+   ],
+   "label_radius": 0.002,
+   "area": 3.1e-05,
+   "neighbours": [
+    162
+   ],
+   "coastal": true
+  },
+  {
+   "index": 157,
+   "name": "Maske Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3433,
+    0.25
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000345,
+   "neighbours": [
+    148,
+    163
+   ],
+   "coastal": true
+  },
+  {
+   "index": 158,
+   "name": "Uzynorda",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3496,
+    0.2051
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000361,
+   "neighbours": [
+    151,
+    152
+   ],
+   "coastal": true
+  },
+  {
+   "index": 159,
+   "name": "Shura Dala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3489,
+    0.4858
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002454,
+   "neighbours": [
+    144,
+    160,
+    167,
+    177
+   ],
+   "coastal": true
+  },
+  {
+   "index": 160,
+   "name": "Bakaieli",
+   "people": "navahan",
+   "continent": 1,
+   "label": [
+    0.3418,
+    0.5215
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00267,
+   "neighbours": [
+    142,
+    144,
+    147,
+    159,
+    171,
+    174
+   ],
+   "coastal": true
+  },
+  {
+   "index": 161,
+   "name": "Mesis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3503,
+    0.6777
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000414,
+   "neighbours": [
+    138,
+    150,
+    164,
+    165,
+    169
+   ],
+   "coastal": false
+  },
+  {
+   "index": 162,
+   "name": "Oporinotis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3516,
+    0.7705
+   ],
+   "label_radius": 0.0098,
+   "area": 0.002111,
+   "neighbours": [
+    149,
+    153,
+    156,
+    165
+   ],
+   "coastal": true
+  },
+  {
+   "index": 163,
+   "name": "Kerekeli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.353,
+    0.2798
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001318,
+   "neighbours": [
+    148,
+    155,
+    157
+   ],
+   "coastal": true
+  },
+  {
+   "index": 164,
+   "name": "Thesia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3533,
+    0.6929
+   ],
+   "label_radius": 0.002,
+   "area": 4.2e-05,
+   "neighbours": [
+    161,
+    165,
+    169,
+    179
+   ],
+   "coastal": false
+  },
+  {
+   "index": 165,
+   "name": "Agios Diogenes",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3518,
+    0.7212
+   ],
+   "label_radius": 0.0117,
+   "area": 0.003847,
+   "neighbours": [
+    138,
+    146,
+    149,
+    161,
+    162,
+    164,
+    166,
+    170,
+    173,
+    179
+   ],
+   "coastal": true
+  },
+  {
+   "index": 166,
+   "name": "Arktoleimon",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3557,
+    0.8276
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000568,
+   "neighbours": [
+    165,
+    170,
+    175,
+    178
+   ],
+   "coastal": true
+  },
+  {
+   "index": 167,
+   "name": "Tureli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3625,
+    0.4155
+   ],
+   "label_radius": 0.0137,
+   "area": 0.002917,
+   "neighbours": [
+    144,
+    159,
+    168,
+    177
+   ],
+   "coastal": true
+  },
+  {
+   "index": 168,
+   "name": "Bar Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3584,
+    0.3569
+   ],
+   "label_radius": 0.0176,
+   "area": 0.007083,
+   "neighbours": [
+    144,
+    155,
+    167,
+    177,
+    182
+   ],
+   "coastal": true
+  },
+  {
+   "index": 169,
+   "name": "Gris",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3611,
+    0.6772
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001329,
+   "neighbours": [
+    150,
+    161,
+    164,
+    171,
+    179,
+    186
+   ],
+   "coastal": false
+  },
+  {
+   "index": 170,
+   "name": "Antigonia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3677,
+    0.8242
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001516,
+   "neighbours": [
+    165,
+    166,
+    172,
+    173,
+    176,
+    178
+   ],
+   "coastal": true
+  },
+  {
+   "index": 171,
+   "name": "Glaukalsos",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3679,
+    0.603
+   ],
+   "label_radius": 0.0293,
+   "area": 0.016339,
+   "neighbours": [
+    147,
+    150,
+    160,
+    169,
+    174,
+    186,
+    199,
+    205,
+    218
+   ],
+   "coastal": true
+  },
+  {
+   "index": 172,
+   "name": "Paria",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.377,
+    0.8232
+   ],
+   "label_radius": 0.002,
+   "area": 7e-05,
+   "neighbours": [
+    170,
+    176
+   ],
+   "coastal": false
+  },
+  {
+   "index": 173,
+   "name": "Lamis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3757,
+    0.7256
+   ],
+   "label_radius": 0.0117,
+   "area": 0.003284,
+   "neighbours": [
+    165,
+    170,
+    176,
+    179,
+    180,
+    191,
+    192
+   ],
+   "coastal": false
+  },
+  {
+   "index": 174,
+   "name": "Ushieli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3765,
+    0.4976
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001651,
+   "neighbours": [
+    160,
+    171,
+    177,
+    199,
+    204
+   ],
+   "coastal": true
+  },
+  {
+   "index": 175,
+   "name": "Mikris",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3779,
+    0.8745
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000359,
+   "neighbours": [
+    166,
+    178,
+    181
+   ],
+   "coastal": true
+  },
+  {
+   "index": 176,
+   "name": "Chersos Epameinonda",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3813,
+    0.8169
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000666,
+   "neighbours": [
+    170,
+    172,
+    173,
+    178,
+    180,
+    183,
+    184
+   ],
+   "coastal": false
+  },
+  {
+   "index": 177,
+   "name": "Kyzyl Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.395,
+    0.4087
+   ],
+   "label_radius": 0.0098,
+   "area": 0.003445,
+   "neighbours": [
+    159,
+    167,
+    168,
+    174,
+    182,
+    198,
+    204
+   ],
+   "coastal": true
+  },
+  {
+   "index": 178,
+   "name": "Euripideia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3855,
+    0.8569
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001126,
+   "neighbours": [
+    166,
+    170,
+    175,
+    176,
+    183,
+    188,
+    193
+   ],
+   "coastal": true
+  },
+  {
+   "index": 179,
+   "name": "Opotia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3684,
+    0.6973
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002852,
+   "neighbours": [
+    164,
+    165,
+    169,
+    173,
+    186,
+    191,
+    215,
+    218,
+    221
+   ],
+   "coastal": false
+  },
+  {
+   "index": 180,
+   "name": "Makrike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.385,
+    0.7847
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00175,
+   "neighbours": [
+    173,
+    176,
+    184,
+    192,
+    195,
+    200
+   ],
+   "coastal": false
+  },
+  {
+   "index": 181,
+   "name": "Hesperion Balanochori",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3911,
+    0.8965
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001199,
+   "neighbours": [
+    175,
+    188,
+    189,
+    250
+   ],
+   "coastal": true
+  },
+  {
+   "index": 182,
+   "name": "Raiymbek Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3906,
+    0.354
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002687,
+   "neighbours": [
+    168,
+    177,
+    185,
+    196,
+    198
+   ],
+   "coastal": true
+  },
+  {
+   "index": 183,
+   "name": "Zenoneia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3896,
+    0.8291
+   ],
+   "label_radius": 0.0059,
+   "area": 0.00046,
+   "neighbours": [
+    176,
+    178,
+    184,
+    193,
+    194
+   ],
+   "coastal": false
+  },
+  {
+   "index": 184,
+   "name": "Pelargeia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3928,
+    0.8091
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000762,
+   "neighbours": [
+    176,
+    180,
+    183,
+    194,
+    200
+   ],
+   "coastal": false
+  },
+  {
+   "index": 185,
+   "name": "Kok Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3922,
+    0.3233
+   ],
+   "label_radius": 0.002,
+   "area": 1e-05,
+   "neighbours": [
+    182
+   ],
+   "coastal": true
+  },
+  {
+   "index": 186,
+   "name": "Boreon Akroboskion",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.397,
+    0.6616
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002324,
+   "neighbours": [
+    169,
+    171,
+    179,
+    218
+   ],
+   "coastal": false
+  },
+  {
+   "index": 187,
+   "name": "Akala Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3945,
+    0.5169
+   ],
+   "label_radius": 0.002,
+   "area": 1.4e-05,
+   "neighbours": [
+    199,
+    204
+   ],
+   "coastal": false
+  },
+  {
+   "index": 188,
+   "name": "Agriopolis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3962,
+    0.8701
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000854,
+   "neighbours": [
+    178,
+    181,
+    193
+   ],
+   "coastal": true
+  },
+  {
+   "index": 189,
+   "name": "Panis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3983,
+    0.8871
+   ],
+   "label_radius": 0.002,
+   "area": 1.7e-05,
+   "neighbours": [
+    181,
+    250
+   ],
+   "coastal": true
+  },
+  {
+   "index": 190,
+   "name": "Janeli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.3985,
+    0.2341
+   ],
+   "label_radius": 0.002,
+   "area": 2.2e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 191,
+   "name": "Archontia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3984,
+    0.7246
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002469,
+   "neighbours": [
+    173,
+    179,
+    192,
+    206,
+    208,
+    215
+   ],
+   "coastal": false
+  },
+  {
+   "index": 192,
+   "name": "Dryopolis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4009,
+    0.7632
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001588,
+   "neighbours": [
+    173,
+    180,
+    191,
+    195,
+    200,
+    208
+   ],
+   "coastal": false
+  },
+  {
+   "index": 193,
+   "name": "Alopekeia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.3994,
+    0.8428
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000509,
+   "neighbours": [
+    178,
+    183,
+    188,
+    194
+   ],
+   "coastal": true
+  },
+  {
+   "index": 194,
+   "name": "Aspasotis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4038,
+    0.8262
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000298,
+   "neighbours": [
+    183,
+    184,
+    193,
+    200
+   ],
+   "coastal": true
+  },
+  {
+   "index": 195,
+   "name": "Papadia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4048,
+    0.791
+   ],
+   "label_radius": 0.002,
+   "area": 2.1e-05,
+   "neighbours": [
+    180,
+    192,
+    200
+   ],
+   "coastal": false
+  },
+  {
+   "index": 196,
+   "name": "Jana Orda",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4021,
+    0.3389
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000382,
+   "neighbours": [
+    182,
+    198
+   ],
+   "coastal": true
+  },
+  {
+   "index": 197,
+   "name": "Spintheria",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4038,
+    0.5698
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000714,
+   "neighbours": [
+    199,
+    205
+   ],
+   "coastal": true
+  },
+  {
+   "index": 198,
+   "name": "Orta Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4053,
+    0.3643
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000761,
+   "neighbours": [
+    177,
+    182,
+    196,
+    203,
+    204,
+    209
+   ],
+   "coastal": true
+  },
+  {
+   "index": 199,
+   "name": "Oxyochora",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.394,
+    0.5444
+   ],
+   "label_radius": 0.0137,
+   "area": 0.006324,
+   "neighbours": [
+    171,
+    174,
+    187,
+    197,
+    204,
+    205,
+    218,
+    222,
+    229,
+    237,
+    242
+   ],
+   "coastal": true
+  },
+  {
+   "index": 200,
+   "name": "Aktis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4084,
+    0.8115
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000941,
+   "neighbours": [
+    180,
+    184,
+    192,
+    194,
+    195,
+    207,
+    208,
+    210
+   ],
+   "coastal": true
+  },
+  {
+   "index": 201,
+   "name": "Pichaeli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4114,
+    0.2168
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000338,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 202,
+   "name": "Babur Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4119,
+    0.3135
+   ],
+   "label_radius": 0.002,
+   "area": 2.6e-05,
+   "neighbours": [
+    213
+   ],
+   "coastal": true
+  },
+  {
+   "index": 203,
+   "name": "Makas Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4114,
+    0.3454
+   ],
+   "label_radius": 0.002,
+   "area": 9e-06,
+   "neighbours": [
+    198
+   ],
+   "coastal": true
+  },
+  {
+   "index": 204,
+   "name": "Alisher Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4084,
+    0.4858
+   ],
+   "label_radius": 0.0137,
+   "area": 0.009159,
+   "neighbours": [
+    174,
+    177,
+    187,
+    198,
+    199,
+    209,
+    212,
+    220,
+    222,
+    223,
+    227,
+    234,
+    249
+   ],
+   "coastal": true
+  },
+  {
+   "index": 205,
+   "name": "Iphigenike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4158,
+    0.5977
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001767,
+   "neighbours": [
+    171,
+    197,
+    199,
+    218
+   ],
+   "coastal": true
+  },
+  {
+   "index": 206,
+   "name": "Telotis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4155,
+    0.7354
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000786,
+   "neighbours": [
+    191,
+    208,
+    215
+   ],
+   "coastal": false
+  },
+  {
+   "index": 207,
+   "name": "Palia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4148,
+    0.8047
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000332,
+   "neighbours": [
+    200,
+    208,
+    210,
+    211,
+    216
+   ],
+   "coastal": true
+  },
+  {
+   "index": 208,
+   "name": "Helike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4182,
+    0.7686
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001387,
+   "neighbours": [
+    191,
+    192,
+    200,
+    206,
+    207,
+    215,
+    216
+   ],
+   "coastal": true
+  },
+  {
+   "index": 209,
+   "name": "Uch Kuduk",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4197,
+    0.3667
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001088,
+   "neighbours": [
+    198,
+    204,
+    217,
+    223,
+    225
+   ],
+   "coastal": true
+  },
+  {
+   "index": 210,
+   "name": "Lykopolis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4204,
+    0.8179
+   ],
+   "label_radius": 0.002,
+   "area": 0.000165,
+   "neighbours": [
+    200,
+    207
+   ],
+   "coastal": true
+  },
+  {
+   "index": 211,
+   "name": "Nikia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4199,
+    0.8008
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000183,
+   "neighbours": [
+    207,
+    214,
+    216
+   ],
+   "coastal": true
+  },
+  {
+   "index": 212,
+   "name": "Batkuldala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4189,
+    0.4575
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001526,
+   "neighbours": [
+    204,
+    220
+   ],
+   "coastal": true
+  },
+  {
+   "index": 213,
+   "name": "Kokorman",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4214,
+    0.3052
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000806,
+   "neighbours": [
+    202,
+    224,
+    228
+   ],
+   "coastal": true
+  },
+  {
+   "index": 214,
+   "name": "Ptochike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4248,
+    0.7949
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000186,
+   "neighbours": [
+    211,
+    216,
+    219
+   ],
+   "coastal": true
+  },
+  {
+   "index": 215,
+   "name": "Demetris",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4272,
+    0.7197
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001843,
+   "neighbours": [
+    179,
+    191,
+    206,
+    208,
+    221,
+    230
+   ],
+   "coastal": true
+  },
+  {
+   "index": 216,
+   "name": "Bythis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4268,
+    0.7837
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000486,
+   "neighbours": [
+    207,
+    208,
+    211,
+    214,
+    219
+   ],
+   "coastal": true
+  },
+  {
+   "index": 217,
+   "name": "Alasaorda",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4263,
+    0.3369
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000804,
+   "neighbours": [
+    209,
+    224,
+    225,
+    226
+   ],
+   "coastal": true
+  },
+  {
+   "index": 218,
+   "name": "Amphike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4324,
+    0.6313
+   ],
+   "label_radius": 0.0137,
+   "area": 0.004285,
+   "neighbours": [
+    171,
+    179,
+    186,
+    199,
+    205,
+    221,
+    242
+   ],
+   "coastal": true
+  },
+  {
+   "index": 219,
+   "name": "Titike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.429,
+    0.7891
+   ],
+   "label_radius": 0.002,
+   "area": 9e-05,
+   "neighbours": [
+    214,
+    216
+   ],
+   "coastal": true
+  },
+  {
+   "index": 220,
+   "name": "Kopir",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4341,
+    0.4551
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00129,
+   "neighbours": [
+    204,
+    212,
+    227
+   ],
+   "coastal": true
+  },
+  {
+   "index": 221,
+   "name": "Epikouria",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4341,
+    0.687
+   ],
+   "label_radius": 0.0137,
+   "area": 0.002489,
+   "neighbours": [
+    179,
+    215,
+    218,
+    230
+   ],
+   "coastal": true
+  },
+  {
+   "index": 222,
+   "name": "Kakash Dala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.436,
+    0.4946
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000399,
+   "neighbours": [
+    199,
+    204,
+    227,
+    237
+   ],
+   "coastal": false
+  },
+  {
+   "index": 223,
+   "name": "Son Dala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4333,
+    0.3735
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000905,
+   "neighbours": [
+    204,
+    209,
+    225,
+    234,
+    236
+   ],
+   "coastal": true
+  },
+  {
+   "index": 224,
+   "name": "Shoreli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4363,
+    0.3027
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001215,
+   "neighbours": [
+    213,
+    217,
+    226,
+    228,
+    238
+   ],
+   "coastal": true
+  },
+  {
+   "index": 225,
+   "name": "Kone Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4375,
+    0.3521
+   ],
+   "label_radius": 0.0059,
+   "area": 0.00075,
+   "neighbours": [
+    209,
+    217,
+    223,
+    226,
+    235,
+    236
+   ],
+   "coastal": false
+  },
+  {
+   "index": 226,
+   "name": "Ak Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4395,
+    0.3281
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000562,
+   "neighbours": [
+    217,
+    224,
+    225,
+    235,
+    238
+   ],
+   "coastal": true
+  },
+  {
+   "index": 227,
+   "name": "Kok Orda",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.438,
+    0.4775
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000768,
+   "neighbours": [
+    204,
+    220,
+    222,
+    237
+   ],
+   "coastal": true
+  },
+  {
+   "index": 228,
+   "name": "Mas Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4419,
+    0.2764
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001541,
+   "neighbours": [
+    213,
+    224,
+    238,
+    243
+   ],
+   "coastal": true
+  },
+  {
+   "index": 229,
+   "name": "Skala",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4417,
+    0.542
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000912,
+   "neighbours": [
+    199,
+    237
+   ],
+   "coastal": true
+  },
+  {
+   "index": 230,
+   "name": "Kastron",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4446,
+    0.7114
+   ],
+   "label_radius": 0.002,
+   "area": 0.000226,
+   "neighbours": [
+    215,
+    221,
+    253
+   ],
+   "coastal": true
+  },
+  {
+   "index": 231,
+   "name": "Aspria",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4441,
+    0.7876
+   ],
+   "label_radius": 0.002,
+   "area": 2.3e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 232,
+   "name": "Semetei Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4478,
+    0.4351
+   ],
+   "label_radius": 0.002,
+   "area": 0.000123,
+   "neighbours": [
+    249
+   ],
+   "coastal": true
+  },
+  {
+   "index": 233,
+   "name": "Leukis",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4482,
+    0.7524
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000839,
+   "neighbours": [
+    240
+   ],
+   "coastal": true
+  },
+  {
+   "index": 234,
+   "name": "Tenil Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.448,
+    0.3857
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00099,
+   "neighbours": [
+    204,
+    223,
+    236,
+    248,
+    249
+   ],
+   "coastal": true
+  },
+  {
+   "index": 235,
+   "name": "Toleeli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.45,
+    0.3413
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000318,
+   "neighbours": [
+    225,
+    226,
+    236,
+    238,
+    241
+   ],
+   "coastal": true
+  },
+  {
+   "index": 236,
+   "name": "Kupir Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4495,
+    0.3564
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000336,
+   "neighbours": [
+    223,
+    225,
+    234,
+    235,
+    241,
+    248
+   ],
+   "coastal": false
+  },
+  {
+   "index": 237,
+   "name": "Pindarike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4414,
+    0.5112
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002449,
+   "neighbours": [
+    199,
+    222,
+    227,
+    229,
+    239,
+    249
+   ],
+   "coastal": true
+  },
+  {
+   "index": 238,
+   "name": "Bakai Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4548,
+    0.3149
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001092,
+   "neighbours": [
+    224,
+    226,
+    228,
+    235,
+    241,
+    243
+   ],
+   "coastal": true
+  },
+  {
+   "index": 239,
+   "name": "Archike",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.4565,
+    0.4961
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001235,
+   "neighbours": [
+    237
+   ],
+   "coastal": true
+  },
+  {
+   "index": 240,
+   "name": "Nymia",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.459,
+    0.7417
+   ],
+   "label_radius": 0.002,
+   "area": 4.3e-05,
+   "neighbours": [
+    233,
+    253
+   ],
+   "coastal": true
+  },
+  {
+   "index": 241,
+   "name": "Akta Dala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4597,
+    0.3359
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000745,
+   "neighbours": [
+    235,
+    236,
+    238,
+    244,
+    248,
+    251
+   ],
+   "coastal": true
+  },
+  {
+   "index": 242,
+   "name": "Nea Ephike",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4612,
+    0.5942
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001678,
+   "neighbours": [
+    199,
+    218,
+    245,
+    264
+   ],
+   "coastal": true
+  },
+  {
+   "index": 243,
+   "name": "Terskei Kuchumdala",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4629,
+    0.3105
+   ],
+   "label_radius": 0.002,
+   "area": 6.2e-05,
+   "neighbours": [
+    228,
+    238
+   ],
+   "coastal": true
+  },
+  {
+   "index": 244,
+   "name": "Esim Eli",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4627,
+    0.3432
+   ],
+   "label_radius": 0.002,
+   "area": 2.5e-05,
+   "neighbours": [
+    241,
+    248
+   ],
+   "coastal": false
+  },
+  {
+   "index": 245,
+   "name": "Ephike",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4666,
+    0.6255
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00118,
+   "neighbours": [
+    242,
+    246,
+    254,
+    264
+   ],
+   "coastal": true
+  },
+  {
+   "index": 246,
+   "name": "Polynia",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.467,
+    0.6714
+   ],
+   "label_radius": 0.0156,
+   "area": 0.003025,
+   "neighbours": [
+    245,
+    253,
+    254,
+    262
+   ],
+   "coastal": true
+  },
+  {
+   "index": 247,
+   "name": "Mikrotis",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4651,
+    0.5414
+   ],
+   "label_radius": 0.002,
+   "area": 1e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 248,
+   "name": "Kara Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4673,
+    0.3599
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001351,
+   "neighbours": [
+    234,
+    236,
+    241,
+    244,
+    249,
+    251
+   ],
+   "coastal": true
+  },
+  {
+   "index": 249,
+   "name": "Ars Jurt",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4646,
+    0.4058
+   ],
+   "label_radius": 0.0156,
+   "area": 0.006145,
+   "neighbours": [
+    204,
+    232,
+    234,
+    237,
+    248,
+    252
+   ],
+   "coastal": true
+  },
+  {
+   "index": 250,
+   "name": "Hengistia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.4819,
+    0.8774
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00041,
+   "neighbours": [
+    181,
+    189,
+    270,
+    275
+   ],
+   "coastal": true
+  },
+  {
+   "index": 251,
+   "name": "Turgan Orda",
+   "people": "turhan",
+   "continent": 1,
+   "label": [
+    0.4705,
+    0.3325
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000389,
+   "neighbours": [
+    241,
+    248
+   ],
+   "coastal": true
+  },
+  {
+   "index": 252,
+   "name": "Jana Kanasdala",
+   "people": "elladan",
+   "continent": 1,
+   "label": [
+    0.478,
+    0.4639
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000142,
+   "neighbours": [
+    249
+   ],
+   "coastal": true
+  },
+  {
+   "index": 253,
+   "name": "Nea Nia",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4829,
+    0.6875
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002045,
+   "neighbours": [
+    230,
+    240,
+    246,
+    262,
+    279,
+    280
+   ],
+   "coastal": true
+  },
+  {
+   "index": 254,
+   "name": "Petrolophos",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.478,
+    0.6401
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000478,
+   "neighbours": [
+    245,
+    246,
+    262,
+    264,
+    266
+   ],
+   "coastal": false
+  },
+  {
+   "index": 255,
+   "name": "Ushbadala",
+   "people": "turhan",
+   "continent": 0,
+   "label": [
+    0.4863,
+    0.1069
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000559,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 256,
+   "name": "Terskeijurt",
+   "people": "turhan",
+   "continent": 0,
+   "label": [
+    0.4878,
+    0.293
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001197,
+   "neighbours": [
+    260,
+    265,
+    277
+   ],
+   "coastal": true
+  },
+  {
+   "index": 257,
+   "name": "Almakent",
+   "people": "turhan",
+   "continent": 0,
+   "label": [
+    0.4824,
+    0.1812
+   ],
+   "label_radius": 0.0137,
+   "area": 0.005297,
+   "neighbours": [
+    274,
+    281,
+    282
+   ],
+   "coastal": true
+  },
+  {
+   "index": 258,
+   "name": "Shi Eli",
+   "people": "turhan",
+   "continent": 0,
+   "label": [
+    0.4885,
+    0.3188
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000478,
+   "neighbours": [
+    260,
+    268
+   ],
+   "coastal": true
+  },
+  {
+   "index": 259,
+   "name": "Nea Archike",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4951,
+    0.5337
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002792,
+   "neighbours": [
+    261,
+    264,
+    269
+   ],
+   "coastal": true
+  },
+  {
+   "index": 260,
+   "name": "Kanasdala",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.4954,
+    0.313
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00027,
+   "neighbours": [
+    256,
+    258,
+    268,
+    277
+   ],
+   "coastal": true
+  },
+  {
+   "index": 261,
+   "name": "Peisistria",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.489,
+    0.499
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000806,
+   "neighbours": [
+    259,
+    263,
+    269,
+    276
+   ],
+   "coastal": true
+  },
+  {
+   "index": 262,
+   "name": "Nia",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4929,
+    0.6548
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001311,
+   "neighbours": [
+    246,
+    253,
+    254,
+    266
+   ],
+   "coastal": true
+  },
+  {
+   "index": 263,
+   "name": "Nea Pyrrheia",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4934,
+    0.4551
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000446,
+   "neighbours": [
+    261
+   ],
+   "coastal": true
+  },
+  {
+   "index": 264,
+   "name": "Menelike",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4937,
+    0.5732
+   ],
+   "label_radius": 0.0098,
+   "area": 0.002369,
+   "neighbours": [
+    242,
+    245,
+    254,
+    259,
+    266,
+    291
+   ],
+   "coastal": true
+  },
+  {
+   "index": 265,
+   "name": "Lygėnai",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5015,
+    0.2749
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002068,
+   "neighbours": [
+    256,
+    277,
+    289
+   ],
+   "coastal": true
+  },
+  {
+   "index": 266,
+   "name": "Mikria",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.4951,
+    0.6138
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001862,
+   "neighbours": [
+    254,
+    262,
+    264,
+    291
+   ],
+   "coastal": true
+  },
+  {
+   "index": 267,
+   "name": "Rookshire",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.4955,
+    0.9286
+   ],
+   "label_radius": 0.002,
+   "area": 1.5e-05,
+   "neighbours": [
+    270
+   ],
+   "coastal": true
+  },
+  {
+   "index": 268,
+   "name": "Kalija",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.4963,
+    0.3379
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000569,
+   "neighbours": [
+    258,
+    260,
+    272,
+    277
+   ],
+   "coastal": true
+  },
+  {
+   "index": 269,
+   "name": "Demetria",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.498,
+    0.5107
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000805,
+   "neighbours": [
+    259,
+    261,
+    276
+   ],
+   "coastal": true
+  },
+  {
+   "index": 270,
+   "name": "Charland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.4966,
+    0.8643
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001198,
+   "neighbours": [
+    250,
+    267,
+    273,
+    283
+   ],
+   "coastal": true
+  },
+  {
+   "index": 271,
+   "name": "Neruva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5024,
+    0.418
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00018,
+   "neighbours": [
+    278
+   ],
+   "coastal": true
+  },
+  {
+   "index": 272,
+   "name": "Tautrimėnai",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5044,
+    0.3291
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000387,
+   "neighbours": [
+    268,
+    277
+   ],
+   "coastal": true
+  },
+  {
+   "index": 273,
+   "name": "Iddington",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5051,
+    0.9048
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00151,
+   "neighbours": [
+    270,
+    283
+   ],
+   "coastal": true
+  },
+  {
+   "index": 274,
+   "name": "Mievija",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5061,
+    0.1982
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001166,
+   "neighbours": [
+    257,
+    281
+   ],
+   "coastal": true
+  },
+  {
+   "index": 275,
+   "name": "Oldfolk",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5063,
+    0.8042
+   ],
+   "label_radius": 0.002,
+   "area": 8.9e-05,
+   "neighbours": [
+    250
+   ],
+   "coastal": true
+  },
+  {
+   "index": 276,
+   "name": "Pyrrheia",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.5063,
+    0.4858
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000618,
+   "neighbours": [
+    261,
+    269,
+    303
+   ],
+   "coastal": true
+  },
+  {
+   "index": 277,
+   "name": "Rytiniai Aukštiškiai",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5066,
+    0.3008
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000749,
+   "neighbours": [
+    256,
+    260,
+    265,
+    268,
+    272,
+    289
+   ],
+   "coastal": true
+  },
+  {
+   "index": 278,
+   "name": "Rimantai",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5085,
+    0.4038
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001713,
+   "neighbours": [
+    271,
+    293,
+    303
+   ],
+   "coastal": true
+  },
+  {
+   "index": 279,
+   "name": "Neoboreon Akroboskion",
+   "people": "elladan",
+   "continent": 0,
+   "label": [
+    0.5112,
+    0.6909
+   ],
+   "label_radius": 0.002,
+   "area": 8.5e-05,
+   "neighbours": [
+    253,
+    280,
+    299
+   ],
+   "coastal": true
+  },
+  {
+   "index": 280,
+   "name": "Potia",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.5159,
+    0.7222
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000919,
+   "neighbours": [
+    253,
+    279,
+    285,
+    299
+   ],
+   "coastal": true
+  },
+  {
+   "index": 281,
+   "name": "Naujoji Enduva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5132,
+    0.2178
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00062,
+   "neighbours": [
+    257,
+    274,
+    287,
+    297
+   ],
+   "coastal": true
+  },
+  {
+   "index": 282,
+   "name": "Vidurynė",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5178,
+    0.1538
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001063,
+   "neighbours": [
+    257
+   ],
+   "coastal": true
+  },
+  {
+   "index": 283,
+   "name": "New Edmundia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5173,
+    0.9121
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000467,
+   "neighbours": [
+    270,
+    273
+   ],
+   "coastal": true
+  },
+  {
+   "index": 284,
+   "name": "Danutuva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5217,
+    0.3452
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002156,
+   "neighbours": [
+    289,
+    293
+   ],
+   "coastal": true
+  },
+  {
+   "index": 285,
+   "name": "Bisheh-ye Gavazn",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.522,
+    0.7471
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001437,
+   "neighbours": [
+    280,
+    286,
+    299
+   ],
+   "coastal": true
+  },
+  {
+   "index": 286,
+   "name": "Botondság",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5298,
+    0.7817
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001125,
+   "neighbours": [
+    285,
+    295,
+    298,
+    299
+   ],
+   "coastal": true
+  },
+  {
+   "index": 287,
+   "name": "Simuva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5298,
+    0.21
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000446,
+   "neighbours": [
+    281,
+    288,
+    296,
+    297
+   ],
+   "coastal": true
+  },
+  {
+   "index": 288,
+   "name": "Naujynė",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.533,
+    0.2466
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001501,
+   "neighbours": [
+    287,
+    294,
+    300
+   ],
+   "coastal": true
+  },
+  {
+   "index": 289,
+   "name": "Manvydo Žemė",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5342,
+    0.3003
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002557,
+   "neighbours": [
+    265,
+    277,
+    284,
+    293,
+    294,
+    301,
+    304,
+    313
+   ],
+   "coastal": true
+  },
+  {
+   "index": 290,
+   "name": "Shuszamin",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.5334,
+    0.5532
+   ],
+   "label_radius": 0.002,
+   "area": 2.9e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 291,
+   "name": "Eslamzamin",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.5325,
+    0.6021
+   ],
+   "label_radius": 0.0137,
+   "area": 0.004604,
+   "neighbours": [
+    264,
+    266,
+    299,
+    310,
+    315,
+    340
+   ],
+   "coastal": true
+  },
+  {
+   "index": 292,
+   "name": "Malaya Zemlya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5339,
+    0.1758
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000168,
+   "neighbours": [
+    297
+   ],
+   "coastal": true
+  },
+  {
+   "index": 293,
+   "name": "Miglėnai",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5369,
+    0.3921
+   ],
+   "label_radius": 0.0215,
+   "area": 0.008906,
+   "neighbours": [
+    278,
+    284,
+    289,
+    303,
+    313
+   ],
+   "coastal": true
+  },
+  {
+   "index": 294,
+   "name": "Liubartija",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5388,
+    0.2681
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000578,
+   "neighbours": [
+    288,
+    289,
+    304
+   ],
+   "coastal": true
+  },
+  {
+   "index": 295,
+   "name": "Bartleia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5371,
+    0.8042
+   ],
+   "label_radius": 0.0059,
+   "area": 0.00049,
+   "neighbours": [
+    286,
+    298
+   ],
+   "coastal": true
+  },
+  {
+   "index": 296,
+   "name": "Enduva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5381,
+    0.2153
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000244,
+   "neighbours": [
+    287,
+    297,
+    300
+   ],
+   "coastal": true
+  },
+  {
+   "index": 297,
+   "name": "Bratsiya",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5383,
+    0.1948
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000846,
+   "neighbours": [
+    281,
+    287,
+    292,
+    296,
+    311
+   ],
+   "coastal": true
+  },
+  {
+   "index": 298,
+   "name": "Kékhomok",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5403,
+    0.7744
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000696,
+   "neighbours": [
+    286,
+    295,
+    299,
+    302
+   ],
+   "coastal": true
+  },
+  {
+   "index": 299,
+   "name": "Pikrotis",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.5364,
+    0.6865
+   ],
+   "label_radius": 0.0254,
+   "area": 0.011304,
+   "neighbours": [
+    279,
+    280,
+    285,
+    286,
+    291,
+    298,
+    302,
+    306,
+    314,
+    315,
+    326
+   ],
+   "coastal": true
+  },
+  {
+   "index": 300,
+   "name": "Vygantuva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.541,
+    0.2266
+   ],
+   "label_radius": 0.002,
+   "area": 0.000104,
+   "neighbours": [
+    288,
+    296
+   ],
+   "coastal": true
+  },
+  {
+   "index": 301,
+   "name": "Butautija",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5479,
+    0.3008
+   ],
+   "label_radius": 0.002,
+   "area": 6.8e-05,
+   "neighbours": [
+    289,
+    304,
+    307,
+    313
+   ],
+   "coastal": false
+  },
+  {
+   "index": 302,
+   "name": "Lőrinc",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5488,
+    0.7627
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000733,
+   "neighbours": [
+    298,
+    299,
+    306,
+    308
+   ],
+   "coastal": true
+  },
+  {
+   "index": 303,
+   "name": "Kalkija",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5518,
+    0.4868
+   ],
+   "label_radius": 0.0293,
+   "area": 0.015788,
+   "neighbours": [
+    276,
+    278,
+    293,
+    313,
+    329,
+    331
+   ],
+   "coastal": true
+  },
+  {
+   "index": 304,
+   "name": "Senoji Žemė",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.551,
+    0.2788
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000887,
+   "neighbours": [
+    289,
+    294,
+    301,
+    307
+   ],
+   "coastal": true
+  },
+  {
+   "index": 305,
+   "name": "Taksonyság",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5525,
+    0.7842
+   ],
+   "label_radius": 0.002,
+   "area": 7.1e-05,
+   "neighbours": [
+    308
+   ],
+   "coastal": true
+  },
+  {
+   "index": 306,
+   "name": "Vecország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5549,
+    0.751
+   ],
+   "label_radius": 0.002,
+   "area": 4.2e-05,
+   "neighbours": [
+    299,
+    302,
+    308,
+    314
+   ],
+   "coastal": false
+  },
+  {
+   "index": 307,
+   "name": "Raudonoji Žemė",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5583,
+    0.2988
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000766,
+   "neighbours": [
+    301,
+    304,
+    313,
+    316
+   ],
+   "coastal": true
+  },
+  {
+   "index": 308,
+   "name": "Ócsaország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.562,
+    0.7759
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001077,
+   "neighbours": [
+    302,
+    305,
+    306,
+    314
+   ],
+   "coastal": true
+  },
+  {
+   "index": 309,
+   "name": "Lukiya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5596,
+    0.2041
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001693,
+   "neighbours": [
+    311,
+    320,
+    334
+   ],
+   "coastal": true
+  },
+  {
+   "index": 310,
+   "name": "Faszamin",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.5625,
+    0.5718
+   ],
+   "label_radius": 0.002,
+   "area": 0.000185,
+   "neighbours": [
+    291,
+    329,
+    340
+   ],
+   "coastal": true
+  },
+  {
+   "index": 311,
+   "name": "Volodariya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5737,
+    0.1587
+   ],
+   "label_radius": 0.0156,
+   "area": 0.006683,
+   "neighbours": [
+    297,
+    309,
+    334,
+    335,
+    337
+   ],
+   "coastal": true
+  },
+  {
+   "index": 312,
+   "name": "Brankovina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.5642,
+    0.0962
+   ],
+   "label_radius": 0.002,
+   "area": 1.6e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 313,
+   "name": "Giržuva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.573,
+    0.3633
+   ],
+   "label_radius": 0.0156,
+   "area": 0.005295,
+   "neighbours": [
+    289,
+    293,
+    301,
+    303,
+    307,
+    316,
+    325,
+    331,
+    339,
+    347
+   ],
+   "coastal": false
+  },
+  {
+   "index": 314,
+   "name": "Little Havenstow",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5771,
+    0.7666
+   ],
+   "label_radius": 0.0098,
+   "area": 0.004069,
+   "neighbours": [
+    299,
+    306,
+    308,
+    318,
+    326,
+    327,
+    357
+   ],
+   "coastal": true
+  },
+  {
+   "index": 315,
+   "name": "Derazamin",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.5757,
+    0.6494
+   ],
+   "label_radius": 0.0156,
+   "area": 0.004894,
+   "neighbours": [
+    291,
+    299,
+    326,
+    340,
+    352
+   ],
+   "coastal": true
+  },
+  {
+   "index": 316,
+   "name": "Šaluva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5706,
+    0.3096
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000738,
+   "neighbours": [
+    307,
+    313,
+    325
+   ],
+   "coastal": true
+  },
+  {
+   "index": 317,
+   "name": "Ilguva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.572,
+    0.2627
+   ],
+   "label_radius": 0.002,
+   "area": 0.000119,
+   "neighbours": [
+    319,
+    323
+   ],
+   "coastal": true
+  },
+  {
+   "index": 318,
+   "name": "Widow's Force",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5706,
+    0.832
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00185,
+   "neighbours": [
+    314,
+    327,
+    328,
+    333
+   ],
+   "coastal": true
+  },
+  {
+   "index": 319,
+   "name": "Tarasiya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.574,
+    0.2534
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000286,
+   "neighbours": [
+    317,
+    320,
+    323,
+    324
+   ],
+   "coastal": true
+  },
+  {
+   "index": 320,
+   "name": "Vasiliyev",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5742,
+    0.2241
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000739,
+   "neighbours": [
+    309,
+    319,
+    324,
+    334
+   ],
+   "coastal": true
+  },
+  {
+   "index": 321,
+   "name": "Liubartuva",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5793,
+    0.2912
+   ],
+   "label_radius": 0.002,
+   "area": 7e-06,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 322,
+   "name": "Pendia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5793,
+    0.8679
+   ],
+   "label_radius": 0.002,
+   "area": 1.3e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 323,
+   "name": "Mainio Žemė",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5801,
+    0.269
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000507,
+   "neighbours": [
+    317,
+    319,
+    324,
+    330,
+    332
+   ],
+   "coastal": true
+  },
+  {
+   "index": 324,
+   "name": "Zhiromirovsk",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5835,
+    0.2441
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000666,
+   "neighbours": [
+    319,
+    320,
+    323,
+    332,
+    334
+   ],
+   "coastal": false
+  },
+  {
+   "index": 325,
+   "name": "Mstisiya",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5776,
+    0.3247
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000773,
+   "neighbours": [
+    313,
+    316,
+    339,
+    343
+   ],
+   "coastal": true
+  },
+  {
+   "index": 326,
+   "name": "Nowestan",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5811,
+    0.7144
+   ],
+   "label_radius": 0.0176,
+   "area": 0.006868,
+   "neighbours": [
+    299,
+    314,
+    315,
+    352,
+    357
+   ],
+   "coastal": false
+  },
+  {
+   "index": 327,
+   "name": "Appleglade",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.5864,
+    0.7988
+   ],
+   "label_radius": 0.0117,
+   "area": 0.001876,
+   "neighbours": [
+    314,
+    318,
+    328,
+    333,
+    345,
+    357
+   ],
+   "coastal": false
+  },
+  {
+   "index": 328,
+   "name": "Southley",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5859,
+    0.832
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000431,
+   "neighbours": [
+    318,
+    327,
+    333
+   ],
+   "coastal": false
+  },
+  {
+   "index": 329,
+   "name": "Presfolk",
+   "people": "ulus",
+   "continent": 0,
+   "label": [
+    0.5908,
+    0.5225
+   ],
+   "label_radius": 0.0137,
+   "area": 0.005469,
+   "neighbours": [
+    303,
+    310,
+    331,
+    340,
+    356,
+    365
+   ],
+   "coastal": true
+  },
+  {
+   "index": 330,
+   "name": "Kariya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5896,
+    0.2749
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000313,
+   "neighbours": [
+    323,
+    332,
+    336
+   ],
+   "coastal": true
+  },
+  {
+   "index": 331,
+   "name": "Giržės Žemė",
+   "people": "ulus",
+   "continent": 0,
+   "label": [
+    0.5938,
+    0.4478
+   ],
+   "label_radius": 0.0156,
+   "area": 0.004752,
+   "neighbours": [
+    303,
+    313,
+    329,
+    347,
+    356
+   ],
+   "coastal": false
+  },
+  {
+   "index": 332,
+   "name": "Periya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5938,
+    0.251
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000702,
+   "neighbours": [
+    323,
+    324,
+    330,
+    334,
+    336,
+    343,
+    351
+   ],
+   "coastal": false
+  },
+  {
+   "index": 333,
+   "name": "Ormshire",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5925,
+    0.8374
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000447,
+   "neighbours": [
+    318,
+    327,
+    328,
+    338,
+    341,
+    345
+   ],
+   "coastal": true
+  },
+  {
+   "index": 334,
+   "name": "Olenitsa",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5903,
+    0.2207
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001897,
+   "neighbours": [
+    309,
+    311,
+    320,
+    324,
+    332,
+    335,
+    344,
+    351
+   ],
+   "coastal": false
+  },
+  {
+   "index": 335,
+   "name": "Losiya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5935,
+    0.1826
+   ],
+   "label_radius": 0.0117,
+   "area": 0.00183,
+   "neighbours": [
+    311,
+    334,
+    337,
+    342,
+    344,
+    346,
+    350,
+    353,
+    367
+   ],
+   "coastal": true
+  },
+  {
+   "index": 336,
+   "name": "Slavnaya Zemlya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.595,
+    0.2695
+   ],
+   "label_radius": 0.002,
+   "area": 6.2e-05,
+   "neighbours": [
+    330,
+    332,
+    343
+   ],
+   "coastal": true
+  },
+  {
+   "index": 337,
+   "name": "Lubzemye",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5969,
+    0.1484
+   ],
+   "label_radius": 0.002,
+   "area": 8.6e-05,
+   "neighbours": [
+    311,
+    335,
+    350
+   ],
+   "coastal": true
+  },
+  {
+   "index": 338,
+   "name": "Saltwood",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.5972,
+    0.8413
+   ],
+   "label_radius": 0.002,
+   "area": 6.5e-05,
+   "neighbours": [
+    333,
+    341
+   ],
+   "coastal": true
+  },
+  {
+   "index": 339,
+   "name": "Jūreivių Miestas",
+   "people": "litvan",
+   "continent": 0,
+   "label": [
+    0.5991,
+    0.3188
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001701,
+   "neighbours": [
+    313,
+    325,
+    343,
+    347,
+    369
+   ],
+   "coastal": true
+  },
+  {
+   "index": 340,
+   "name": "Wisland",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.6008,
+    0.5923
+   ],
+   "label_radius": 0.0195,
+   "area": 0.009454,
+   "neighbours": [
+    291,
+    310,
+    315,
+    329,
+    352,
+    365,
+    376
+   ],
+   "coastal": true
+  },
+  {
+   "index": 341,
+   "name": "Egfridia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6001,
+    0.8271
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000274,
+   "neighbours": [
+    333,
+    338,
+    345,
+    349
+   ],
+   "coastal": true
+  },
+  {
+   "index": 342,
+   "name": "Chernaya Zemlya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.5999,
+    0.1572
+   ],
+   "label_radius": 0.002,
+   "area": 2.4e-05,
+   "neighbours": [
+    335,
+    350
+   ],
+   "coastal": false
+  },
+  {
+   "index": 343,
+   "name": "Voroschina",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6006,
+    0.2798
+   ],
+   "label_radius": 0.0059,
+   "area": 0.00082,
+   "neighbours": [
+    325,
+    332,
+    336,
+    339,
+    351,
+    359,
+    369
+   ],
+   "coastal": true
+  },
+  {
+   "index": 344,
+   "name": "Utkin",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6023,
+    0.2007
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000437,
+   "neighbours": [
+    334,
+    335,
+    351,
+    353
+   ],
+   "coastal": false
+  },
+  {
+   "index": 345,
+   "name": "Szia",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6038,
+    0.8066
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000899,
+   "neighbours": [
+    327,
+    333,
+    341,
+    349,
+    354,
+    355,
+    357
+   ],
+   "coastal": false
+  },
+  {
+   "index": 346,
+   "name": "Roschina",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6057,
+    0.1748
+   ],
+   "label_radius": 0.002,
+   "area": 4e-05,
+   "neighbours": [
+    335,
+    353,
+    367
+   ],
+   "coastal": false
+  },
+  {
+   "index": 347,
+   "name": "Belaya Zemlya",
+   "people": "ulus",
+   "continent": 0,
+   "label": [
+    0.6072,
+    0.3774
+   ],
+   "label_radius": 0.0234,
+   "area": 0.007978,
+   "neighbours": [
+    313,
+    331,
+    339,
+    356,
+    369,
+    387
+   ],
+   "coastal": false
+  },
+  {
+   "index": 348,
+   "name": "Sovinija",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.6199,
+    0.0884
+   ],
+   "label_radius": 0.002,
+   "area": 0.000107,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 349,
+   "name": "Bingland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6096,
+    0.8301
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000429,
+   "neighbours": [
+    341,
+    345,
+    354,
+    358
+   ],
+   "coastal": true
+  },
+  {
+   "index": 350,
+   "name": "Novokariya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6042,
+    0.1436
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001417,
+   "neighbours": [
+    335,
+    337,
+    342,
+    367
+   ],
+   "coastal": true
+  },
+  {
+   "index": 351,
+   "name": "Zelenograd",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.614,
+    0.2388
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001851,
+   "neighbours": [
+    332,
+    334,
+    343,
+    344,
+    353,
+    359
+   ],
+   "coastal": false
+  },
+  {
+   "index": 352,
+   "name": "Havestan",
+   "people": "tehrani",
+   "continent": 0,
+   "label": [
+    0.6169,
+    0.6929
+   ],
+   "label_radius": 0.0176,
+   "area": 0.007242,
+   "neighbours": [
+    315,
+    326,
+    340,
+    357,
+    376,
+    382
+   ],
+   "coastal": true
+  },
+  {
+   "index": 353,
+   "name": "Tesnina",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6157,
+    0.1934
+   ],
+   "label_radius": 0.0117,
+   "area": 0.00213,
+   "neighbours": [
+    335,
+    344,
+    346,
+    351,
+    359,
+    367
+   ],
+   "coastal": false
+  },
+  {
+   "index": 354,
+   "name": "Dunabánság",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.616,
+    0.8193
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000361,
+   "neighbours": [
+    345,
+    349,
+    355,
+    358
+   ],
+   "coastal": false
+  },
+  {
+   "index": 355,
+   "name": "Vazulréve",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6169,
+    0.7935
+   ],
+   "label_radius": 0.0117,
+   "area": 0.001954,
+   "neighbours": [
+    345,
+    354,
+    357,
+    358,
+    377
+   ],
+   "coastal": false
+  },
+  {
+   "index": 356,
+   "name": "Khutagchud",
+   "people": "ulus",
+   "continent": 0,
+   "label": [
+    0.6165,
+    0.479
+   ],
+   "label_radius": 0.0195,
+   "area": 0.0062,
+   "neighbours": [
+    329,
+    331,
+    347,
+    364,
+    365,
+    371,
+    387
+   ],
+   "coastal": false
+  },
+  {
+   "index": 357,
+   "name": "Savarzamin",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.624,
+    0.7427
+   ],
+   "label_radius": 0.0098,
+   "area": 0.002573,
+   "neighbours": [
+    314,
+    326,
+    327,
+    345,
+    352,
+    355,
+    377,
+    382
+   ],
+   "coastal": false
+  },
+  {
+   "index": 358,
+   "name": "Edwinia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6223,
+    0.8369
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000871,
+   "neighbours": [
+    349,
+    354,
+    355,
+    360,
+    377
+   ],
+   "coastal": true
+  },
+  {
+   "index": 359,
+   "name": "Seriya",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6257,
+    0.2622
+   ],
+   "label_radius": 0.0078,
+   "area": 0.002348,
+   "neighbours": [
+    343,
+    351,
+    353,
+    367,
+    368,
+    369,
+    380
+   ],
+   "coastal": false
+  },
+  {
+   "index": 360,
+   "name": "Nine Groves",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6306,
+    0.8452
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000901,
+   "neighbours": [
+    358,
+    363,
+    377
+   ],
+   "coastal": true
+  },
+  {
+   "index": 361,
+   "name": "Yewfall",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6299,
+    0.9155
+   ],
+   "label_radius": 0.0059,
+   "area": 0.00052,
+   "neighbours": [
+    363,
+    370,
+    372
+   ],
+   "coastal": true
+  },
+  {
+   "index": 362,
+   "name": "Roviska",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.6306,
+    0.1016
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000209,
+   "neighbours": [
+    367
+   ],
+   "coastal": true
+  },
+  {
+   "index": 363,
+   "name": "Sidia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6323,
+    0.8774
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001412,
+   "neighbours": [
+    360,
+    361,
+    372,
+    377,
+    381
+   ],
+   "coastal": true
+  },
+  {
+   "index": 364,
+   "name": "Malia",
+   "people": "wildlands",
+   "continent": 0,
+   "label": [
+    0.6311,
+    0.4546
+   ],
+   "label_radius": 0.002,
+   "area": 3e-05,
+   "neighbours": [
+    356,
+    387
+   ],
+   "coastal": false
+  },
+  {
+   "index": 365,
+   "name": "Baltonia",
+   "people": "ulus",
+   "continent": 0,
+   "label": [
+    0.6365,
+    0.5381
+   ],
+   "label_radius": 0.0215,
+   "area": 0.008378,
+   "neighbours": [
+    329,
+    340,
+    356,
+    371,
+    376,
+    387,
+    389,
+    406
+   ],
+   "coastal": false
+  },
+  {
+   "index": 366,
+   "name": "Draxland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6333,
+    0.9409
+   ],
+   "label_radius": 0.002,
+   "area": 2.4e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 367,
+   "name": "Svečka",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.634,
+    0.1484
+   ],
+   "label_radius": 0.0117,
+   "area": 0.004764,
+   "neighbours": [
+    335,
+    346,
+    350,
+    353,
+    359,
+    362,
+    380
+   ],
+   "coastal": true
+  },
+  {
+   "index": 368,
+   "name": "Pripyat",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6333,
+    0.291
+   ],
+   "label_radius": 0.0098,
+   "area": 0.002436,
+   "neighbours": [
+    359,
+    369,
+    380
+   ],
+   "coastal": true
+  },
+  {
+   "index": 369,
+   "name": "Terschina",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6372,
+    0.356
+   ],
+   "label_radius": 0.0156,
+   "area": 0.007901,
+   "neighbours": [
+    339,
+    343,
+    347,
+    359,
+    368,
+    380,
+    383,
+    387
+   ],
+   "coastal": true
+  },
+  {
+   "index": 370,
+   "name": "Mabeland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.637,
+    0.915
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000258,
+   "neighbours": [
+    361,
+    372,
+    373
+   ],
+   "coastal": true
+  },
+  {
+   "index": 371,
+   "name": "Leofwinia",
+   "people": "ulus",
+   "continent": 0,
+   "label": [
+    0.6401,
+    0.48
+   ],
+   "label_radius": 0.002,
+   "area": 0.000289,
+   "neighbours": [
+    356,
+    365,
+    387
+   ],
+   "coastal": false
+  },
+  {
+   "index": 372,
+   "name": "Edmundia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6428,
+    0.8921
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001055,
+   "neighbours": [
+    361,
+    363,
+    370,
+    373,
+    378,
+    381
+   ],
+   "coastal": false
+  },
+  {
+   "index": 373,
+   "name": "Picshire",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.645,
+    0.9116
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000398,
+   "neighbours": [
+    370,
+    372,
+    374,
+    375,
+    378
+   ],
+   "coastal": true
+  },
+  {
+   "index": 374,
+   "name": "Newlands",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6479,
+    0.9399
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000518,
+   "neighbours": [
+    373,
+    375,
+    378
+   ],
+   "coastal": true
+  },
+  {
+   "index": 375,
+   "name": "Rookland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6475,
+    0.9219
+   ],
+   "label_radius": 0.002,
+   "area": 0.000142,
+   "neighbours": [
+    373,
+    374,
+    378
+   ],
+   "coastal": true
+  },
+  {
+   "index": 376,
+   "name": "Simonland",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6504,
+    0.6265
+   ],
+   "label_radius": 0.0215,
+   "area": 0.008876,
+   "neighbours": [
+    340,
+    352,
+    365,
+    382,
+    395,
+    406
+   ],
+   "coastal": false
+  },
+  {
+   "index": 377,
+   "name": "Szarország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6465,
+    0.8135
+   ],
+   "label_radius": 0.0176,
+   "area": 0.009462,
+   "neighbours": [
+    355,
+    357,
+    358,
+    360,
+    363,
+    379,
+    381,
+    382,
+    384,
+    385,
+    391,
+    396,
+    397,
+    399,
+    401,
+    409
+   ],
+   "coastal": true
+  },
+  {
+   "index": 378,
+   "name": "Nightminster",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6555,
+    0.9219
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001027,
+   "neighbours": [
+    372,
+    373,
+    374,
+    375,
+    381,
+    385
+   ],
+   "coastal": true
+  },
+  {
+   "index": 379,
+   "name": "Szaraszság",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6565,
+    0.7549
+   ],
+   "label_radius": 0.002,
+   "area": 1.4e-05,
+   "neighbours": [
+    377,
+    382
+   ],
+   "coastal": false
+  },
+  {
+   "index": 380,
+   "name": "Yasenoyamye",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6577,
+    0.2305
+   ],
+   "label_radius": 0.0254,
+   "area": 0.014981,
+   "neighbours": [
+    359,
+    367,
+    368,
+    369,
+    388,
+    398,
+    403,
+    404
+   ],
+   "coastal": true
+  },
+  {
+   "index": 381,
+   "name": "Oldland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6587,
+    0.877
+   ],
+   "label_radius": 0.0137,
+   "area": 0.002711,
+   "neighbours": [
+    363,
+    372,
+    377,
+    378,
+    385
+   ],
+   "coastal": false
+  },
+  {
+   "index": 382,
+   "name": "Kenricland",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6641,
+    0.7124
+   ],
+   "label_radius": 0.0234,
+   "area": 0.008812,
+   "neighbours": [
+    352,
+    357,
+    376,
+    377,
+    379,
+    395,
+    397,
+    421
+   ],
+   "coastal": false
+  },
+  {
+   "index": 383,
+   "name": "Leška",
+   "people": "batavan",
+   "continent": 0,
+   "label": [
+    0.6677,
+    0.3516
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000651,
+   "neighbours": [
+    369,
+    386,
+    387
+   ],
+   "coastal": true
+  },
+  {
+   "index": 384,
+   "name": "Bélaország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6733,
+    0.77
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000536,
+   "neighbours": [
+    377,
+    397,
+    401
+   ],
+   "coastal": false
+  },
+  {
+   "index": 385,
+   "name": "Swordland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6709,
+    0.915
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001749,
+   "neighbours": [
+    377,
+    378,
+    381,
+    390,
+    391,
+    396,
+    402
+   ],
+   "coastal": true
+  },
+  {
+   "index": 386,
+   "name": "Žabovina",
+   "people": "batavan",
+   "continent": 0,
+   "label": [
+    0.678,
+    0.3423
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000558,
+   "neighbours": [
+    383,
+    387,
+    394
+   ],
+   "coastal": true
+  },
+  {
+   "index": 387,
+   "name": "Siegersegem",
+   "people": "batavan",
+   "continent": 0,
+   "label": [
+    0.6797,
+    0.4302
+   ],
+   "label_radius": 0.0371,
+   "area": 0.021955,
+   "neighbours": [
+    347,
+    356,
+    364,
+    365,
+    369,
+    371,
+    383,
+    386,
+    389,
+    394,
+    410,
+    423,
+    426,
+    436
+   ],
+   "coastal": false
+  },
+  {
+   "index": 388,
+   "name": "Gročka",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.6767,
+    0.1271
+   ],
+   "label_radius": 0.002,
+   "area": 4.3e-05,
+   "neighbours": [
+    380,
+    392
+   ],
+   "coastal": true
+  },
+  {
+   "index": 389,
+   "name": "Zwartgouw",
+   "people": "ulus",
+   "continent": 0,
+   "label": [
+    0.6807,
+    0.5244
+   ],
+   "label_radius": 0.0117,
+   "area": 0.003551,
+   "neighbours": [
+    365,
+    387,
+    406,
+    426
+   ],
+   "coastal": false
+  },
+  {
+   "index": 390,
+   "name": "Halishire",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6819,
+    0.9336
+   ],
+   "label_radius": 0.002,
+   "area": 0.000166,
+   "neighbours": [
+    385,
+    402
+   ],
+   "coastal": true
+  },
+  {
+   "index": 391,
+   "name": "Középország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6841,
+    0.8843
+   ],
+   "label_radius": 0.002,
+   "area": 4.6e-05,
+   "neighbours": [
+    377,
+    385,
+    396
+   ],
+   "coastal": false
+  },
+  {
+   "index": 392,
+   "name": "Novi Sandaljevac",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.6946,
+    0.1201
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000286,
+   "neighbours": [
+    388
+   ],
+   "coastal": true
+  },
+  {
+   "index": 393,
+   "name": "Elődség",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6836,
+    0.7578
+   ],
+   "label_radius": 0.002,
+   "area": 5.5e-05,
+   "neighbours": [
+    397,
+    401
+   ],
+   "coastal": false
+  },
+  {
+   "index": 394,
+   "name": "Vrbija",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.687,
+    0.3364
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001039,
+   "neighbours": [
+    386,
+    387,
+    410
+   ],
+   "coastal": true
+  },
+  {
+   "index": 395,
+   "name": "Sidlands",
+   "people": "zulandi",
+   "continent": 0,
+   "label": [
+    0.6882,
+    0.6831
+   ],
+   "label_radius": 0.0137,
+   "area": 0.004337,
+   "neighbours": [
+    376,
+    382,
+    406,
+    420,
+    421
+   ],
+   "coastal": false
+  },
+  {
+   "index": 396,
+   "name": "Duncasland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6855,
+    0.8887
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000283,
+   "neighbours": [
+    377,
+    385,
+    391,
+    399,
+    402
+   ],
+   "coastal": false
+  },
+  {
+   "index": 397,
+   "name": "Csillagság",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6973,
+    0.7495
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00071,
+   "neighbours": [
+    377,
+    382,
+    384,
+    393,
+    401,
+    421
+   ],
+   "coastal": false
+  },
+  {
+   "index": 398,
+   "name": "Ostromir",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6851,
+    0.2051
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000948,
+   "neighbours": [
+    380,
+    403,
+    404
+   ],
+   "coastal": true
+  },
+  {
+   "index": 399,
+   "name": "Magország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6892,
+    0.8794
+   ],
+   "label_radius": 0.002,
+   "area": 3.1e-05,
+   "neighbours": [
+    377,
+    396,
+    402,
+    409
+   ],
+   "coastal": false
+  },
+  {
+   "index": 400,
+   "name": "Dobovina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.6924,
+    0.2847
+   ],
+   "label_radius": 0.002,
+   "area": 0.000226,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 401,
+   "name": "Zsomborhíd",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.6882,
+    0.8018
+   ],
+   "label_radius": 0.0215,
+   "area": 0.008904,
+   "neighbours": [
+    377,
+    384,
+    393,
+    397,
+    409,
+    416,
+    421,
+    431,
+    433
+   ],
+   "coastal": false
+  },
+  {
+   "index": 402,
+   "name": "Asbury",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.687,
+    0.9097
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001201,
+   "neighbours": [
+    385,
+    390,
+    396,
+    399,
+    405,
+    408,
+    409,
+    412
+   ],
+   "coastal": true
+  },
+  {
+   "index": 403,
+   "name": "Krasnov",
+   "people": "rucian",
+   "continent": 0,
+   "label": [
+    0.6936,
+    0.1851
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001328,
+   "neighbours": [
+    380,
+    398,
+    407
+   ],
+   "coastal": true
+  },
+  {
+   "index": 404,
+   "name": "Beliya",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.6934,
+    0.2256
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001494,
+   "neighbours": [
+    380,
+    398,
+    411
+   ],
+   "coastal": true
+  },
+  {
+   "index": 405,
+   "name": "Maland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.697,
+    0.9282
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000669,
+   "neighbours": [
+    402,
+    408,
+    414
+   ],
+   "coastal": true
+  },
+  {
+   "index": 406,
+   "name": "Penland",
+   "people": "zulandi",
+   "continent": 0,
+   "label": [
+    0.7004,
+    0.5708
+   ],
+   "label_radius": 0.0254,
+   "area": 0.012624,
+   "neighbours": [
+    365,
+    376,
+    389,
+    395,
+    418,
+    420,
+    426,
+    429,
+    450
+   ],
+   "coastal": false
+  },
+  {
+   "index": 407,
+   "name": "Bornija",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.6973,
+    0.1582
+   ],
+   "label_radius": 0.002,
+   "area": 0.000223,
+   "neighbours": [
+    403
+   ],
+   "coastal": true
+  },
+  {
+   "index": 408,
+   "name": "Baldwinia",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.6997,
+    0.9058
+   ],
+   "label_radius": 0.002,
+   "area": 0.000106,
+   "neighbours": [
+    402,
+    405
+   ],
+   "coastal": true
+  },
+  {
+   "index": 409,
+   "name": "Jánosudvara",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7009,
+    0.8701
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001243,
+   "neighbours": [
+    377,
+    399,
+    401,
+    402,
+    412,
+    416
+   ],
+   "coastal": false
+  },
+  {
+   "index": 410,
+   "name": "Zvonimirovo",
+   "people": "batavan",
+   "continent": 0,
+   "label": [
+    0.7009,
+    0.3496
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002021,
+   "neighbours": [
+    387,
+    394,
+    422,
+    423
+   ],
+   "coastal": true
+  },
+  {
+   "index": 411,
+   "name": "Brezica",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7058,
+    0.2236
+   ],
+   "label_radius": 0.002,
+   "area": 0.000126,
+   "neighbours": [
+    404,
+    413,
+    417
+   ],
+   "coastal": true
+  },
+  {
+   "index": 412,
+   "name": "Bundoland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.7087,
+    0.8896
+   ],
+   "label_radius": 0.002,
+   "area": 4.9e-05,
+   "neighbours": [
+    402,
+    409,
+    416
+   ],
+   "coastal": true
+  },
+  {
+   "index": 413,
+   "name": "Sandaljevac",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7075,
+    0.229
+   ],
+   "label_radius": 0.002,
+   "area": 7.5e-05,
+   "neighbours": [
+    411,
+    417
+   ],
+   "coastal": true
+  },
+  {
+   "index": 414,
+   "name": "Stanland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.7163,
+    0.9292
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000502,
+   "neighbours": [
+    405
+   ],
+   "coastal": true
+  },
+  {
+   "index": 415,
+   "name": "Binovina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7117,
+    0.3145
+   ],
+   "label_radius": 0.002,
+   "area": 2.2e-05,
+   "neighbours": [
+    422
+   ],
+   "coastal": true
+  },
+  {
+   "index": 416,
+   "name": "Wulfhere March",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7102,
+    0.8784
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000392,
+   "neighbours": [
+    401,
+    409,
+    412,
+    419,
+    424,
+    433
+   ],
+   "coastal": true
+  },
+  {
+   "index": 417,
+   "name": "Ružija",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7119,
+    0.209
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000592,
+   "neighbours": [
+    411,
+    413,
+    425,
+    430
+   ],
+   "coastal": true
+  },
+  {
+   "index": 418,
+   "name": "Caltonia",
+   "people": "wildlands",
+   "continent": 0,
+   "label": [
+    0.7122,
+    0.5254
+   ],
+   "label_radius": 0.002,
+   "area": 0.000102,
+   "neighbours": [
+    406,
+    426
+   ],
+   "coastal": false
+  },
+  {
+   "index": 419,
+   "name": "Norland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.7145,
+    0.8839
+   ],
+   "label_radius": 0.002,
+   "area": 1.5e-05,
+   "neighbours": [
+    416,
+    424
+   ],
+   "coastal": true
+  },
+  {
+   "index": 420,
+   "name": "Embeni",
+   "people": "zulandi",
+   "continent": 0,
+   "label": [
+    0.7156,
+    0.6528
+   ],
+   "label_radius": 0.0195,
+   "area": 0.007477,
+   "neighbours": [
+    395,
+    406,
+    421,
+    440,
+    450
+   ],
+   "coastal": false
+  },
+  {
+   "index": 421,
+   "name": "Egabeni",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7107,
+    0.7197
+   ],
+   "label_radius": 0.0156,
+   "area": 0.00487,
+   "neighbours": [
+    382,
+    395,
+    397,
+    401,
+    420,
+    431,
+    433,
+    438,
+    440,
+    442
+   ],
+   "coastal": false
+  },
+  {
+   "index": 422,
+   "name": "Pavlovica",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7178,
+    0.3379
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000997,
+   "neighbours": [
+    410,
+    415,
+    423,
+    428,
+    432
+   ],
+   "coastal": true
+  },
+  {
+   "index": 423,
+   "name": "Ter Bruggen",
+   "people": "batavan",
+   "continent": 0,
+   "label": [
+    0.7175,
+    0.376
+   ],
+   "label_radius": 0.0117,
+   "area": 0.00201,
+   "neighbours": [
+    387,
+    410,
+    422,
+    432,
+    436
+   ],
+   "coastal": false
+  },
+  {
+   "index": 424,
+   "name": "Elland",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7212,
+    0.8662
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000542,
+   "neighbours": [
+    416,
+    419,
+    433
+   ],
+   "coastal": true
+  },
+  {
+   "index": 425,
+   "name": "Portus",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.7205,
+    0.2295
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000338,
+   "neighbours": [
+    417
+   ],
+   "coastal": true
+  },
+  {
+   "index": 426,
+   "name": "Zwarteland",
+   "people": "batavan",
+   "continent": 0,
+   "label": [
+    0.7266,
+    0.4839
+   ],
+   "label_radius": 0.0195,
+   "area": 0.006997,
+   "neighbours": [
+    387,
+    389,
+    406,
+    418,
+    429,
+    436,
+    439,
+    450,
+    461
+   ],
+   "coastal": false
+  },
+  {
+   "index": 427,
+   "name": "Stočevina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7297,
+    0.3013
+   ],
+   "label_radius": 0.002,
+   "area": 0.000456,
+   "neighbours": [
+    434,
+    436
+   ],
+   "coastal": true
+  },
+  {
+   "index": 428,
+   "name": "Lešjevina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.729,
+    0.3276
+   ],
+   "label_radius": 0.002,
+   "area": 0.000171,
+   "neighbours": [
+    422,
+    432,
+    434
+   ],
+   "coastal": true
+  },
+  {
+   "index": 429,
+   "name": "Binland",
+   "people": "batavan",
+   "continent": 0,
+   "label": [
+    0.731,
+    0.5229
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000159,
+   "neighbours": [
+    406,
+    426,
+    450
+   ],
+   "coastal": false
+  },
+  {
+   "index": 430,
+   "name": "Nova Lešjevina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7219,
+    0.21
+   ],
+   "label_radius": 0.002,
+   "area": 4.8e-05,
+   "neighbours": [
+    417,
+    469
+   ],
+   "coastal": true
+  },
+  {
+   "index": 431,
+   "name": "Malbia",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7356,
+    0.731
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000531,
+   "neighbours": [
+    401,
+    421,
+    433
+   ],
+   "coastal": false
+  },
+  {
+   "index": 432,
+   "name": "Oliverovo",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7305,
+    0.3481
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000894,
+   "neighbours": [
+    422,
+    423,
+    428,
+    434,
+    436
+   ],
+   "coastal": false
+  },
+  {
+   "index": 433,
+   "name": "Rainaldingen",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7397,
+    0.7954
+   ],
+   "label_radius": 0.0293,
+   "area": 0.014701,
+   "neighbours": [
+    401,
+    416,
+    421,
+    424,
+    431,
+    435,
+    438,
+    442,
+    444,
+    445,
+    447,
+    449,
+    451,
+    454,
+    455,
+    456,
+    458
+   ],
+   "coastal": true
+  },
+  {
+   "index": 434,
+   "name": "Jovanovac",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7432,
+    0.3325
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001204,
+   "neighbours": [
+    427,
+    428,
+    432,
+    436
+   ],
+   "coastal": true
+  },
+  {
+   "index": 435,
+   "name": "Halványvásár",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.751,
+    0.8501
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001288,
+   "neighbours": [
+    433,
+    437,
+    444
+   ],
+   "coastal": true
+  },
+  {
+   "index": 436,
+   "name": "Strojimirova Varoš",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7493,
+    0.3755
+   ],
+   "label_radius": 0.0176,
+   "area": 0.00864,
+   "neighbours": [
+    387,
+    423,
+    426,
+    427,
+    432,
+    434,
+    439,
+    446,
+    448,
+    461,
+    465,
+    466
+   ],
+   "coastal": true
+  },
+  {
+   "index": 437,
+   "name": "Szépség",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.752,
+    0.8916
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000524,
+   "neighbours": [
+    435
+   ],
+   "coastal": true
+  },
+  {
+   "index": 438,
+   "name": "Cerdicland",
+   "people": "wildlands",
+   "continent": 0,
+   "label": [
+    0.7559,
+    0.731
+   ],
+   "label_radius": 0.002,
+   "area": 2.2e-05,
+   "neighbours": [
+    421,
+    433,
+    442
+   ],
+   "coastal": false
+  },
+  {
+   "index": 439,
+   "name": "Kwadala",
+   "people": "zulandi",
+   "continent": 0,
+   "label": [
+    0.7556,
+    0.4331
+   ],
+   "label_radius": 0.0156,
+   "area": 0.00371,
+   "neighbours": [
+    426,
+    436,
+    461
+   ],
+   "coastal": false
+  },
+  {
+   "index": 440,
+   "name": "Lhayul",
+   "people": "zulandi",
+   "continent": 0,
+   "label": [
+    0.751,
+    0.6582
+   ],
+   "label_radius": 0.0176,
+   "area": 0.007684,
+   "neighbours": [
+    420,
+    421,
+    442,
+    450,
+    458,
+    470,
+    488
+   ],
+   "coastal": true
+  },
+  {
+   "index": 441,
+   "name": "Nova Vrbija",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.7559,
+    0.2324
+   ],
+   "label_radius": 0.002,
+   "area": 9.9e-05,
+   "neighbours": [
+    460,
+    469
+   ],
+   "coastal": true
+  },
+  {
+   "index": 442,
+   "name": "Fehérség",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7593,
+    0.7275
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000247,
+   "neighbours": [
+    421,
+    433,
+    438,
+    440,
+    458
+   ],
+   "coastal": false
+  },
+  {
+   "index": 443,
+   "name": "Lytland",
+   "people": "angshire",
+   "continent": 0,
+   "label": [
+    0.7605,
+    0.9165
+   ],
+   "label_radius": 0.002,
+   "area": 7.3e-05,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 444,
+   "name": "Mihály",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7622,
+    0.8516
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000615,
+   "neighbours": [
+    433,
+    435,
+    449
+   ],
+   "coastal": true
+  },
+  {
+   "index": 445,
+   "name": "Árvaország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.762,
+    0.7744
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000171,
+   "neighbours": [
+    433,
+    447,
+    451
+   ],
+   "coastal": false
+  },
+  {
+   "index": 446,
+   "name": "Balšin Grad",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.761,
+    0.3086
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000654,
+   "neighbours": [
+    436,
+    448,
+    452
+   ],
+   "coastal": true
+  },
+  {
+   "index": 447,
+   "name": "Újország",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7625,
+    0.7617
+   ],
+   "label_radius": 0.002,
+   "area": 0.000107,
+   "neighbours": [
+    433,
+    445,
+    451
+   ],
+   "coastal": false
+  },
+  {
+   "index": 448,
+   "name": "Bukulija",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7651,
+    0.3394
+   ],
+   "label_radius": 0.0117,
+   "area": 0.002167,
+   "neighbours": [
+    436,
+    446,
+    452,
+    463,
+    465,
+    467
+   ],
+   "coastal": true
+  },
+  {
+   "index": 449,
+   "name": "Tislaság",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7703,
+    0.8555
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000326,
+   "neighbours": [
+    433,
+    444,
+    453
+   ],
+   "coastal": true
+  },
+  {
+   "index": 450,
+   "name": "Shashankapura",
+   "people": "zulandi",
+   "continent": 0,
+   "label": [
+    0.7717,
+    0.5488
+   ],
+   "label_radius": 0.0234,
+   "area": 0.018848,
+   "neighbours": [
+    406,
+    420,
+    426,
+    429,
+    440,
+    461,
+    470,
+    473,
+    478,
+    488,
+    493,
+    505
+   ],
+   "coastal": true
+  },
+  {
+   "index": 451,
+   "name": "Desiyul",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.771,
+    0.772
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000764,
+   "neighbours": [
+    433,
+    445,
+    447,
+    454,
+    458,
+    462
+   ],
+   "coastal": false
+  },
+  {
+   "index": 452,
+   "name": "Tvrtkovina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7756,
+    0.3179
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000837,
+   "neighbours": [
+    446,
+    448,
+    460
+   ],
+   "coastal": true
+  },
+  {
+   "index": 453,
+   "name": "Imrevár",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7764,
+    0.8442
+   ],
+   "label_radius": 0.002,
+   "area": 0.000121,
+   "neighbours": [
+    449
+   ],
+   "coastal": true
+  },
+  {
+   "index": 454,
+   "name": "Lhathoyul",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.7773,
+    0.79
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000726,
+   "neighbours": [
+    433,
+    451,
+    456,
+    457,
+    462,
+    464,
+    468
+   ],
+   "coastal": false
+  },
+  {
+   "index": 455,
+   "name": "Neru",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.7783,
+    0.8208
+   ],
+   "label_radius": 0.002,
+   "area": 1.1e-05,
+   "neighbours": [
+    433
+   ],
+   "coastal": true
+  },
+  {
+   "index": 456,
+   "name": "Árpáskikötő",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7791,
+    0.8135
+   ],
+   "label_radius": 0.002,
+   "area": 0.000161,
+   "neighbours": [
+    433,
+    454,
+    457
+   ],
+   "coastal": true
+  },
+  {
+   "index": 457,
+   "name": "Szürkevár",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.7822,
+    0.8081
+   ],
+   "label_radius": 0.002,
+   "area": 0.000173,
+   "neighbours": [
+    454,
+    456,
+    459,
+    464
+   ],
+   "coastal": true
+  },
+  {
+   "index": 458,
+   "name": "Maryul",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.7817,
+    0.7153
+   ],
+   "label_radius": 0.0195,
+   "area": 0.006915,
+   "neighbours": [
+    433,
+    440,
+    442,
+    451,
+    462,
+    471,
+    481,
+    485,
+    492
+   ],
+   "coastal": true
+  },
+  {
+   "index": 459,
+   "name": "Tiborság",
+   "people": "vengrian",
+   "continent": 0,
+   "label": [
+    0.783,
+    0.8013
+   ],
+   "label_radius": 0.002,
+   "area": 1.5e-05,
+   "neighbours": [
+    457,
+    464
+   ],
+   "coastal": false
+  },
+  {
+   "index": 460,
+   "name": "Miloška",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7839,
+    0.2925
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001349,
+   "neighbours": [
+    441,
+    452,
+    469
+   ],
+   "coastal": true
+  },
+  {
+   "index": 461,
+   "name": "Emahlathini",
+   "people": "zulandi",
+   "continent": 0,
+   "label": [
+    0.791,
+    0.4351
+   ],
+   "label_radius": 0.0117,
+   "area": 0.00646,
+   "neighbours": [
+    426,
+    436,
+    439,
+    450,
+    466,
+    473,
+    487,
+    497,
+    499
+   ],
+   "coastal": true
+  },
+  {
+   "index": 462,
+   "name": "Norbuyul",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.7876,
+    0.7656
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000752,
+   "neighbours": [
+    451,
+    454,
+    458,
+    468,
+    471
+   ],
+   "coastal": false
+  },
+  {
+   "index": 463,
+   "name": "Vrbiska",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7888,
+    0.3291
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000447,
+   "neighbours": [
+    448,
+    467
+   ],
+   "coastal": true
+  },
+  {
+   "index": 464,
+   "name": "Papország",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.79,
+    0.8062
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000443,
+   "neighbours": [
+    454,
+    457,
+    459,
+    468,
+    475
+   ],
+   "coastal": true
+  },
+  {
+   "index": 465,
+   "name": "Barilovina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.7917,
+    0.3647
+   ],
+   "label_radius": 0.0059,
+   "area": 0.001049,
+   "neighbours": [
+    436,
+    448,
+    466,
+    467,
+    474,
+    476
+   ],
+   "coastal": false
+  },
+  {
+   "index": 466,
+   "name": "Golubovina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.792,
+    0.3965
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001191,
+   "neighbours": [
+    436,
+    461,
+    465,
+    476
+   ],
+   "coastal": true
+  },
+  {
+   "index": 467,
+   "name": "Petrovac",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.79,
+    0.3472
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000288,
+   "neighbours": [
+    448,
+    463,
+    465,
+    474
+   ],
+   "coastal": true
+  },
+  {
+   "index": 468,
+   "name": "Rablho",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.7927,
+    0.7891
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001095,
+   "neighbours": [
+    454,
+    462,
+    464,
+    471,
+    472,
+    475,
+    484
+   ],
+   "coastal": false
+  },
+  {
+   "index": 469,
+   "name": "Nova Nova Zemlja",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8025,
+    0.2632
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001929,
+   "neighbours": [
+    430,
+    441,
+    460,
+    477
+   ],
+   "coastal": true
+  },
+  {
+   "index": 470,
+   "name": "Pushavarta",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.7988,
+    0.6338
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001309,
+   "neighbours": [
+    440,
+    450,
+    488
+   ],
+   "coastal": true
+  },
+  {
+   "index": 471,
+   "name": "Lamkya Chang",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8037,
+    0.749
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001497,
+   "neighbours": [
+    458,
+    462,
+    468,
+    472,
+    480,
+    485,
+    492
+   ],
+   "coastal": false
+  },
+  {
+   "index": 472,
+   "name": "Lamkya",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8037,
+    0.7842
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000407,
+   "neighbours": [
+    468,
+    471,
+    480,
+    484
+   ],
+   "coastal": false
+  },
+  {
+   "index": 473,
+   "name": "Rohinitirtha",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.7974,
+    0.4961
+   ],
+   "label_radius": 0.0215,
+   "area": 0.008385,
+   "neighbours": [
+    450,
+    461,
+    478,
+    494,
+    499,
+    508
+   ],
+   "coastal": true
+  },
+  {
+   "index": 474,
+   "name": "Brskija",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.8037,
+    0.3569
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000332,
+   "neighbours": [
+    465,
+    467,
+    476,
+    479,
+    483
+   ],
+   "coastal": true
+  },
+  {
+   "index": 475,
+   "name": "Lhadron Dzong",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8064,
+    0.8218
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000751,
+   "neighbours": [
+    464,
+    468,
+    484
+   ],
+   "coastal": true
+  },
+  {
+   "index": 476,
+   "name": "Nova Zemlja",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.8064,
+    0.3711
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000292,
+   "neighbours": [
+    465,
+    466,
+    474,
+    483
+   ],
+   "coastal": true
+  },
+  {
+   "index": 477,
+   "name": "Victonia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8123,
+    0.2983
+   ],
+   "label_radius": 0.002,
+   "area": 0.000207,
+   "neighbours": [
+    469
+   ],
+   "coastal": true
+  },
+  {
+   "index": 478,
+   "name": "Nilapura",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8074,
+    0.5479
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00216,
+   "neighbours": [
+    450,
+    473,
+    486,
+    493,
+    494
+   ],
+   "coastal": true
+  },
+  {
+   "index": 479,
+   "name": "Belovina",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.8096,
+    0.3521
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000194,
+   "neighbours": [
+    474,
+    482,
+    483
+   ],
+   "coastal": true
+  },
+  {
+   "index": 480,
+   "name": "Rabtende",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8115,
+    0.7632
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000506,
+   "neighbours": [
+    471,
+    472,
+    484,
+    492
+   ],
+   "coastal": true
+  },
+  {
+   "index": 481,
+   "name": "Drinyakyul",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.812,
+    0.71
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001495,
+   "neighbours": [
+    458,
+    488,
+    492,
+    522
+   ],
+   "coastal": true
+  },
+  {
+   "index": 482,
+   "name": "Stara Zemlja",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.8154,
+    0.3472
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000367,
+   "neighbours": [
+    479,
+    483,
+    491
+   ],
+   "coastal": true
+  },
+  {
+   "index": 483,
+   "name": "Radonjinica",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.8152,
+    0.3604
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000317,
+   "neighbours": [
+    474,
+    476,
+    479,
+    482,
+    491
+   ],
+   "coastal": true
+  },
+  {
+   "index": 484,
+   "name": "Jangkhar",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8147,
+    0.7983
+   ],
+   "label_radius": 0.0098,
+   "area": 0.00124,
+   "neighbours": [
+    468,
+    472,
+    475,
+    480,
+    517
+   ],
+   "coastal": true
+  },
+  {
+   "index": 485,
+   "name": "Nangsaru",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8167,
+    0.7378
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000217,
+   "neighbours": [
+    458,
+    471,
+    492
+   ],
+   "coastal": false
+  },
+  {
+   "index": 486,
+   "name": "Arunadesha",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8179,
+    0.5537
+   ],
+   "label_radius": 0.002,
+   "area": 5.3e-05,
+   "neighbours": [
+    478,
+    493
+   ],
+   "coastal": true
+  },
+  {
+   "index": 487,
+   "name": "Oppidum Stellae",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8203,
+    0.4106
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000155,
+   "neighbours": [
+    461,
+    497
+   ],
+   "coastal": true
+  },
+  {
+   "index": 488,
+   "name": "Chimedzong",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8188,
+    0.6406
+   ],
+   "label_radius": 0.0098,
+   "area": 0.002319,
+   "neighbours": [
+    440,
+    450,
+    470,
+    481,
+    501,
+    505,
+    511,
+    514,
+    522
+   ],
+   "coastal": true
+  },
+  {
+   "index": 489,
+   "name": "Terra Antonii",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8203,
+    0.189
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000902,
+   "neighbours": [
+    507,
+    509
+   ],
+   "coastal": true
+  },
+  {
+   "index": 490,
+   "name": "Podgrađe",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.822,
+    0.3276
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000308,
+   "neighbours": [
+    495,
+    502
+   ],
+   "coastal": true
+  },
+  {
+   "index": 491,
+   "name": "Milenska",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.8242,
+    0.3501
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000268,
+   "neighbours": [
+    482,
+    483,
+    496,
+    502
+   ],
+   "coastal": true
+  },
+  {
+   "index": 492,
+   "name": "Drirukham",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8262,
+    0.7285
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001399,
+   "neighbours": [
+    458,
+    471,
+    480,
+    481,
+    485,
+    500,
+    510,
+    522
+   ],
+   "coastal": true
+  },
+  {
+   "index": 493,
+   "name": "Vishalapura",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8215,
+    0.5771
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001384,
+   "neighbours": [
+    450,
+    478,
+    486,
+    494,
+    504,
+    505
+   ],
+   "coastal": true
+  },
+  {
+   "index": 494,
+   "name": "Kanyarashtra",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8237,
+    0.5386
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000471,
+   "neighbours": [
+    473,
+    478,
+    493,
+    506
+   ],
+   "coastal": true
+  },
+  {
+   "index": 495,
+   "name": "Vincica",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8262,
+    0.3115
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000353,
+   "neighbours": [
+    490,
+    498,
+    503
+   ],
+   "coastal": true
+  },
+  {
+   "index": 496,
+   "name": "Pribislavovac",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.8281,
+    0.3574
+   ],
+   "label_radius": 0.002,
+   "area": 2.9e-05,
+   "neighbours": [
+    491,
+    502
+   ],
+   "coastal": true
+  },
+  {
+   "index": 497,
+   "name": "Terra Catonia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8281,
+    0.4141
+   ],
+   "label_radius": 0.0078,
+   "area": 0.00101,
+   "neighbours": [
+    461,
+    487,
+    499,
+    512,
+    523
+   ],
+   "coastal": true
+  },
+  {
+   "index": 498,
+   "name": "Terra Bona",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8291,
+    0.2998
+   ],
+   "label_radius": 0.002,
+   "area": 3.2e-05,
+   "neighbours": [
+    495,
+    503
+   ],
+   "coastal": true
+  },
+  {
+   "index": 499,
+   "name": "Vayasarajya",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8303,
+    0.4502
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001073,
+   "neighbours": [
+    461,
+    473,
+    497,
+    508,
+    512
+   ],
+   "coastal": true
+  },
+  {
+   "index": 500,
+   "name": "Tsongkhaso Chung",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8293,
+    0.7588
+   ],
+   "label_radius": 0.0039,
+   "area": 0.0003,
+   "neighbours": [
+    492,
+    510,
+    517
+   ],
+   "coastal": true
+  },
+  {
+   "index": 501,
+   "name": "Pishabhumi",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8286,
+    0.6211
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00027,
+   "neighbours": [
+    488,
+    505,
+    514
+   ],
+   "coastal": true
+  },
+  {
+   "index": 502,
+   "name": "Ubrinska",
+   "people": "raskan",
+   "continent": 0,
+   "label": [
+    0.833,
+    0.3428
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000703,
+   "neighbours": [
+    490,
+    491,
+    496,
+    520
+   ],
+   "coastal": true
+  },
+  {
+   "index": 503,
+   "name": "Victania",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.833,
+    0.3032
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000401,
+   "neighbours": [
+    495,
+    498,
+    515
+   ],
+   "coastal": true
+  },
+  {
+   "index": 504,
+   "name": "Navarashtra",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8337,
+    0.5806
+   ],
+   "label_radius": 0.002,
+   "area": 0.000144,
+   "neighbours": [
+    493,
+    505
+   ],
+   "coastal": true
+  },
+  {
+   "index": 505,
+   "name": "Kusabhumi",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.832,
+    0.6001
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001404,
+   "neighbours": [
+    450,
+    488,
+    493,
+    501,
+    504,
+    514
+   ],
+   "coastal": true
+  },
+  {
+   "index": 506,
+   "name": "Jvamurashtra",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.835,
+    0.5371
+   ],
+   "label_radius": 0.002,
+   "area": 3.7e-05,
+   "neighbours": [
+    494
+   ],
+   "coastal": true
+  },
+  {
+   "index": 507,
+   "name": "Vicia Nova",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8323,
+    0.1675
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00022,
+   "neighbours": [
+    489
+   ],
+   "coastal": true
+  },
+  {
+   "index": 508,
+   "name": "Haritakutira",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8347,
+    0.4824
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000773,
+   "neighbours": [
+    473,
+    499
+   ],
+   "coastal": true
+  },
+  {
+   "index": 509,
+   "name": "Iulonia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8359,
+    0.1904
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000558,
+   "neighbours": [
+    489,
+    513,
+    516
+   ],
+   "coastal": true
+  },
+  {
+   "index": 510,
+   "name": "Drogmigang",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8357,
+    0.7397
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000544,
+   "neighbours": [
+    492,
+    500,
+    522
+   ],
+   "coastal": true
+  },
+  {
+   "index": 511,
+   "name": "Nyachugang",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8354,
+    0.6753
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001495,
+   "neighbours": [
+    488,
+    514,
+    522
+   ],
+   "coastal": true
+  },
+  {
+   "index": 512,
+   "name": "Kakabhumi",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.8372,
+    0.4346
+   ],
+   "label_radius": 0.0078,
+   "area": 0.000813,
+   "neighbours": [
+    497,
+    499,
+    519,
+    523
+   ],
+   "coastal": true
+  },
+  {
+   "index": 513,
+   "name": "Terra Boncui",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8386,
+    0.1997
+   ],
+   "label_radius": 0.0039,
+   "area": 0.00029,
+   "neighbours": [
+    509,
+    516
+   ],
+   "coastal": true
+  },
+  {
+   "index": 514,
+   "name": "Dasharathapura",
+   "people": "sanskara",
+   "continent": 0,
+   "label": [
+    0.835,
+    0.6431
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001643,
+   "neighbours": [
+    488,
+    501,
+    505,
+    511,
+    521
+   ],
+   "coastal": true
+  },
+  {
+   "index": 515,
+   "name": "Terra Auli",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.843,
+    0.3027
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000429,
+   "neighbours": [
+    503,
+    525
+   ],
+   "coastal": true
+  },
+  {
+   "index": 516,
+   "name": "Conionia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.845,
+    0.1978
+   ],
+   "label_radius": 0.002,
+   "area": 0.000105,
+   "neighbours": [
+    509,
+    513
+   ],
+   "coastal": true
+  },
+  {
+   "index": 517,
+   "name": "Lhunyul",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8306,
+    0.7788
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000348,
+   "neighbours": [
+    484,
+    500,
+    522,
+    527,
+    534,
+    546
+   ],
+   "coastal": true
+  },
+  {
+   "index": 518,
+   "name": "Terra Casonia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8542,
+    0.3398
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000571,
+   "neighbours": [
+    520,
+    524,
+    526,
+    528
+   ],
+   "coastal": true
+  },
+  {
+   "index": 519,
+   "name": "Terra Taugua",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8508,
+    0.436
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000884,
+   "neighbours": [
+    512,
+    523
+   ],
+   "coastal": true
+  },
+  {
+   "index": 520,
+   "name": "Castellum Senecanum",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8613,
+    0.3779
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000367,
+   "neighbours": [
+    502,
+    518,
+    523,
+    524,
+    528
+   ],
+   "coastal": true
+  },
+  {
+   "index": 521,
+   "name": "Gesarkham",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8579,
+    0.6572
+   ],
+   "label_radius": 0.002,
+   "area": 8.2e-05,
+   "neighbours": [
+    514
+   ],
+   "coastal": true
+  },
+  {
+   "index": 522,
+   "name": "Tade",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8464,
+    0.71
+   ],
+   "label_radius": 0.0137,
+   "area": 0.005499,
+   "neighbours": [
+    481,
+    488,
+    492,
+    510,
+    511,
+    517,
+    527,
+    534,
+    537,
+    538
+   ],
+   "coastal": true
+  },
+  {
+   "index": 523,
+   "name": "Drusia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8572,
+    0.4058
+   ],
+   "label_radius": 0.0117,
+   "area": 0.003157,
+   "neighbours": [
+    497,
+    512,
+    519,
+    520,
+    528,
+    533,
+    536
+   ],
+   "coastal": true
+  },
+  {
+   "index": 524,
+   "name": "Saltus Domini",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8582,
+    0.3618
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000839,
+   "neighbours": [
+    518,
+    520,
+    528
+   ],
+   "coastal": true
+  },
+  {
+   "index": 525,
+   "name": "Terra Boncui Nova",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8604,
+    0.2983
+   ],
+   "label_radius": 0.002,
+   "area": 0.000378,
+   "neighbours": [
+    515
+   ],
+   "coastal": true
+  },
+  {
+   "index": 526,
+   "name": "Titia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8628,
+    0.3301
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000338,
+   "neighbours": [
+    518
+   ],
+   "coastal": true
+  },
+  {
+   "index": 527,
+   "name": "Atishayul",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8679,
+    0.728
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001456,
+   "neighbours": [
+    517,
+    522,
+    534
+   ],
+   "coastal": true
+  },
+  {
+   "index": 528,
+   "name": "Terra Eurii",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8701,
+    0.3521
+   ],
+   "label_radius": 0.0059,
+   "area": 0.00063,
+   "neighbours": [
+    518,
+    520,
+    523,
+    524,
+    529,
+    531,
+    533
+   ],
+   "coastal": true
+  },
+  {
+   "index": 529,
+   "name": "Vicia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8716,
+    0.3359
+   ],
+   "label_radius": 0.002,
+   "area": 0.000192,
+   "neighbours": [
+    528,
+    530,
+    531
+   ],
+   "coastal": true
+  },
+  {
+   "index": 530,
+   "name": "Mellaria",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8738,
+    0.3218
+   ],
+   "label_radius": 0.002,
+   "area": 0.000126,
+   "neighbours": [
+    529,
+    532
+   ],
+   "coastal": true
+  },
+  {
+   "index": 531,
+   "name": "Terra Murnonia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8762,
+    0.3481
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000153,
+   "neighbours": [
+    528,
+    529,
+    533,
+    535
+   ],
+   "coastal": true
+  },
+  {
+   "index": 532,
+   "name": "Vesosicum",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8767,
+    0.3242
+   ],
+   "label_radius": 0.002,
+   "area": 3e-05,
+   "neighbours": [
+    530
+   ],
+   "coastal": true
+  },
+  {
+   "index": 533,
+   "name": "Terra Ancae",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8818,
+    0.3633
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000741,
+   "neighbours": [
+    523,
+    528,
+    531,
+    535,
+    536
+   ],
+   "coastal": true
+  },
+  {
+   "index": 534,
+   "name": "Trisongling",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.886,
+    0.7246
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001076,
+   "neighbours": [
+    517,
+    522,
+    527,
+    538,
+    541
+   ],
+   "coastal": true
+  },
+  {
+   "index": 535,
+   "name": "Terra Vergilia",
+   "people": "romian",
+   "continent": 0,
+   "label": [
+    0.8862,
+    0.3433
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000676,
+   "neighbours": [
+    531,
+    533,
+    540
+   ],
+   "coastal": true
+  },
+  {
+   "index": 536,
+   "name": "Rafaelânia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.8838,
+    0.3862
+   ],
+   "label_radius": 0.0078,
+   "area": 0.001001,
+   "neighbours": [
+    523,
+    533,
+    539
+   ],
+   "coastal": true
+  },
+  {
+   "index": 537,
+   "name": "Palmoru",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8896,
+    0.6851
+   ],
+   "label_radius": 0.002,
+   "area": 0.000138,
+   "neighbours": [
+    522,
+    538
+   ],
+   "coastal": true
+  },
+  {
+   "index": 538,
+   "name": "Shazhing",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.8938,
+    0.6978
+   ],
+   "label_radius": 0.002,
+   "area": 7.5e-05,
+   "neighbours": [
+    522,
+    534,
+    537,
+    541
+   ],
+   "coastal": true
+  },
+  {
+   "index": 539,
+   "name": "Pombia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9001,
+    0.3789
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000606,
+   "neighbours": [
+    536,
+    544
+   ],
+   "coastal": true
+  },
+  {
+   "index": 540,
+   "name": "Boreale Castellum",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.897,
+    0.335
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000601,
+   "neighbours": [
+    535,
+    542,
+    543
+   ],
+   "coastal": true
+  },
+  {
+   "index": 541,
+   "name": "Nakzab",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.9011,
+    0.7197
+   ],
+   "label_radius": 0.0098,
+   "area": 0.001365,
+   "neighbours": [
+    534,
+    538,
+    546,
+    547
+   ],
+   "coastal": true
+  },
+  {
+   "index": 542,
+   "name": "Duartia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9048,
+    0.3486
+   ],
+   "label_radius": 0.002,
+   "area": 0.000103,
+   "neighbours": [
+    540,
+    545
+   ],
+   "coastal": true
+  },
+  {
+   "index": 543,
+   "name": "Sania",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9077,
+    0.332
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000337,
+   "neighbours": [
+    540,
+    548
+   ],
+   "coastal": true
+  },
+  {
+   "index": 544,
+   "name": "Bradia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9067,
+    0.3673
+   ],
+   "label_radius": 0.002,
+   "area": 1.2e-05,
+   "neighbours": [
+    539
+   ],
+   "coastal": true
+  },
+  {
+   "index": 545,
+   "name": "Laje de Rui",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9131,
+    0.3555
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000345,
+   "neighbours": [
+    542,
+    548,
+    549
+   ],
+   "coastal": true
+  },
+  {
+   "index": 546,
+   "name": "Drongwamo",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.916,
+    0.7261
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000639,
+   "neighbours": [
+    517,
+    541,
+    547
+   ],
+   "coastal": true
+  },
+  {
+   "index": 547,
+   "name": "Nagkham",
+   "people": "tibalaya",
+   "continent": 0,
+   "label": [
+    0.9121,
+    0.7017
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000679,
+   "neighbours": [
+    541,
+    546
+   ],
+   "coastal": true
+  },
+  {
+   "index": 548,
+   "name": "Tanânia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9177,
+    0.3408
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000751,
+   "neighbours": [
+    543,
+    545,
+    549,
+    550
+   ],
+   "coastal": true
+  },
+  {
+   "index": 549,
+   "name": "Helenia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9241,
+    0.3584
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000362,
+   "neighbours": [
+    545,
+    548,
+    550
+   ],
+   "coastal": true
+  },
+  {
+   "index": 550,
+   "name": "Terra Parda",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9338,
+    0.3564
+   ],
+   "label_radius": 0.0059,
+   "area": 0.000843,
+   "neighbours": [
+    548,
+    549,
+    553
+   ],
+   "coastal": true
+  },
+  {
+   "index": 551,
+   "name": "Helenanha",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9365,
+    0.3145
+   ],
+   "label_radius": 0.0039,
+   "area": 0.000432,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 552,
+   "name": "Ponânia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9402,
+    0.3301
+   ],
+   "label_radius": 0.002,
+   "area": 0.000131,
+   "neighbours": [],
+   "coastal": true
+  },
+  {
+   "index": 553,
+   "name": "Monânia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9463,
+    0.3589
+   ],
+   "label_radius": 0.002,
+   "area": 6e-05,
+   "neighbours": [
+    550
+   ],
+   "coastal": true
+  },
+  {
+   "index": 554,
+   "name": "Vascia",
+   "people": "portuzian",
+   "continent": 0,
+   "label": [
+    0.9468,
+    0.3071
+   ],
+   "label_radius": 0.002,
+   "area": 1.1e-05,
+   "neighbours": [],
    "coastal": true
   }
  ]

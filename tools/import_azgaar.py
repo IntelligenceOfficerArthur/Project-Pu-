@@ -25,7 +25,8 @@ Writes (into --out, default assets/map/):
 PROVINCES are Azgaar's provinces. Land without a province joins the neighbouring
 province it touches most; an island with no province at all becomes its own,
 or joins the nearest province if it is tiny.
-At most 255 provinces (8-bit ID map): merge provinces in Azgaar if there are more.
+At most 1023 provinces (the ID map stores red + 256 x green).
+Also writes terrain.png, painted from Azgaar's biomes (forest, desert, tundra...).
 
 PEOPLES are Azgaar's cultures: each province belongs to the culture of most of its
 cells. Their names and the naming style our generator uses for them come from the
@@ -58,6 +59,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from collections import Counter, deque
 from pathlib import Path
 
@@ -71,21 +73,63 @@ SEA_TOP = 115                      # heightmap value just below the coast
 CONTINENT_SHARE = 0.05
 MIN_ISLAND_SHARE = 0.004          # smaller islands without a province join the nearest one
 LABEL_DOWNSAMPLE = 8
-CULTURES = ["anglo", "franco", "germanic", "slavic", "balkan", "sarric", "kwendan"]
+CULTURES = ["anglo", "franco", "germanic", "slavic", "balkan", "sarric", "kwendan", "sinic", "indic", "malay"]
 ROLES = ["western_superpower", "eastern_superpower"]
 
 # Azgaar name base -> our naming style.
 NAME_BASE_STYLE = {
-    "english": "anglo", "celtic": "anglo", "gaelic": "anglo",
+    "english": "anglo", "celtic": "anglo", "gaelic": "anglo", "welsh": "anglo", "scottish": "anglo", "irish": "anglo",
     "french": "franco", "italian": "franco", "castillian": "franco", "spanish": "franco",
     "portuguese": "franco", "roman": "franco", "latin": "franco", "basque": "franco",
     "german": "germanic", "nordic": "germanic", "norse": "germanic", "finnic": "germanic", "dutch": "germanic",
-    "ruthenian": "slavic", "russian": "slavic", "polish": "slavic", "czech": "slavic",
+    "ruthenian": "slavic", "russian": "slavic", "polish": "slavic", "czech": "slavic", "serbian": "slavic",
+    "ukrainian": "slavic", "slovak": "slavic", "croatian": "slavic", "bulgarian": "balkan", "lithuanian": "balkan",
     "greek": "balkan", "hungarian": "balkan", "romanian": "balkan", "albanian": "balkan",
     "turkish": "sarric", "arabic": "sarric", "berber": "sarric", "iranian": "sarric",
-    "persian": "sarric", "mesopotamian": "sarric", "mongolian": "sarric",
-    "nigerian": "kwendan", "swahili": "kwendan", "bantu": "kwendan", "yoruba": "kwendan",
+    "persian": "sarric", "mesopotamian": "sarric", "hebrew": "sarric", "egyptian": "sarric",
+    "nigerian": "kwendan", "swahili": "kwendan", "bantu": "kwendan", "yoruba": "kwendan", "zulu": "kwendan",
+    "ethiopian": "kwendan", "akan": "kwendan",
+    "chinese": "sinic", "cantonese": "sinic", "japanese": "sinic", "korean": "sinic", "vietnamese": "sinic",
+    "mongolian": "sinic", "tibetan": "sinic", "thai": "malay",
+    "karnataka": "indic", "hindi": "indic", "sanskrit": "indic", "bengali": "indic", "tamil": "indic",
+    "hawaiian": "malay", "malay": "malay", "indonesian": "malay", "filipino": "malay", "polynesian": "malay",
+    "maori": "malay", "inuit": "germanic", "quechua": "franco", "nahuatl": "franco", "aztec": "franco", "maya": "franco",
 }
+
+
+# Azgaar biome name -> our terrain colour (0..1 RGB).
+BIOME_COLOURS = {
+    "marine": (0.12, 0.25, 0.40), "hot desert": (0.86, 0.76, 0.52), "cold desert": (0.66, 0.64, 0.50),
+    "savanna": (0.68, 0.64, 0.36), "grassland": (0.52, 0.60, 0.31), "tropical seasonal forest": (0.30, 0.47, 0.20),
+    "temperate deciduous forest": (0.27, 0.44, 0.22), "tropical rainforest": (0.13, 0.33, 0.13),
+    "temperate rainforest": (0.18, 0.37, 0.22), "taiga": (0.22, 0.34, 0.25), "tundra": (0.58, 0.58, 0.48),
+    "glacier": (0.93, 0.94, 0.97), "wetland": (0.32, 0.45, 0.33),
+}
+
+
+def terrain_texture(biome_ids, heights, land, biomes, out):
+    """A painted terrain texture at half size: biome colours, rock and snow on
+    high ground, deep and shallow sea, a little grain."""
+    rng = np.random.default_rng(7)
+    names = {int(b.get("i", k)): str(b.get("name", "")).lower() for k, b in enumerate(biomes) if isinstance(b, dict)}
+    lut = np.zeros((256, 3), np.float32)
+    for i, name in names.items():
+        lut[i % 256] = BIOME_COLOURS.get(name, (0.5, 0.55, 0.35))
+    col = lut[biome_ids.astype(np.int32) % 256]
+    # Soften the cell edges between biomes.
+    col = np.stack([np.asarray(Image.fromarray((col[..., k] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)),
+                               dtype=np.float32) / 255.0 for k in range(3)], -1)
+    e = np.clip((heights.astype(np.float32) - SEA_TOP) / (255 - SEA_TOP), 0, 1)
+    rock = np.clip((e - 0.45) * 3.0, 0, 1)[..., None]
+    snow = np.clip((e - 0.72) * 5.0, 0, 1)[..., None]
+    col = col * (1 - rock) + np.array([0.48, 0.43, 0.38]) * rock
+    col = col * (1 - snow) + np.array([0.95, 0.95, 0.97]) * snow
+    depth = np.clip(heights.astype(np.float32) / SEA_TOP, 0, 1)[..., None]
+    sea = np.array([0.07, 0.15, 0.27]) * (1 - depth) + np.array([0.20, 0.38, 0.52]) * depth
+    col = np.where(land[..., None], col, sea)
+    col *= 1 + (rng.random(col.shape[:2]).astype(np.float32)[..., None] - 0.5) * 0.06
+    img = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8), mode="RGB")
+    img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(out / "terrain.png", optimize=True)
 
 
 def fail(message):
@@ -117,7 +161,8 @@ def erode(mask):
 
 def label_point(region_mask):
     """The point deepest inside the region, and its depth in pixels."""
-    small = region_mask[::LABEL_DOWNSAMPLE, ::LABEL_DOWNSAMPLE]
+    # A border of empty pixels, so erosion wears the region away from every side.
+    small = np.pad(region_mask[::LABEL_DOWNSAMPLE, ::LABEL_DOWNSAMPLE], 1)
     if not small.any():
         py, px = np.nonzero(region_mask)
         return float(px.mean()), float(py.mean()), LABEL_DOWNSAMPLE
@@ -130,7 +175,7 @@ def label_point(region_mask):
     py, px = np.nonzero(current)
     cx, cy = px.mean(), py.mean()
     k = np.argmin((px - cx) ** 2 + (py - cy) ** 2)
-    return (float(px[k] + 0.5) * LABEL_DOWNSAMPLE, float(py[k] + 0.5) * LABEL_DOWNSAMPLE,
+    return (float(px[k] - 0.5) * LABEL_DOWNSAMPLE, float(py[k] - 0.5) * LABEL_DOWNSAMPLE,
             (depth + 1) * LABEL_DOWNSAMPLE)
 
 
@@ -160,7 +205,13 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "assets" / "map"), help="output folder")
     args = ap.parse_args()
 
+    started = time.time()
+
+    def step(what):
+        print(f"  {time.time() - started:6.1f}s  {what}", file=sys.stderr, flush=True)
+
     data = json.loads(Path(args.export).read_text(encoding="utf-8"))
+    step("export read")
     world = json.loads(Path(args.world).read_text(encoding="utf-8")) if args.world else {}
     pack = data.get("pack")
     if not isinstance(pack, dict) or "cells" not in pack or "vertices" not in pack:
@@ -184,6 +235,7 @@ def main():
     states_az = by_index(pack.get("states"))
     name_bases = data.get("nameBases") or []
 
+    step("cells read")
     # --- Provinces per cell ---------------------------------------------------
     prov = [int(c.get("province", 0)) if land[i] else 0 for i, c in enumerate(cells)]
     prov = [p if p in provinces_az else 0 for p in prov]
@@ -222,11 +274,12 @@ def main():
             for a in island:
                 prov[a] = pid
 
+    step("provinces filled")
     used = sorted({p for p in prov if p})
     if not used:
         fail("the map has no land")
-    if len(used) > 255:
-        fail(f"{len(used)} provinces; the ID map holds at most 255. Merge provinces in Azgaar.")
+    if len(used) > 1023:
+        fail(f"{len(used)} provinces; the ID map holds at most 1023. Merge provinces in Azgaar.")
 
     def centre(pid):
         pts = [cells[i]["p"] for i in range(n_cells) if prov[i] == pid]
@@ -236,10 +289,14 @@ def main():
     used.sort(key=lambda pid: centres[pid][0])          # number them west to east
     number = {pid: n for n, pid in enumerate(used, start=1)}
 
+    step("centres")
     # --- Rasterise ------------------------------------------------------------
     scale = min(OUT_W / src_w, OUT_H / src_h)
     ox, oy = (OUT_W - src_w * scale) / 2, (OUT_H - src_h * scale) / 2
-    ids_img = Image.new("L", (OUT_W, OUT_H), 0)
+    ids_img = Image.new("I", (OUT_W, OUT_H), 0)
+    biome_img = Image.new("L", (OUT_W, OUT_H), 0)
+    draw_b = ImageDraw.Draw(biome_img)
+    biome = [int(c.get("biome", 0)) for c in cells]
     hgt_img = Image.new("L", (OUT_W, OUT_H), 40)
     draw_ids, draw_h = ImageDraw.Draw(ids_img), ImageDraw.Draw(hgt_img)
     for i, c in enumerate(cells):
@@ -250,14 +307,23 @@ def main():
         h = height[i]
         hv = SEA_TOP + 1 + round((h - LAND_HEIGHT) / 80 * (254 - SEA_TOP)) if land[i] else round(h / LAND_HEIGHT * SEA_TOP)
         draw_h.polygon(poly, fill=int(min(max(hv, 0), 255)), outline=int(min(max(hv, 0), 255)))
+        draw_b.polygon(poly, fill=biome[i] if land[i] else 0, outline=biome[i] if land[i] else 0)
         if land[i]:
             draw_ids.polygon(poly, fill=number[prov[i]], outline=number[prov[i]])
-    ids = np.array(ids_img, dtype=np.uint8)
+    ids = np.array(ids_img, dtype=np.int32)
     # Smooth the terraced cells into slopes, but keep the coastline exact.
     smooth = np.array(hgt_img.filter(ImageFilter.GaussianBlur(radius=max(2.0, 3.0 * scale))), dtype=np.int16)
     is_land = ids > 0
-    heights = np.where(is_land, np.maximum(smooth, SEA_TOP + 1), np.minimum(smooth, SEA_TOP)).astype(np.uint8)
+    # The sea floor from the distance to the coast (Azgaar's sea cells would show
+    # as facets): a shallow shelf along every shore, deep water far out.
+    land_l = Image.fromarray((is_land * 255).astype(np.uint8))
+    near = np.asarray(land_l.filter(ImageFilter.GaussianBlur(10)), dtype=np.float32) / 255.0
+    far = np.asarray(land_l.filter(ImageFilter.GaussianBlur(45)), dtype=np.float32) / 255.0
+    shelf = np.clip(np.sqrt(np.clip(near * 2.2, 0, 1)) * 0.65 + np.clip(far * 2.5, 0, 1) * 0.35, 0, 1)
+    sea_floor = (6 + shelf * (SEA_TOP - 6)).astype(np.int16)
+    heights = np.where(is_land, np.maximum(smooth, SEA_TOP + 1), np.minimum(sea_floor, SEA_TOP)).astype(np.uint8)
 
+    step("rasterised")
     # --- Continents -----------------------------------------------------------
     comp = [-1] * n_cells
     comps = []
@@ -294,6 +360,7 @@ def main():
             nearest = min(big, key=lambda b: (big_centres[b][0] - cx) ** 2 + (big_centres[b][1] - cy) ** 2)
             continent_of_comp[k] = big.index(nearest)
 
+    step("continents")
     # --- Peoples --------------------------------------------------------------
     world_peoples = world.get("peoples", {})
     world_provinces = world.get("provinces", {})
@@ -303,6 +370,8 @@ def main():
         base_name = ""
         if isinstance(base, int) and 0 <= base < len(name_bases) and isinstance(name_bases[base], dict):
             base_name = str(name_bases[base].get("name", "")).lower()
+        elif isinstance(base, str):   # newer Azgaar names the base directly
+            base_name = base.lower()
         for key, style in NAME_BASE_STYLE.items():
             if key in base_name:
                 return style
@@ -334,19 +403,49 @@ def main():
 
     culture_name_to_index = {str(c.get("name")): i for i, c in cultures_az.items()}
 
+    step("peoples ready")
     # --- Regions --------------------------------------------------------------
     total_land_px = int(is_land.sum())
     regions, seen_names = [], set()
+    # Provinces too small to show at this size get the pixel nearest their centre.
+    present = set(int(v) for v in np.unique(ids))
+    for pid in used:
+        if number[pid] not in present:
+            cx, cy = centres[pid]
+            ids[min(max(int(cy * scale + oy), 0), OUT_H - 1), min(max(int(cx * scale + ox), 0), OUT_W - 1)] = number[pid]
+    # Neighbours, all at once: pairs of different provinces side by side.
+    pairs = set()
+    for a, b in ((ids[:, :-1], ids[:, 1:]), (ids[:-1, :], ids[1:, :])):
+        diff = (a != b) & (a > 0) & (b > 0)
+        codes = np.unique(a[diff].astype(np.int64) * 4096 + b[diff])
+        for code in codes:
+            x, y = int(code // 4096), int(code % 4096)
+            pairs.add((x, y))
+            pairs.add((y, x))
+    neighbours_all = {}
+    for x, y in pairs:
+        neighbours_all.setdefault(x, set()).add(y)
+    members_of = {}
+    for i in range(n_cells):
+        if prov[i]:
+            members_of.setdefault(prov[i], []).append(i)
+    boxes = {}
+    ys_all, xs_all = np.nonzero(ids)
+    vals = ids[ys_all, xs_all]
+    order = np.argsort(vals, kind="stable")
+    vals, ys_all, xs_all = vals[order], ys_all[order], xs_all[order]
+    starts = np.searchsorted(vals, np.arange(len(used) + 2))
     for pid in used:
         n = number[pid]
-        mask = ids == n
-        if not mask.any():
-            # Too small to show at this size: give it the pixel nearest its centre.
-            cx, cy = centres[pid]
-            px, py = int(cx * scale + ox), int(cy * scale + oy)
-            ids[min(max(py, 0), OUT_H - 1), min(max(px, 0), OUT_W - 1)] = n
-            mask = ids == n
-        members = [i for i in range(n_cells) if prov[i] == pid]
+        r0, r1 = starts[n], starts[n + 1]
+        rows, cols_ = ys_all[r0:r1], xs_all[r0:r1]
+        y0, y1, x0, x1 = rows.min(), rows.max() + 1, cols_.min(), cols_.max() + 1
+        boxes[pid] = (y0, y1, x0, x1, len(rows))
+    for pid in used:
+        n = number[pid]
+        y0, y1, x0, x1, pixels = boxes[pid]
+        mask = ids[y0:y1, x0:x1] == n
+        members = members_of.get(pid, [])
         az_name = str(provinces_az.get(pid, {}).get("name", extra_names.get(pid, f"Province {n}")))
         override = world_provinces.get(az_name, {})
         cultures = Counter(int(cells[i].get("culture", 0)) for i in members)
@@ -362,18 +461,21 @@ def main():
         seen_names.add(name)
         comp_votes = Counter(continent_of_comp[comp[i]] for i in members)
         lx, ly, depth = label_point(mask)
+        lx += x0
+        ly += y0
         coastal = any(not land[j] for i in members for j in neigh[i] if 0 <= j < n_cells)
         regions.append({
             "index": n, "name": name, "people": people_for(culture_index),
             "continent": comp_votes.most_common(1)[0][0],
             "label": [round(lx / OUT_W, 4), round(ly / OUT_H, 4)],
             "label_radius": round(depth / OUT_W, 4),
-            "area": round(int(mask.sum()) / total_land_px, 5),
-            "neighbours": sorted(neighbours_of(ids, n)),
+            "area": round(pixels / total_land_px, 6),
+            "neighbours": sorted(neighbours_all.get(n, set())),
             "coastal": coastal,
             "_states": Counter(int(cells[i].get("state", 0)) for i in members),
         })
 
+    step("regions")
     # --- Anchors --------------------------------------------------------------
     anchors = {}
     state_name_to_index = {str(s.get("name")): i for i, s in states_az.items()}
@@ -386,6 +488,21 @@ def main():
         anchors[role] = [r["index"] for r in regions if r["_states"].most_common(1)[0][0] == si]
         if not anchors[role]:
             fail(f"anchor {role}: state '{state_name}' holds no province")
+    if not anchors:
+        # No anchors named: the two biggest states farthest apart become the
+        # superpowers' heartlands (the western one the Western superpower).
+        by_state = {}
+        for r in regions:
+            si = r["_states"].most_common(1)[0][0]
+            if si:
+                by_state.setdefault(si, []).append(r)
+        big_states = sorted(by_state.values(), key=len, reverse=True)[:5]
+        if len(big_states) >= 2:
+            cx = lambda rs: sum(r["label"][0] for r in rs) / len(rs)
+            a, b = max(((x, y) for i, x in enumerate(big_states) for y in big_states[i + 1:]),
+                       key=lambda pair: abs(cx(pair[0]) - cx(pair[1])) * min(len(pair[0]), len(pair[1])))
+            west, east = (a, b) if cx(a) <= cx(b) else (b, a)
+            anchors = {"western_superpower": [r["index"] for r in west], "eastern_superpower": [r["index"] for r in east]}
     for r in regions:
         del r["_states"]
 
@@ -396,10 +513,15 @@ def main():
         continents.append({"id": c, "label": [round(float(px.mean()) / OUT_W, 4), round(float(py.mean()) / OUT_H, 4)],
                            "area": round(int(mask.sum()) / total_land_px, 4)})
 
+    step("anchors and continents")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     Image.fromarray(heights, mode="L").save(out / "heightmap.png", optimize=True)
-    Image.fromarray(ids, mode="L").save(out / "countries.png", optimize=True)
+    ids_rgb = np.zeros((OUT_H, OUT_W, 3), np.uint8)
+    ids_rgb[..., 0] = ids % 256
+    ids_rgb[..., 1] = ids // 256
+    Image.fromarray(ids_rgb, mode="RGB").save(out / "countries.png", optimize=True)
+    terrain_texture(np.array(biome_img), heights, ids > 0, pack.get("biomes", []), out)
     (out / "map.json").write_text(json.dumps({
         "placeholder": False, "source": "azgaar", "source_name": info.get("mapName", ""),
         "width": OUT_W, "height": OUT_H, "land_fraction": round(total_land_px / (OUT_W * OUT_H), 4),

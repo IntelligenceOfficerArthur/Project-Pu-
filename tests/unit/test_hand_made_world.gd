@@ -21,9 +21,11 @@ func _hand_made_map() -> MapData:
 	for r in map.regions:
 		r["name"] = "Province %d" % r["index"]
 		r["people"] = ("west_%d" if int(r["index"]) % 3 != 0 else "east_%d") % int(r["continent"])
-	# Two neighbouring provinces each, on different continents if possible.
-	var first: Dictionary = map.regions[0]
-	var last: Dictionary = map.regions[-1]
+	# Two neighbouring provinces each, at the far west and far east (islands
+	# without neighbours are skipped).
+	var linked := map.regions.filter(func(r): return not r["neighbours"].is_empty())
+	var first: Dictionary = linked[0]
+	var last: Dictionary = linked[-1]
 	map.anchors["western_superpower"] = [int(first["index"]), int(first["neighbours"][0])]
 	map.anchors["eastern_superpower"] = [int(last["index"]), int(last["neighbours"][0])]
 	return map

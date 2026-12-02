@@ -1,21 +1,39 @@
 # Making the World Map — Tools
 
-**The world map now exists:** `tools/build_world_map.py` builds it (fixed seed 1949, so the same
-map every time): 5 continents (the Occident, the Great Plain, the Middle Lands, Kwenda, the
-Eastern Isles), 110 provinces with names, 19 peoples with their homelands, and the heartlands of
-the two superpowers (the Albrians in the west of the Occident, the Rusovians across the Great
-Plain). Edit the `CONTINENTS` and `PEOPLES` lists in the script and rerun it to reshape the world,
-or edit names directly in `assets/map/map.json`. Azgaar (below) remains an option for a hand-drawn
-replacement later.
+**The world map comes from Azgaar.** The current world was generated with Azgaar's Fantasy Map
+Generator ("continents" template, Azgaar seed 578824314, the map covering 70% of the globe from
+about 68°N to 57°S, "world" culture set) and converted with `tools/import_azgaar.py`:
+two large continents facing each other across a narrow strait, 554 provinces, 23 peoples, the
+superpowers' heartlands at the far west and the far east, and real climates: taiga and tundra
+in the north, temperate forest and steppe in the middle, savanna, desert and rainforest in the
+south, a snow-capped range and sea ice.
 
-**Decision: a hybrid world.** The map, its provinces and its peoples are made by hand once;
+To make another one automatically (needs Node, Playwright and network access to
+azgaar.github.io):
+
+```bash
+node tools/azgaar_generate.js continents 0 mine '{"mapSize":70,"latitude":40}'
+```
+
+```bash
+python3 tools/import_azgaar.py export_mine.json --out assets/map
+```
+
+The first command saves a screenshot (`azgaar_mine.png`) and the full export
+(`export_mine.json`, about 75 MB, not kept in the repository). `mapSize` (percent of the globe
+the map covers) and `latitude` set the climate: Azgaar's default puts a small map in the
+tropics, which turns most of the land into desert and savanna.
+
+Older alternatives, kept but no longer used: `tools/build_world_map.py` (an invented world
+drawn from hand-written strokes) and `tools/build_earth_map.py` (real Earth from Natural
+Earth data, cached in `tools/.cache/`).
+
+**Decision: a hybrid world.** The map, its provinces and its peoples are made once;
 the history, politics and people are generated each game (see the design document §3.1).
-The map is made in **Azgaar's Fantasy Map Generator** and converted with
-`tools/import_azgaar.py`.
 
 ## Quick start
 1. Make the map in Azgaar (https://azgaar.github.io/Fantasy-Map-Generator/): shape the land,
-   then edit **provinces** (these become the game's provinces, at most 255) and **cultures**
+   then edit **provinces** (these become the game's provinces, at most 1023) and **cultures**
    (these become the game's peoples). States only matter for the two superpower anchors.
 2. Save the map with **Save -> .map** and keep the `.map` file in `assets/map/source/`, so it
    can be reopened and edited later.
@@ -41,7 +59,16 @@ The map is made in **Azgaar's Fantasy Map Generator** and converted with
   Greek/Hungarian -> balkan, Arabic/Turkish/Persian -> sarric, Nigerian/Swahili -> kwendan.
 - **Continents:** connected land masses with at least 5% of the land; smaller islands belong to
   the nearest continent.
-- **Heightmap:** Azgaar's heights, smoothed, with the coastline kept exact.
+- **Heightmap:** Azgaar's heights, smoothed, with the coastline kept exact. The sea floor comes
+  from the distance to the coast (a shallow shelf along every shore), so Azgaar's sea cells
+  don't show as facets.
+- **Province image (`countries.png`):** each pixel's province number = red + 256 x green.
+- **Terrain texture (`terrain.png`, half size):** Azgaar's biomes painted in atlas colours
+  (forest greens, steppe, savanna and desert yellows, taiga, tundra, glacier white), rock and
+  snow on the highest ground, a deep-to-shallow sea gradient. The map shader lays the country
+  colours over it as a wash; the Terrain map mode shows it alone.
+- **Anchors without world.json:** the two largest states farthest apart; the western one
+  becomes the Western superpower's heartland.
 - **Anchors:** the provinces of the Azgaar state named in `world.json`.
 
 ### world.json

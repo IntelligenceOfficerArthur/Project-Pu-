@@ -193,7 +193,9 @@ func _setup_polities() -> void:
 	for start in order:
 		if _owner.has(start):
 			continue
-		var size: int = rng.weighted_pick([1, 2, 3, 4, 5], [35, 30, 20, 10, 5])
+		# Sized to the map: on a map of a few hundred provinces, states start larger.
+		var scale := maxf(1.0, map.regions.size() / 110.0)
+		var size: int = roundi(float(rng.weighted_pick([1, 2, 3, 4, 5], [35, 30, 20, 10, 5])) * scale)
 		var regions: Array = [start]
 		var frontier: Array = [start]
 		while regions.size() < size and not frontier.is_empty():
@@ -206,7 +208,7 @@ func _setup_polities() -> void:
 					regions.append(n)
 					frontier.append(n)
 		var government := "kingdom"
-		if regions.size() >= 4:
+		if regions.size() >= roundi(4 * scale):
 			government = "empire"
 		elif rng.chance(0.1):
 			government = "republic"
@@ -474,9 +476,10 @@ func _end_wars(year: int) -> void:
 ## The winner takes a border province of the loser, or the whole loser if it is
 ## small and much weaker.
 func _conquer(winner: Dictionary, loser: Dictionary, year: int, war_name: String) -> void:
-	if loser["regions"].size() == 1 and _strength(winner) > ANNEX_RATIO * _strength(loser) and not _is_anchor(loser):
+	if loser["regions"].size() <= _small_state() and _strength(winner) > ANNEX_RATIO * _strength(loser) and not _is_anchor(loser):
 		var region: int = loser["regions"][0]
-		_give(region, winner)
+		for r in loser["regions"].duplicate():
+			_give(r, winner)
 		winner["ruler"]["gains"] = int(winner["ruler"]["gains"]) + 1
 		_end_polity(loser, year, "annexed by " + winner["name"])
 		_event(year, "annexation", 2, "%s ended in the defeat of %s, which was annexed by %s." % [
@@ -592,9 +595,10 @@ func _end_great_war(gw: Dictionary, year: int) -> void:
 			if loser["colonies"].has(r):
 				if rng.chance(0.5):
 					_give(r, rng.pick(winners), true)
-			elif h.provinces[r]["people"] != loser["people"] and rng.chance(0.6):
+			elif h.provinces[r]["people"] != loser["people"] and loser["regions"].has(r) and rng.chance(0.6):
 				var freed := _new_polity(r, "republic", year)
-				_give(r, freed)
+				for other in _breakaway(loser, r, true):
+					_give(other, freed)
 				freed["independence_year"] = year
 				_event(year, "independence", 2, "After %s, %s won its freedom from %s as the Republic of %s." % [
 						gw["name"], h.province_name(r), loser["name"], freed["name"]], [freed["id"], loser["id"]], [r])
@@ -822,7 +826,9 @@ func _rebellions(year: int) -> void:
 			free["independence_year"] = year
 			if p["colonies"].has(r):
 				free["colonial_master"] = p["name"]
-			_give(r, free)
+			# The rising carries the people's neighbouring provinces with it.
+			for other in _breakaway(p, r, true):
+				_give(other, free)
 			_make_founder(free, leader, year)
 			p["ruler"]["losses"] = int(p["ruler"]["losses"]) + 1
 			leader["polity"] = free["id"]
@@ -848,10 +854,10 @@ func _crush_uprising(p: Dictionary, r: int, people: Dictionary, leader: Dictiona
 
 func _unify(year: int) -> void:
 	for p in h.alive_polities():
-		if int(p["ended"]) >= 0 or p["regions"].size() > 3 or not rng.chance(UNIFY):
+		if int(p["ended"]) >= 0 or p["regions"].size() > 3 * _small_state() or not rng.chance(UNIFY):
 			continue
 		for other in _neighbours_of(p):
-			if other["culture"] == p["culture"] and other["superpower"] == "" and other["regions"].size() <= 3 \
+			if other["culture"] == p["culture"] and other["superpower"] == "" and other["regions"].size() <= 3 * _small_state() \
 					and int(other["ended"]) < 0 and not (_is_anchor(p) or _is_anchor(other)):
 				var big: Dictionary = p if _strength(p) >= _strength(other) else other
 				var small: Dictionary = other if big == p else p
@@ -904,6 +910,36 @@ func _revolution(p: Dictionary, year: int, to: String, cause: String) -> void:
 				_cap(cause), from, _state_name(p), ruler_label(p)], [p["id"]], [])
 
 
+## Provinces of p connected to start that leave with it: for a rising, those of
+## the same people; for a colony, the connected colonies (up to a colony's size).
+## Never the capital. Includes start.
+func _breakaway(p: Dictionary, start: int, same_people: bool) -> Array:
+	var limit := maxi(1, roundi(map.regions.size() / 60.0))
+	var people := str(h.provinces[start]["people"])
+	var result: Array = [start]
+	var frontier: Array = [start]
+	while not frontier.is_empty() and result.size() < limit:
+		var current: int = frontier.pop_front()
+		for n in map.region(current).get("neighbours", []):
+			var ni := int(n)
+			if result.has(ni) or ni == int(p["capital"]) or not p["regions"].has(ni):
+				continue
+			if same_people and str(h.provinces[ni]["people"]) != people:
+				continue
+			if not same_people and not p["colonies"].has(ni):
+				continue
+			result.append(ni)
+			frontier.append(ni)
+			if result.size() >= limit:
+				break
+	return result
+
+
+## How many provinces count as a small state on this map (1 on a map of ~110).
+func _small_state() -> int:
+	return maxi(1, roundi(map.regions.size() / 110.0))
+
+
 func _decolonise(year: int) -> void:
 	var chance := DECOLONISE_EARLY if year < 1956 else DECOLONISE_LATE
 	if year >= 1975:
@@ -913,10 +949,14 @@ func _decolonise(year: int) -> void:
 			if not rng.chance(chance):
 				continue
 			var government: String = rng.weighted_pick(["republic", "peoples_republic", "kingdom", "junta", "dictatorship"], [42, 18, 16, 12, 12])
+			if not p["colonies"].has(r):
+				continue   # already freed with a neighbouring colony this year
 			var free := _new_polity(r, government, year)
 			free["colonial_master"] = p["name"]
 			free["independence_year"] = year
-			_give(r, free)
+			# A colony goes free as a whole: its connected colonial provinces.
+			for other in _breakaway(p, r, false):
+				_give(other, free)
 			_figure(ruler_label(free), "father of the nation", str(free["people"]), free["id"], year, 2,
 					"Led %s to independence from %s in %d." % [free["name"], p["name"], year], year - rng.rand_int(30, 55))
 			if rng.chance(INDEPENDENCE_WAR):

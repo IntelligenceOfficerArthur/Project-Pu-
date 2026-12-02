@@ -1,26 +1,30 @@
-// World map in the style of a relief atlas: hillshaded terrain, muted country
-// colours laid over it, dark borders, optional diagonal hatching.
+// World map in the style of a relief atlas: painted, hillshaded terrain with
+// country colours washed over it, dark borders, optional diagonal hatching.
 //
-// country_ids: each pixel's red channel = region (province) index / 255 (0 = sea).
-// palette:     256 x 1 texture; pixel i = colour of region i, alpha > 0.5 = hatched.
-// owners:      256 x 1 texture; pixel i red = number of the country owning region i.
+// country_ids: each pixel's province number = red + 256 x green (0 = sea).
+// palette:     1024 x 1 texture; pixel i = colour of region i, alpha > 0.5 = hatched.
+// owners:      1024 x 1 texture; pixel i = number of the country owning region i
+//              (red + 256 x green).
 //              Borders between countries are strong; between provinces of one
 //              country, faint.
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
 uniform sampler2D heightmap : filter_linear, repeat_disable;
+// terrain: painted biomes (forest, steppe, desert, tundra, rock, snow) and sea depth.
+uniform sampler2D terrain_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D country_ids : filter_nearest, repeat_disable;
 uniform sampler2D palette : filter_nearest, repeat_disable;
 uniform sampler2D owners : filter_nearest, repeat_disable;
 uniform vec2 map_size = vec2(2048.0, 1024.0);
 
 uniform float relief_strength = 16.0;
-uniform float color_strength = 0.7;
+uniform float color_strength = 0.62;
+// Terrain mode: colour the land by height and latitude instead of the palette.
+uniform bool terrain_mode = false;
 // Border width in screen pixels (stays crisp at every zoom level).
 uniform float border_width = 1.1;
-uniform vec3 sea_color : source_color = vec3(0.235, 0.267, 0.298);
-uniform vec3 land_base : source_color = vec3(0.70, 0.69, 0.66);
+uniform vec3 sea_color : source_color = vec3(0.16, 0.27, 0.40);
 uniform vec3 border_color : source_color = vec3(0.07, 0.07, 0.08);
 uniform vec3 hatch_color : source_color = vec3(0.86, 0.20, 0.20);
 uniform float hatch_frequency = 260.0;
@@ -28,14 +32,16 @@ uniform int hovered_owner = 0;
 uniform int selected_owner = 0;
 
 int id_at(vec2 uv) {
-	return int(round(texture(country_ids, uv).r * 255.0));
+	vec4 t = texture(country_ids, uv);
+	return int(round(t.r * 255.0)) + 256 * int(round(t.g * 255.0));
 }
 
 int owner_of(int id) {
 	if (id == 0) {
 		return 0;
 	}
-	return int(round(texelFetch(owners, ivec2(id, 0), 0).r * 255.0));
+	vec4 t = texelFetch(owners, ivec2(id, 0), 0);
+	return int(round(t.r * 255.0)) + 256 * int(round(t.g * 255.0));
 }
 
 void fragment() {
@@ -52,14 +58,23 @@ void fragment() {
 	float light = clamp(dot(normal, normalize(vec3(-0.55, -0.55, 0.62))), 0.0, 1.0);
 	float h = texture(heightmap, uv).r;
 
+	vec3 terrain = texture(terrain_tex, uv).rgb;
 	vec3 col;
 	if (id == 0) {
-		// Sea: flat and dark, slightly lighter in the shallows.
-		col = sea_color * (0.85 + 0.35 * smoothstep(0.25, 0.45, h));
+		// Sea: the painted depth gradient, gently shaded.
+		col = terrain * (0.92 + 0.12 * light);
 	} else {
 		vec4 p = texelFetch(palette, ivec2(id, 0), 0);
-		col = mix(land_base, p.rgb, color_strength);
-		col *= 0.32 + 0.95 * light;
+		vec3 relief = terrain * (0.50 + 0.70 * light);
+		if (terrain_mode) {
+			col = relief;
+		} else {
+			// The country colour laid over the land like a wash: forests,
+			// deserts and mountains still show through.
+			float lum = dot(relief, vec3(0.299, 0.587, 0.114));
+			vec3 tinted = p.rgb * (0.55 + 0.75 * lum) * (0.70 + 0.45 * light);
+			col = mix(relief, tinted, color_strength);
+		}
 		if (p.a > 0.5) {
 			// Anti-aliased stripes; when zoomed far out they blend into an even tint
 			// instead of flickering.
@@ -89,7 +104,7 @@ void fragment() {
 		int own = owner_of(id);
 		bool coast = id == 0 || n0 == 0 || n1 == 0 || n2 == 0 || n3 == 0;
 		bool country_border = owner_of(n0) != own || owner_of(n1) != own || owner_of(n2) != own || owner_of(n3) != own;
-		float strength = coast ? 0.55 : (country_border ? 0.85 : 0.22);
+		float strength = coast ? 0.7 : (country_border ? 0.95 : 0.18);
 		col = mix(col, border_color, strength);
 	}
 

@@ -106,10 +106,12 @@ func test_map_data_loads() -> void:
 	assert_true(map.region_count() >= 3, "enough regions")
 	var image: Image = load("res://assets/map/countries.png").get_image()
 	assert_eq(image.get_width(), map.width, "id map width matches")
+	# Province number = red + 256 x green; every pixel, so small islands count too.
+	image.convert(Image.FORMAT_RGB8)
+	var data := image.get_data()
 	var seen := {}
-	for y in range(0, image.get_height(), 8):
-		for x in range(0, image.get_width(), 8):
-			seen[int(round(image.get_pixel(x, y).r * 255.0))] = true
+	for i in range(0, data.size(), 3):
+		seen[data[i] + 256 * data[i + 1]] = true
 	for r in map.regions:
 		assert_true(seen.has(r["index"]), "region %d appears in countries.png" % r["index"])
 

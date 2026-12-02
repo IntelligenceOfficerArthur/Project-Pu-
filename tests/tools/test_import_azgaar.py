@@ -70,10 +70,13 @@ def main():
         subprocess.run([sys.executable, str(ROOT / "tools" / "import_azgaar.py"), str(tmp / "export.json"),
                         "--world", str(tmp / "world.json"), "--out", str(tmp / "out")], check=True)
         m = json.loads((tmp / "out" / "map.json").read_text())
-        ids = np.array(Image.open(tmp / "out" / "countries.png"))
+        rgb = np.array(Image.open(tmp / "out" / "countries.png")).astype(np.int32)
+        ids = rgb[..., 0] + 256 * rgb[..., 1]          # province number = red + 256 x green
+        terrain = Image.open(tmp / "out" / "terrain.png")
         heights = np.array(Image.open(tmp / "out" / "heightmap.png"))
 
         assert ids.shape == (2048, 4096) and heights.shape == (2048, 4096), "2:1 images"
+        assert terrain.size == (2048, 1024) and terrain.mode == "RGB", "terrain texture at half size"
         regions = m["regions"]
         assert 1 <= len(regions) <= 21, len(regions)
         assert sorted(int(v) for v in np.unique(ids) if v) == [r["index"] for r in regions], "every province drawn"

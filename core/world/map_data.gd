@@ -86,11 +86,16 @@ func has_authored_peoples() -> bool:
 	return true
 
 
+## Region by index (cached lookup; maps have hundreds of provinces).
+var _by_index: Dictionary = {}
+
+
 func region(index: int) -> Dictionary:
-	for r in regions:
-		if r["index"] == index:
-			return r
-	return {}
+	if _by_index.size() != regions.size():
+		_by_index.clear()
+		for r in regions:
+			_by_index[int(r["index"])] = r
+	return _by_index.get(index, {})
 
 
 func region_count() -> int:

@@ -417,9 +417,11 @@ past and different traitors, so knowing the map never gives away the answers.
   one strong state. Wars and peace treaties never take heartland provinces (only an uprising of
   a minority living there can), the state is never annexed, colonised or merged, and it becomes
   that superpower after the Second Great War (the eastern one through a revolution if needed).
-- **Current placeholder map:** 4 continents and 84 provinces (`assets/map/`), with generated
-  names and peoples and no anchors, until the hand-made map replaces it. The engine handles
-  both: a map that lists its peoples is treated as hand-made.
+- **Current map:** generated in Azgaar (see `world-map-tools.md`): two large continents
+  facing each other, 554 provinces, 23 peoples, the superpower heartlands at the far west and
+  far east. The map is drawn as a relief atlas: painted biomes (forest, steppe, desert, taiga,
+  tundra, ice) and hillshading under translucent country colours. Map modes: Political, Blocs,
+  Stability, Peoples, Terrain.
 - **Cultures and blocs:** names come from 7 cultures: three Western (Anglo, Franco-Latin,
   Germanic-Nordic), two Eastern (Slavic, Magyar-Balkan) and two others (Sarric, Kwendan). Each
   continent gets a main and a second culture. A country's bloc follows its culture: Western-

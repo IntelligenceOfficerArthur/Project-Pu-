@@ -304,6 +304,16 @@ func default_name() -> String:
 
 
 ## A one-page file on a candidate for the chief's post.
+## "Analysis 62 · Tradecraft 55 · Management 48 · Nerve 70": the
+## professional record, which a personnel file shows plainly.
+func skill_numbers(c: Character) -> String:
+	var parts: Array[String] = []
+	for id in ["analysis", "tradecraft", "management", "nerve"]:
+		if c.has_attribute(id):
+			parts.append("%s %d" % [data.get_entry("character_attributes", id).get("name", id), c.get_attribute(id)])
+	return " · ".join(parts) if not parts.is_empty() else "no record"
+
+
 func candidate_dossier(character_id: String) -> Dictionary:
 	var c := sim.session.world.get_character(character_id)
 	var bg := data.get_entry("chief_backgrounds", background_of(character_id))
@@ -316,6 +326,7 @@ func candidate_dossier(character_id: String) -> Dictionary:
 		"[b]Age:[/b] %d" % (sim.session.date.year - c.birth_year),
 		"[b]Background:[/b] %s" % bg.get("name", ""),
 		"[b]Known for:[/b] %s" % (", ".join(traits) if not traits.is_empty() else "nothing in particular"),
+		"[b]Skills:[/b] %s" % skill_numbers(c),
 		"",
 		"[b]CAREER[/b]",
 		c.heritage,

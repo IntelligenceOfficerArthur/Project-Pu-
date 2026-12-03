@@ -74,6 +74,10 @@ static func person_body(c: Character) -> String:
 					int(captive["rounds"]), ", being questioned now" if captive.get("busy", false) else ""])
 
 	lines.append("")
+	lines.append("[b]SKILLS[/b]")
+	lines.append(skill_table(c))
+
+	lines.append("")
 	lines.append("[b]ASSESSMENT[/b]")
 	lines.append(assessment(c))
 
@@ -119,6 +123,34 @@ static func _position(c: Character) -> String:
 				return position.replace("{adj}", country.adjective if country != null else "")
 			return "Head of the %s" % g.name
 	return role
+
+
+## One attribute as the service knows it: "62" when certain, "62 ±8" with
+## the uncertainty, "?" while it is still no better than a guess.
+static func estimate_number(c: Character, attribute: Dictionary) -> String:
+	var e := GameState.session.knowledge.get_estimate(c.id, attribute)
+	var prior_sd := sqrt(float(Knowledge.prior(attribute)[1]))
+	if float(e["sd"]) > prior_sd * 0.8:
+		return "?"
+	var value := roundi(float(e["mean"]))
+	var text := ("%+d" % value) if float(attribute["min"]) < 0.0 else str(value)
+	if float(e["sd"]) >= 1.5:
+		text += " ±%d" % roundi(float(e["sd"]))
+	return text
+
+
+## Every attribute as a number, two to a row (one line, so it stays one table).
+static func skill_table(c: Character) -> String:
+	var cells: Array[String] = []
+	for a in Data.get_all("character_attributes"):
+		if not c.has_attribute(str(a["id"])):
+			continue
+		var number := estimate_number(c, a)
+		var shown := "[color=#%s]%s[/color]" % [Palette.TEXT_DIM.to_html(false), number] if number == "?" else "[b]%s[/b]" % number
+		cells.append("[cell]%s  [/cell][cell]%s      [/cell]" % [a["name"], shown])
+	if cells.is_empty():
+		return ""
+	return "[table=4]%s[/table]" % "".join(cells)
 
 
 ## "He is almost certainly loyal to the government and in good health. He is
@@ -576,7 +608,7 @@ static func agency_document() -> Dictionary:
 	lines.append("[b]DIRECTORATES[/b]")
 	for d in Data.get_all("directorates"):
 		var level := agency.level(str(d["id"]))
-		lines.append("[b]%s[/b]: %s. %s" % [d["name"], words[level], d["description"]])
+		lines.append("[b]%s[/b]: %d/%d (%s). %s" % [d["name"], level, words.size() - 1, words[level], d["description"]])
 	lines.append("")
 	lines.append("Officers: %d man-hours a week." % ServiceState.man_hours_capacity(world, int(session.mod("man_hours"))))
 	if agency.chiefs.size() > 1:
@@ -615,7 +647,7 @@ static func community_text() -> String:
 	for b: Dictionary in agency.branches:
 		var form := Data.get_entry("agency_forms", str(b["form"]))
 		var duties: Array = (b["duties"] as Array).map(func(d: Variant) -> String: return str(Agency.DUTY_NAMES.get(str(d), d)))
-		lines.append("[b]%s[/b]: %s for %s. Officers %s." % [b["name"], str(form.get("name", b["form"])).to_lower(),
+		lines.append("[b]%s[/b]: %s for %s. Tradecraft %s." % [b["name"], str(form.get("name", b["form"])).to_lower(),
 				", ".join(duties), CommunitySystem.craft_words(float(b["tradecraft"]))])
 	if agency.branches.size() > 1:
 		lines.append("[i]Several branches: a scandal in one does not sink the others, but each needs its own officers, and foreign services have more doors to knock on.[/i]")

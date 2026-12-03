@@ -881,7 +881,12 @@ func _open_chief_panel(section_id: int) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		var text := Label.new()
-		text.text = sections.chief_summary(c)
+		var skills: Array[String] = []
+		for skill_id in ["analysis", "tradecraft", "management", "nerve"]:
+			if c.has_attribute(skill_id):
+				var attribute := Data.get_entry("character_attributes", skill_id)
+				skills.append("%s %s" % [attribute["name"], DocumentWriter.estimate_number(c, attribute)])
+		text.text = sections.chief_summary(c) + ("\nSkills as we know them: " + " · ".join(skills) if not skills.is_empty() else "")
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size = Vector2(560, 0)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL

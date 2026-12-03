@@ -601,8 +601,9 @@ All important people are characters with attributes, traits and faction membersh
 
 
 ### 3.5 Hidden attributes and estimates
-Characters' attributes are **hidden**. The player never sees numbers, only their service's
-**estimate**, written in words:
+Characters' attributes are **hidden**. The player sees only their service's **estimate**: as a
+number with its uncertainty in the file's SKILLS table (section 30), and in words in the
+assessment:
 
 > Loyalty to Regime: *probably low, perhaps very low*
 > Courage: *unknown*
@@ -923,6 +924,8 @@ countries is written the way an intelligence service would write it:
   (restless, stable...; weak, formidable...).
 - **Government confidence** (trust) is words: strong, firm, shaky, weak, almost gone. Reviews say
   whether confidence grew or weakened.
+- **Numbers came back (section 30):** skills, capabilities, tradecraft, directorates and trust
+  are shown as numbers again; the prose stays alongside them.
 - **What stays as numbers:** the currencies (funds, man-hours, red tape), because the player
   budgets with them; dates; and objective progress ("2 of 3").
 - **Developer view:** F12 (debug builds only) shows the hidden truth in blue inside documents
@@ -1695,3 +1698,27 @@ A second failure dissolves it as before.
 - Operations fought branch against branch, chosen by which duty the target falls under.
 
 Directorates (section 4.0) stay as the community's core departments; capabilities are the optional specialisations on top of them.
+
+
+## 30. Skills shown as numbers again (built)
+Hiding every skill behind words made people and the agency hard to compare at a glance, so the
+numbers are back. The words stay next to them.
+
+- **Personal files** open with a **SKILLS** table: every attribute the person has, two to a row,
+  as the service's estimate. A value the service is sure of is a plain number ("62"); a rough
+  one carries its uncertainty ("62 ±8", the estimate's standard deviation); one still no better
+  than a guess (uncertainty above 80% of the prior's) is "?". Loyalty and popularity with troops
+  run −100..100 and are signed ("−17 ±6"). The Director's own file shows exact numbers. The
+  ASSESSMENT prose and GAPS IN THE FILE are unchanged and follow the table.
+- **Candidates for Director** show their professional record plainly: "Analysis 62 · Tradecraft
+  55 · Management 48 · Nerve 70".
+- **Candidates for Section Chief** show the same four skills as the service currently knows them
+  (usually "?" or a wide "±"), so the choice is still partly blind but readable.
+- **Capabilities** read "2/3 (capable)", in the agency file, the founding screen, programme
+  buttons and reports.
+- **Branch tradecraft** reads "Tradecraft 62 (experienced)" out of 100.
+- **Directorates** read "2/4 (solid)" on the founding screen and in the agency file.
+- **Trust** was already a number again ("Trust 55", "shaky (54/100)").
+
+Code: `DocumentWriter.estimate_number` and `skill_table` (`ui/documents/document_writer.gd`),
+`AgencySystem.skill_numbers`, `CommunitySystem.level_words` / `craft_words`.

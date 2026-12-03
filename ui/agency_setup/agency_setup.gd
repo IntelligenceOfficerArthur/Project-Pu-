@@ -187,7 +187,8 @@ func _refresh_points() -> void:
 	_points_label.text = "Directorates: %d point(s) left to give where the agency should be strong." % (Agency.FOUNDING_POINTS - _spent())
 	var words := ["skeleton", "modest", "solid", "strong", "formidable"]
 	for id in _level_labels:
-		(_level_labels[id] as Label).text = words[Agency.START_LEVEL + int(_points[id])]
+		var level := Agency.START_LEVEL + int(_points[id])
+		(_level_labels[id] as Label).text = "%d/%d  %s" % [level, words.size() - 1, words[level]]
 
 
 func _select(i: int, show: bool = true) -> void:
@@ -214,7 +215,7 @@ static func origin_dossier(o: Dictionary, home: Country) -> Dictionary:
 	for b: Dictionary in o.get("branches", []):
 		var form := Data.get_entry("agency_forms", str(b["form"]))
 		var duties: Array = (b["duties"] as Array).map(func(d: Variant) -> String: return str(Agency.DUTY_NAMES.get(str(d), d)))
-		lines.append("[b]%s[/b]: %s for %s. Officers %s." % [CommunitySystem._named(str(b["name"]), home.adjective),
+		lines.append("[b]%s[/b]: %s for %s. Tradecraft %s." % [CommunitySystem._named(str(b["name"]), home.adjective),
 				str(form.get("name", "")).to_lower(), ", ".join(duties), CommunitySystem.craft_words(float(b["tradecraft"]))])
 		lines.append("   [i]%s[/i]" % form.get("description", ""))
 	lines.append("")

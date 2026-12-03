@@ -563,11 +563,18 @@ static func _m(thousands: int) -> String:
 
 # --- Words --------------------------------------------------------------------------
 
+## "2/3 (capable)": the number first, the word after.
 static func level_words(level: int) -> String:
-	return ["absent", "basic", "capable", "excellent"][clampi(level, 0, 3)]
+	var l := clampi(level, 0, Agency.MAX_CAPABILITY)
+	return "%d/%d (%s)" % [l, Agency.MAX_CAPABILITY, ["absent", "basic", "capable", "excellent"][l]]
 
 
+## "62 (experienced)": the officers' tradecraft out of 100, then a word.
 static func craft_words(craft: float) -> String:
+	return "%d (%s)" % [roundi(craft), _craft_word(craft)]
+
+
+static func _craft_word(craft: float) -> String:
 	if craft >= 75.0:
 		return "first-rate"
 	if craft >= 60.0:

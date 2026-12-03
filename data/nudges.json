@@ -1,0 +1,20 @@
+[
+  {"id": "speak_for_us", "name": "Speak for the service", "where": "home", "roles": "any", "min_hold": 25, "min_influence": 30, "cost": 10, "risk": 0.05,
+   "description": "Speaks well of the service in the rooms that matter. The government's confidence grows."},
+  {"id": "sign_warrants", "name": "Sign warrants for us", "where": "home", "roles": ["minister", "police_chief", "head_of_state"], "min_hold": 35, "min_influence": 0, "cost": 10, "risk": 0.08,
+   "description": "Puts a signature where we need one. Two more warrants this month."},
+  {"id": "calm_the_street", "name": "Calm the street", "where": "home", "roles": ["journalist", "cleric", "union_leader", "opposition_leader"], "min_hold": 40, "min_influence": 20, "cost": 20, "risk": 0.08,
+   "description": "Writes, preaches or speaks for calm. The country grows more stable."},
+  {"id": "back_our_budget", "name": "Find us money", "where": "home", "roles": ["minister", "head_of_state", "industrialist"], "min_hold": 50, "min_influence": 40, "cost": 0, "risk": 0.1,
+   "description": "Moves money our way: a grant from a ministry's funds, or a donation."},
+  {"id": "stand_firm", "name": "Stand firm", "where": "home", "roles": ["general", "police_chief", "military_intelligence_chief"], "min_hold": 50, "min_influence": 0, "cost": 20, "risk": 0.08,
+   "description": "Stays loyal and keeps his men in barracks. If he is in a plot, he gives it up to us."},
+  {"id": "stir_the_street", "name": "Stir the street", "where": "abroad", "roles": ["journalist", "cleric", "union_leader", "opposition_leader"], "min_hold": 40, "min_influence": 20, "cost": 30, "risk": 0.15,
+   "description": "Writes, preaches or speaks against their government. Their country grows less stable."},
+  {"id": "pass_papers", "name": "Pass us papers", "where": "abroad", "roles": ["minister", "general", "head_of_state", "foreign_intelligence_chief", "military_intelligence_chief"], "min_hold": 40, "min_influence": 0, "cost": 20, "risk": 0.15,
+   "description": "Hands over what crosses his desk: a close look at his colleagues and, in a great power, its true posture."},
+  {"id": "lean_our_way", "name": "Lean our way", "where": "abroad", "roles": ["minister", "head_of_state"], "min_hold": 60, "min_influence": 40, "cost": 40, "risk": 0.2,
+   "description": "Argues for our side in his government. A great power steps back one rung; anyone else's security service eases off our people."},
+  {"id": "step_down", "name": "Step down", "where": "any", "roles": ["minister", "general", "police_chief", "industrialist", "journalist", "opposition_leader", "union_leader", "cleric", "military_intelligence_chief", "foreign_intelligence_chief"], "min_hold": 75, "min_influence": 0, "cost": 30, "risk": 0.25,
+   "description": "Resigns and leaves public life. Abroad, his country is shaken; at home, a rival is gone."}
+]

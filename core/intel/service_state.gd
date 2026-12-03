@@ -86,6 +86,11 @@ var evidence: Dictionary = {}
 var escalation: Dictionary = {}
 ## The government's pending request for an assessment, or {}.
 var assessment: Dictionary = {}
+## Hold over people (HoldSystem): character id -> {retainer, pressure, nudged, burned_until}
+var holds: Dictionary = {}
+## National aims (AimsSystem): country id -> [aim ids]; and the last checks.
+var aims: Dictionary = {}
+var aim_results: Dictionary = {}
 
 
 func new_case_id() -> int:
@@ -185,6 +190,7 @@ func to_dict() -> Dictionary:
 		"operations": operations.duplicate(true), "next_operation_id": _next_operation_id,
 		"listening_posts": listening_posts.duplicate(), "evidence": evidence.duplicate(true),
 		"escalation": escalation.duplicate(true), "assessment": assessment.duplicate(true),
+		"holds": holds.duplicate(true), "aims": aims.duplicate(true), "aim_results": aim_results.duplicate(true),
 	}
 
 
@@ -282,6 +288,12 @@ func load_dict(data: Dictionary) -> void:
 	for key in es:
 		escalation[str(key)] = _ints(es[key], ["real", "shown", "taboo", "found", "asked", "bluff"])
 	assessment = _ints(data.get("assessment", {}), ["shown", "real", "report_id", "deadline"])
+	holds.clear()
+	var h: Dictionary = data.get("holds", {})
+	for key in h:
+		holds[str(key)] = _ints(h[key], ["nudged", "burned_until"])
+	aims = (data.get("aims", {}) as Dictionary).duplicate(true)
+	aim_results = (data.get("aim_results", {}) as Dictionary).duplicate(true)
 	buried.clear()
 	var b: Dictionary = data.get("buried", {})
 	for key in b:

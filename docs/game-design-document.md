@@ -1764,3 +1764,78 @@ their position (`"influence"` in `data/roles.json`: head of state 80, minister 5
 journalist 30...), plus half of what they have built up by acting (`ActorState.influence`),
 wealth, +10 for commanding a unit, the Director's Standing, and ×0.4 once out of office
 (`core/actors/influence.gd`). For now it is shown, not yet used to gate actions.
+
+## 32. Hold over people (built)
+The heart of the inspiring game's espionage: people are the battlefield, and what matters is how
+far they do what we ask. Mechanics only; the names and numbers are PUČ's own.
+
+**Hold, 0..100** (`core/intel/hold_system.gd`, shown in every person file as "Our hold: 60/100
+(our source 45, retainer 15)"). It is never bought outright; it is recomputed from what the
+service has around the person:
+
+| Part | Hold |
+|---|---|
+| The person is our contact / source / agent | 10 / 45 / 70 |
+| Each of our sources in their circle (shared faction, same country) | 8, up to 16 |
+| Each secret we hold on them | 12, up to 24 |
+| A secret we already extorted them with | 20 |
+| A retainer: money every month (10K + influence/4, dark money first) | 15 |
+| Pressure: leaning on them with a secret (they resent it, grievance +20) | 30, fading 4 a month |
+| The Director's established personal contact | 25 |
+
+**Others hold people too.** A person secretly working for a foreign service is held 60 by it,
+and our hold can never go past the 40 left. Once we suspect it ("probably" or better), the file
+says so.
+
+**Nudges** (`data/nudges.json`): with enough hold, ask a person to act. Each nudge has a place
+(home or abroad), the roles it fits, a minimum hold and influence, a cost and a base risk. It
+works better the more influence the person has (× 0.5 + influence/100). The same person can be
+asked once every 90 days.
+
+| Nudge | Where | Hold | Effect |
+|---|---|---|---|
+| Speak for the service | home, influence 30+ | 25 | confidence +2..+6 |
+| Sign warrants for us | home: minister, police chief, head of state | 35 | +2 warrants |
+| Calm the street | home: journalist, cleric, union leader, opposition | 40 | stability +2..+6 |
+| Find us money | home: minister, head of state, industrialist (influence 40+) | 50 | grant 0.08–0.16M |
+| Stand firm | home: general, police chief, military intelligence | 50 | grievance −25; gives up a plot he is in |
+| Stir the street | abroad: same as calm | 40 | their stability −2..−8 |
+| Pass us papers | abroad: minister, general, head of state, intelligence chiefs | 40 | close portraits of 3 colleagues; a great power's true posture |
+| Lean our way | abroad: minister, head of state (influence 40+) | 60 | a great power steps back a rung; elsewhere their security service eases off |
+| Step down | anywhere, most roles | 75 | resigns; abroad the country is shaken |
+
+**Exposure.** Chance = base risk × (1.3 − hold/100), abroad × (0.6 + host security/100). Exposed:
+the hold is burned for a year, the person's grievance +30, retainer and pressure end. At home
+it is a scandal (confidence −4, a grey skeleton); abroad a row (confidence −2, a great power
+climbs a rung).
+
+## 33. National aims (built)
+What a government wants, one to three aims per country chosen from its situation
+(`core/intel/aims_system.gd`, `data/national_aims.json`): restore order (stability under 45),
+keep the government in power (autocracies), keep the great powers from the brink (great powers),
+know what the hostile great power intends, keep foreign hands off the government (non-aligned
+first), win friends abroad.
+
+- The home country's aims are judged at every government review next to the agenda: +3
+  confidence for each met, −2 for each missed. They are set at the start, again after a coup or
+  any change of government, and revised every five years.
+- How each is met: the same leader still rules; stability 55+ or 5 above where it was when the
+  aim was set; a station or a source (not a mere contact) in the hostile great power; a hold of
+  40+ on an influential (40+) person abroad; no free official we suspect ("probably") of
+  working for a foreign service; neither great power showing above rung 3.
+- Country briefs show every country's aims ("As far as we can tell, its government wants
+  to..."), and the agency file shows ours with how they stand.
+
+## 34. Briefings (built)
+Three regular papers from the deputy (`core/intel/briefing_system.gd`, report kind "briefing"):
+- **The week:** every Monday, the last seven days' news, home stability and confidence, and the
+  great powers' shown rungs. Quiet weeks send nothing.
+- **Situation report:** on day one and every five years: the country, its aims, the service in
+  figures (funds, dark money, stations, sections, sources, branches, people we hold 25+);
+  later reports add the past five years (news count, reviews, confidence gained, Directors).
+- **The deputy's advice:** monthly, when there is something to say: short money, cuts awaiting
+  an answer, renewals due, a free programme slot, dark money to launder, sources close to being
+  caught, people we hold well enough to ask something of, aims not yet met.
+
+Balance (10 worlds × 5 years, all origins): confidence averaged 81 (78 before these systems), with
+no dissolutions. The bot does not use holds yet.

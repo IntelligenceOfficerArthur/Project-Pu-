@@ -23,6 +23,8 @@ signal brief_requested(target_id: String, attribute_id: String)
 
 ## Set by GameState: need shapes the budget, a friend in government softens reviews.
 var politics: PoliticsSystem = null
+## Set by GameState: the national aims are judged at each review too.
+var aims: AimsSystem = null
 
 const REVIEW_EVENT := "agenda_review"
 const REVIEW_DAYS := 120
@@ -236,6 +238,11 @@ func review() -> Dictionary:
 	change += cushion
 	if missed.is_empty() and not met.is_empty():
 		change += TRUST_ALL_MET_BONUS
+	var aim_lines: Array = []
+	if aims != null:
+		var aim_result := aims.check()
+		change += int(aim_result["change"])
+		aim_lines = aim_result["lines"]
 	service.trust = clampi(service.trust + change, 0, 100)
 	var need_factor := politics.budget_factor() if politics != null else 1.0
 	var money := roundi(BASE_BUDGET * ServiceState.MONEY_SCALE * (0.5 + service.trust / 100.0) * need_factor * maxf(session.mod("budget_mult", 1.0), 0.3))
@@ -245,6 +252,8 @@ func review() -> Dictionary:
 		lines.append("Achieved: %s." % text)
 	for text in missed:
 		lines.append("Not achieved: %s." % text)
+	for text in aim_lines:
+		lines.append(str(text))
 	if cushion > 0:
 		lines.append("%s spoke up for the service." % politics.friend_in_government().display_name())
 	if change > 0:

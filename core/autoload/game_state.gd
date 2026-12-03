@@ -31,6 +31,9 @@ var operations: OperationSystem = null
 var secrets: SecretSystem = null
 var escalation: EscalationSystem = null
 var community: CommunitySystem = null
+var holds: HoldSystem = null
+var aims: AimsSystem = null
+var briefings: BriefingSystem = null
 ## The world map (provinces, distances), loaded once.
 var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
@@ -295,6 +298,25 @@ func _set_session(new_session: GameSession) -> void:
 	simulation.add_system(community)
 	community.resources_changed.connect(EventBus.resources_changed.emit)
 	community.report_received.connect(EventBus.report_received.emit)
+	holds = HoldSystem.new(simulation, Data.registry)
+	holds.actors = actors
+	simulation.add_system(holds)
+	holds.resources_changed.connect(EventBus.resources_changed.emit)
+	holds.holds_changed.connect(EventBus.threads_changed.emit)
+	holds.report_received.connect(EventBus.report_received.emit)
+	aims = AimsSystem.new(simulation, Data.registry)
+	aims.holds = holds
+	agenda.aims = aims
+	simulation.add_system(aims)
+	aims.report_received.connect(EventBus.report_received.emit)
+	actors.government_changed.connect(func(_o: String, _n: String) -> void: aims.set_home_aims())
+	briefings = BriefingSystem.new(simulation, Data.registry)
+	briefings.holds = holds
+	briefings.aims = aims
+	briefings.community = community
+	briefings.escalation = escalation
+	simulation.add_system(briefings)
+	briefings.report_received.connect(EventBus.report_received.emit)
 	actors.news.connect(func(r: Dictionary) -> void:
 		EventBus.news.emit(r)
 		EventBus.report_received.emit(r))

@@ -238,6 +238,8 @@ func _fill_order_bar() -> void:
 	_secret_buttons(person)
 	if person.status != "active":
 		return
+	_group = "Hold"
+	_hold_buttons(person)
 	_group = "Sections"
 	_investigate_buttons(person)
 	_group = "Politics"
@@ -496,6 +498,36 @@ func _secret_buttons(person: Character) -> void:
 			secrets.extort(person.id, kind)
 			_changed()
 			_refresh_document(), why_extort != "", "Blackmail: money for bribes and silence, a bitter enemy, and an illegal act in our own files.\n" + why_extort)
+
+
+## Hold over a person: build it (retainer, pressure) and use it (nudges).
+func _hold_buttons(person: Character) -> void:
+	var holds: HoldSystem = GameState.holds
+	if holds == null:
+		return
+	var done := func() -> void:
+		_changed()
+		_refresh_document()
+	if bool(GameState.session.service.holds.get(person.id, {}).get("retainer", false)):
+		_small_button("Stop the retainer", func() -> void:
+			holds.stop_retainer(person)
+			done.call(), false, "No more money; the hold it bought goes with it.")
+	else:
+		var why := holds.retainer_blocker(person)
+		_small_button("Put on a retainer  (%s a month)" % ServiceText.millions(holds.retainer_cost(person)), func() -> void:
+			holds.start_retainer(person)
+			done.call(), why != "", "Money every month, dark money first: +%d hold while it is paid.\n%s" % [HoldSystem.RETAINER, why])
+	var why_lean := holds.lean_blocker(person)
+	_small_button("Lean on them", func() -> void:
+		holds.lean_on(person)
+		done.call(), why_lean != "", "Remind them what we hold: +%d hold, fading over months. They will resent it.\n%s" % [HoldSystem.PRESSURE, why_lean])
+	for n: Dictionary in holds.nudges_for(person):
+		var why_n := holds.nudge_blocker(person, n)
+		var id := str(n["id"])
+		_small_button("%s  (hold %d+, %s, %d%% risk)" % [n["name"], int(n["min_hold"]), ServiceText.millions(holds.nudge_cost(person, n)), roundi(100.0 * holds.exposure_chance(person, n))], func() -> void:
+			var result: Dictionary = holds.nudge(person, id)
+			_status(str(result["text"]))
+			done.call(), why_n != "", str(n["description"]) + ("\n" + why_n if why_n != "" else ""))
 
 
 ## The government wants our reading of a great power's move.

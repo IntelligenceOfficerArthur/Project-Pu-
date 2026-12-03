@@ -1,0 +1,14 @@
+[
+  {"id": "regime_survives", "name": "Keep the government in power",
+   "description": "The government's first concern: no coup, no fall. Met while the same leader rules."},
+  {"id": "restore_order", "name": "Restore order",
+   "description": "The country is restless. Met while stability is 55 or more, or 5 higher than when the aim was set."},
+  {"id": "know_the_rival", "name": "Know what the hostile great power intends",
+   "description": "A station or a source inside the great power of the other camp."},
+  {"id": "friends_abroad", "name": "Win friends abroad",
+   "description": "A hold of 40 or more on an influential person (influence 40+) in another country."},
+  {"id": "clean_house", "name": "Keep foreign hands off the government",
+   "description": "No official we suspect of working for a foreign service is left free."},
+  {"id": "keep_the_peace", "name": "Keep the great powers from the brink",
+   "description": "Neither great power shows a posture above the third rung."}
+]

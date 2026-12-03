@@ -42,6 +42,8 @@ static func person_body(c: Character) -> String:
 	lines.append("[b]Country:[/b] %s" % country.name)
 	lines.append("[b]Born:[/b] %d" % c.birth_year)
 	lines.append("[b]Influence:[/b] %d/100" % Influence.of(c, Data.registry, GameState.session))
+	if GameState.holds != null and c.id != world.player_character_id:
+		lines.append("[b]Our hold:[/b] " + hold_line(c))
 	var factions: Array[String] = []
 	for f in c.faction_ids:
 		factions.append(str(Data.get_entry("factions", f).get("name", f)))
@@ -129,6 +131,24 @@ static func _position(c: Character) -> String:
 				return position.replace("{adj}", country.adjective if country != null else "")
 			return "Head of the %s" % g.name
 	return role
+
+
+## "45/100 (our source 45, retainer 15)", plus a foreign hold once we suspect it.
+static func hold_line(c: Character) -> String:
+	var b: Dictionary = GameState.holds.breakdown(c)
+	var parts: Array[String] = []
+	var p: Dictionary = b["parts"]
+	for key in p:
+		parts.append("%s %d" % [key, roundi(float(p[key]))])
+	var text := "%d/100" % int(b["total"])
+	if not parts.is_empty():
+		text += " (%s)" % ", ".join(parts)
+	if bool(b["burned"]):
+		text += " [i]burned: they know we used them[/i]"
+	if int(b["foreign"]) > 0 and GameState.session.knowledge.suspicion(c.id, "foreign_agent") >= 0.5:
+		var country: Country = GameState.session.world.get_country(str(b["foreign_country"]))
+		text += ". [b]Held by the %s service[/b] (about %d)" % [country.adjective if country != null else "a foreign", int(b["foreign"])]
+	return text
 
 
 ## One attribute as the service knows it: "62" when certain, "62 ±8" with
@@ -340,6 +360,10 @@ static func country(c: Country) -> Dictionary:
 		"The country is %s." % situation_words(c.stability),
 		"Its security service is %s." % security_words(c.counterintel_strength),
 	]
+	if GameState.aims != null:
+		lines.append("")
+		lines.append("[b]NATIONAL AIMS[/b]")
+		lines.append(("The government wants to: %s." if c.id == world.home_country_id else "As far as we can tell, its government wants to: %s.") % GameState.aims.describe(c.id))
 	if GameState.stations != null and DocumentWriter.station_line(c) != "":
 		lines.append(DocumentWriter.station_line(c))
 	if c.id == world.home_country_id:
@@ -612,6 +636,10 @@ static func agency_document() -> Dictionary:
 	if not bg.is_empty():
 		lines.append("[i]Strength:[/i] %s" % bg.get("strength", ""))
 		lines.append("[i]Weakness:[/i] %s" % bg.get("weakness", ""))
+	if GameState.aims != null:
+		lines.append("")
+		lines.append("[b]NATIONAL AIMS[/b]")
+		lines.append("Judged at every review, %+d each met, %+d each missed: %s." % [AimsSystem.TRUST_MET, -AimsSystem.TRUST_MISSED, GameState.aims.describe(world.home_country_id)])
 	lines.append("")
 	lines.append(community_text())
 	lines.append("")
@@ -970,6 +998,13 @@ static func report(r: Dictionary) -> Dictionary:
 			doc["from"] = "Counter-Intelligence Directorate"
 			doc["signature"] = "Head of Counter-Intelligence"
 			doc["stamp"] = str(r.get("stamp", ""))
+		"briefing":
+			doc["title"] = str(r["title"])
+			doc["file"] = str(r.get("stamp", "BRIEFING"))
+			doc["subject"] = str(r["title"])
+			doc["from"] = "The Director's deputy"
+			doc["signature"] = "Deputy Director"
+			doc["body"] = str(r["body"])
 		"review":
 			doc["classification"] = "TOP SECRET"
 			doc["title"] = "Government review"

@@ -65,8 +65,9 @@ func _run() -> void:
 		gs.stations.open_station(hostile.id, 2, 5)
 		if OS.get_environment("ONE_SECTION") == "":
 			var second = gs.sections.raise_section(str(gs.sections.offer_candidates()[0]))
-			gs.sections.order_move(int(second["id"]), hostile.map_index)
-			gs.sections.set_mission(int(second["id"]), "investigation")
+			if not second.is_empty():   # a poor origin may not afford it
+				gs.sections.order_move(int(second["id"]), hostile.map_index)
+				gs.sections.set_mission(int(second["id"]), "investigation")
 		var accused := {}
 		var broke := 0
 		for day in 365 * YEARS:

@@ -132,7 +132,7 @@ func _ready() -> void:
 		var bg := Data.get_entry("chief_backgrounds", _agency.background_of(c.id))
 		var b := Button.new()
 		b.toggle_mode = true
-		b.text = "%s\n%s" % [c.full_name(), bg.get("name", "")]
+		b.text = "%s\n%s\n%s" % [c.full_name(), bg.get("name", ""), _agency.director_numbers(c)]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 52)
 		b.pressed.connect(_select.bind(i))

@@ -246,4 +246,4 @@ func line(character_id: String, item: Dictionary) -> String:
 
 
 func _change_trust(amount: int) -> void:
-	_service().trust = clampi(_service().trust + amount, 0, 100)
+	sim.session.change_trust(amount)

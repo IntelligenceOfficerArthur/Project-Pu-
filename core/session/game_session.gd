@@ -64,6 +64,17 @@ func mod(key: String, default: float = 0.0) -> float:
 	return from_profile + float(agency.mods.get(key, 0.0))
 
 
+## Changes the government's confidence. The Director's standing makes gains
+## bigger; their staying power makes losses smaller.
+func change_trust(amount: int) -> void:
+	var scaled := amount
+	if amount > 0:
+		scaled = maxi(roundi(amount * mod("praise_mult", 1.0)), 1)
+	elif amount < 0:
+		scaled = mini(roundi(amount * mod("blame_mult", 1.0)), -1)
+	service.trust = clampi(service.trust + scaled, 0, 100)
+
+
 func hour() -> int:
 	return tick % HOURS_PER_DAY
 

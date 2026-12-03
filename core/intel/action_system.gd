@@ -503,7 +503,7 @@ func _order_report(c: Character, title: String, stamp: String) -> Dictionary:
 
 
 func _change_trust(amount: int) -> void:
-	sim.session.service.trust = clampi(sim.session.service.trust + amount, 0, 100)
+	sim.session.change_trust(amount)
 
 
 func _is_commander(c: Character) -> bool:

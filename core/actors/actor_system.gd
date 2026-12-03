@@ -425,7 +425,7 @@ func _replace_commander(c: Character) -> void:
 
 
 func _change_trust(amount: int) -> void:
-	sim.session.service.trust = clampi(sim.session.service.trust + amount, 0, 100)
+	sim.session.change_trust(amount)
 	service_changed.emit()
 
 

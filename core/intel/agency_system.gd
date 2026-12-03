@@ -58,6 +58,9 @@ func offer_candidates() -> Array[String]:
 					c.trait_ids.pop_back()
 				c.trait_ids.append(t)
 		c.heritage = biography(c, bg)
+		var bias: Dictionary = bg.get("director", {})
+		for id in Agency.DIRECTOR_ATTRIBUTES:
+			c.attributes[id] = clampi(session.rng.rand_int(30, 70) + int(bias.get(id, 0)), 5, 95)
 		session.actors.grievance[c.id] = 20.0
 		_agency().candidate_backgrounds[c.id] = str(bg["id"])
 		_agency().candidates.append(c.id)
@@ -314,6 +317,15 @@ func skill_numbers(c: Character) -> String:
 	return " · ".join(parts) if not parts.is_empty() else "no record"
 
 
+## "Standing 62 · Staying Power 40 · ...": the five numbers of a Director.
+func director_numbers(c: Character) -> String:
+	var parts: Array[String] = []
+	for id in Agency.DIRECTOR_ATTRIBUTES:
+		if c.has_attribute(id):
+			parts.append("%s %d" % [data.get_entry("character_attributes", id).get("name", id), c.get_attribute(id)])
+	return " · ".join(parts)
+
+
 func candidate_dossier(character_id: String) -> Dictionary:
 	var c := sim.session.world.get_character(character_id)
 	var bg := data.get_entry("chief_backgrounds", background_of(character_id))
@@ -326,6 +338,7 @@ func candidate_dossier(character_id: String) -> Dictionary:
 		"[b]Age:[/b] %d" % (sim.session.date.year - c.birth_year),
 		"[b]Background:[/b] %s" % bg.get("name", ""),
 		"[b]Known for:[/b] %s" % (", ".join(traits) if not traits.is_empty() else "nothing in particular"),
+		"[b]As Director:[/b] %s" % director_numbers(c),
 		"[b]Skills:[/b] %s" % skill_numbers(c),
 		"",
 		"[b]CAREER[/b]",

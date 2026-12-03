@@ -178,5 +178,65 @@
             "military_intelligence_chief"
         ],
         "description": "Intelligence work: holding steady under pressure, in interrogation, crises and blown operations."
+    },
+    {
+        "id": "standing",
+        "name": "Standing",
+        "min": 0,
+        "max": 100,
+        "observability": 0.6,
+        "roles": [
+            "intelligence_chief"
+        ],
+        "director": true,
+        "description": "The Director's standing with ministers, officers and foreign chiefs. Better contacts and sources; the government's confidence grows faster; silence is cheaper to buy."
+    },
+    {
+        "id": "staying_power",
+        "name": "Staying Power",
+        "min": 0,
+        "max": 100,
+        "observability": 0.6,
+        "roles": [
+            "intelligence_chief"
+        ],
+        "director": true,
+        "description": "How long the Director lasts. Failures and scandals cost less of the government's confidence."
+    },
+    {
+        "id": "ingenuity",
+        "name": "Ingenuity",
+        "min": 0,
+        "max": 100,
+        "observability": 0.6,
+        "roles": [
+            "intelligence_chief"
+        ],
+        "director": true,
+        "description": "Making a little money go far. A bigger budget, faster programmes, and a little dark money on the side."
+    },
+    {
+        "id": "flair",
+        "name": "Flair",
+        "min": 0,
+        "max": 100,
+        "observability": 0.6,
+        "roles": [
+            "intelligence_chief"
+        ],
+        "director": true,
+        "description": "A nose for the job. Risky operations go better, operations get ready faster, investigations move quicker."
+    },
+    {
+        "id": "judgement",
+        "name": "Judgement",
+        "min": 0,
+        "max": 100,
+        "observability": 0.6,
+        "roles": [
+            "intelligence_chief"
+        ],
+        "director": true,
+        "description": "A cool head. Cheaper work at home and abroad, cleaner reading of the signs, officers used well."
     }
 ]

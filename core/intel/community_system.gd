@@ -308,7 +308,7 @@ func start_capability(id: String) -> bool:
 	_service().money -= cost
 	var level := _agency().capability(id) + 1
 	_agency().programmes.append({"kind": "capability", "target": id, "branch": 0, "cost": cost,
-			"done": sim.session.tick + _days(CAPABILITY_DAYS * level)})
+			"done": sim.session.tick + _days(roundi(CAPABILITY_DAYS * level * sim.session.mod("programme_mult", 1.0)))})
 	community_changed.emit()
 	resources_changed.emit()
 	return true
@@ -333,7 +333,7 @@ func start_training(branch: int) -> bool:
 		return false
 	_service().money -= TRAINING_COST
 	_agency().programmes.append({"kind": "training", "target": "", "branch": branch, "cost": TRAINING_COST,
-			"done": sim.session.tick + _days(TRAINING_DAYS)})
+			"done": sim.session.tick + _days(roundi(TRAINING_DAYS * sim.session.mod("programme_mult", 1.0)))})
 	community_changed.emit()
 	resources_changed.emit()
 	return true
@@ -357,7 +357,7 @@ func start_hiring(branch: int) -> bool:
 		return false
 	_service().money -= HIRING_COST
 	_agency().programmes.append({"kind": "hiring", "target": "", "branch": branch, "cost": HIRING_COST,
-			"done": sim.session.tick + _days(HIRING_DAYS)})
+			"done": sim.session.tick + _days(roundi(HIRING_DAYS * sim.session.mod("programme_mult", 1.0)))})
 	community_changed.emit()
 	resources_changed.emit()
 	return true
@@ -427,6 +427,8 @@ func on_month(_sim: Simulation) -> void:
 			var c := data.get_entry("capabilities", str(id))
 			_report("Needs money: %s" % c.get("name", id), "The service's %s needs %s within %d days (%s), or it will run down." % [
 					str(c.get("name", id)).to_lower(), _m(renewal_cost(str(id))), RENEWAL_DAYS, _renewal_reason(str(id))])
+	if sim.session.date.month == 1:
+		_director_year()
 	# The government's patience.
 	if agency.downsizing.is_empty() and service.trust < DOWNSIZE_TRUST and sim.session.tick - agency.last_downsizing >= _days(DOWNSIZE_GAP_DAYS):
 		agency.downsizing = {"since": sim.session.tick}
@@ -434,6 +436,45 @@ func on_month(_sim: Simulation) -> void:
 		_report("The government demands cuts", "The government's confidence in the service is low, and it wants heads or savings. The Director may offer a scapegoat, accept cuts in the officer corps, or refuse. An answer is expected within %d days." % DOWNSIZE_DAYS,
 				{"stamp": "DEMAND"})
 	resources_changed.emit()
+
+
+## Officers grow by doing: a clean operation raises the craft of the branch
+## that ran it a little; the Director may sharpen their flair. A blown one
+## dents the Director's standing.
+const CRAFT_FROM_SUCCESS := 1.0
+const FLAIR_CHANCE := 0.3
+
+
+static func learn_by_doing(session: GameSession, data_registry: DataRegistry, duty: String, success: bool) -> void:
+	var agency := session.agency
+	var chief := session.world.get_character(session.world.player_character_id)
+	if success:
+		if not agency.branches.is_empty():
+			var b: Dictionary = agency.branches[agency.branch_for(duty)]
+			b["tradecraft"] = minf(float(b["tradecraft"]) + CRAFT_FROM_SUCCESS, MAX_TRADECRAFT)
+		if chief != null and chief.has_attribute("flair") and session.rng.chance(FLAIR_CHANCE):
+			chief.attributes["flair"] = mini(chief.get_attribute("flair") + 1, 100)
+	elif chief != null and chief.has_attribute("standing"):
+		chief.attributes["standing"] = maxi(chief.get_attribute("standing") - 1, 0)
+	agency.recompute(data_registry, chief)
+
+
+## A year in office: two of the Director's attributes grow by 1 to 3.
+func _director_year() -> void:
+	var chief := sim.session.world.get_character(sim.session.world.player_character_id)
+	if chief == null or not chief.has_attribute("standing"):
+		return
+	var ids: Array = Agency.DIRECTOR_ATTRIBUTES.duplicate()
+	sim.session.rng.shuffle(ids)
+	var grown: Array[String] = []
+	for id in ids.slice(0, 2):
+		var gain := sim.session.rng.rand_int(1, 3)
+		chief.attributes[id] = mini(chief.get_attribute(id) + gain, 100)
+		grown.append("%s %+d (now %d)" % [data.get_entry("character_attributes", id).get("name", id), gain, chief.get_attribute(id)])
+	sim.session.knowledge.set_exact(chief.id, data.get_entry("character_attributes", ids[0]), chief.get_attribute(ids[0]))
+	sim.session.knowledge.set_exact(chief.id, data.get_entry("character_attributes", ids[1]), chief.get_attribute(ids[1]))
+	_report("A year in office", "Another year at the head of the service has taught the Director something: %s." % ", ".join(grown))
+	_recompute()
 
 
 func _renewal_reason(id: String) -> String:

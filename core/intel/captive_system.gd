@@ -352,7 +352,7 @@ func _extend_fight(country_id: String, days: int) -> void:
 
 
 func _trust(amount: int) -> void:
-	sim.session.service.trust = clampi(sim.session.service.trust + amount, 0, 100)
+	sim.session.change_trust(amount)
 
 
 func _report(c: Character, title: String, stamp: String, body: String) -> void:

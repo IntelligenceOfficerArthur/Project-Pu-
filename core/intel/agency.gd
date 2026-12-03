@@ -78,6 +78,34 @@ func scandal_factor() -> float:
 	return [1.0, 1.0, 0.8, 0.65][clampi(branches.size(), 0, 3)]
 
 
+## The Director's five attributes (0..100, 50 is ordinary) each touch several
+## mechanics a little. -1..1 below is how far from ordinary.
+const DIRECTOR_ATTRIBUTES := ["standing", "staying_power", "ingenuity", "flair", "judgement"]
+
+
+func _director_mods(chief: Character) -> void:
+	var x := func(id: String) -> float: return (chief.get_attribute(id, 50) - 50) / 50.0
+	var standing: float = x.call("standing")
+	_add("praise_mult", 0.25 * standing)
+	_add("silence_cost_mult", -0.15 * standing)
+	_add("source_mult", 0.1 * standing)
+	_add("blame_mult", -0.25 * float(x.call("staying_power")))
+	var ingenuity: float = x.call("ingenuity")
+	_add("budget_mult", 0.1 * ingenuity)
+	_add("programme_mult", -0.2 * ingenuity)
+	if ingenuity > 0.0:
+		_add("illicit_income", 15.0 * ingenuity)
+	var flair: float = x.call("flair")
+	_add("op_risk_mult", -0.12 * flair)
+	_add("op_readiness_mult", 0.1 * flair)
+	_add("ci_speed_mult", 0.15 * flair)
+	var judgement: float = x.call("judgement")
+	_add("foreign_cost_mult", -0.08 * judgement)
+	_add("home_cost_mult", -0.08 * judgement)
+	_add("noise_mult", -0.1 * judgement)
+	_add("man_hours", 6.0 * judgement)
+
+
 func level(directorate_id: String) -> int:
 	return int(levels.get(directorate_id, START_LEVEL))
 
@@ -87,7 +115,9 @@ func level(directorate_id: String) -> int:
 ## chief: the Director; his own skills shape the whole agency.
 func recompute(data: DataRegistry, chief: Character = null) -> void:
 	mods.clear()
-	if chief != null and chief.has_attribute("analysis"):
+	if chief != null and chief.has_attribute("standing"):
+		_director_mods(chief)
+	elif chief != null and chief.has_attribute("analysis"):
 		_add("noise_mult", -(chief.get_attribute("analysis") - 50) / 250.0)
 		_add("home_risk_mult", -(chief.get_attribute("tradecraft") - 50) / 300.0)
 		_add("foreign_risk_mult", -(chief.get_attribute("tradecraft") - 50) / 300.0)

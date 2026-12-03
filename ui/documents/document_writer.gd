@@ -41,6 +41,7 @@ static func person_body(c: Character) -> String:
 	lines.append("[b]Position:[/b] %s" % _position(c))
 	lines.append("[b]Country:[/b] %s" % country.name)
 	lines.append("[b]Born:[/b] %d" % c.birth_year)
+	lines.append("[b]Influence:[/b] %d/100" % Influence.of(c, Data.registry, GameState.session))
 	var factions: Array[String] = []
 	for f in c.faction_ids:
 		factions.append(str(Data.get_entry("factions", f).get("name", f)))
@@ -72,6 +73,11 @@ static func person_body(c: Character) -> String:
 		if not captive.is_empty():
 			lines.append("[b]In our custody[/b] since %s. Questioned %d time(s)%s." % [GameState.session.date_at(int(captive["since"])).format_long(),
 					int(captive["rounds"]), ", being questioned now" if captive.get("busy", false) else ""])
+
+	if c.has_attribute("standing"):
+		lines.append("")
+		lines.append("[b]AS DIRECTOR[/b]")
+		lines.append(skill_table(c, true))
 
 	lines.append("")
 	lines.append("[b]SKILLS[/b]")
@@ -139,13 +145,15 @@ static func estimate_number(c: Character, attribute: Dictionary) -> String:
 	return text
 
 
-## Every attribute as a number, two to a row (one line, so it stays one table).
-static func skill_table(c: Character) -> String:
+## Attributes as numbers, two to a row (one line, so it stays one table).
+## director: only the Director's five attributes; otherwise everything else.
+static func skill_table(c: Character, director: bool = false) -> String:
 	var cells: Array[String] = []
+	var own := c.id == GameState.session.world.player_character_id
 	for a in Data.get_all("character_attributes"):
-		if not c.has_attribute(str(a["id"])):
+		if not c.has_attribute(str(a["id"])) or bool(a.get("director", false)) != director:
 			continue
-		var number := estimate_number(c, a)
+		var number := str(c.get_attribute(str(a["id"]))) if own and director else estimate_number(c, a)
 		var shown := "[color=#%s]%s[/color]" % [Palette.TEXT_DIM.to_html(false), number] if number == "?" else "[b]%s[/b]" % number
 		cells.append("[cell]%s  [/cell][cell]%s      [/cell]" % [a["name"], shown])
 	if cells.is_empty():
@@ -597,6 +605,8 @@ static func agency_document() -> Dictionary:
 	var chief := world.get_character(world.player_character_id)
 	var bg := Data.get_entry("chief_backgrounds", agency.chief_background)
 	lines.append("[b]Director:[/b] %s (%s)" % [chief.full_name() if chief != null else "vacant", bg.get("name", "")])
+	if chief != null and chief.has_attribute("standing"):
+		lines.append(GameState.agency.director_numbers(chief))
 	if chief != null and chief.heritage != "":
 		lines.append(chief.heritage)
 	if not bg.is_empty():

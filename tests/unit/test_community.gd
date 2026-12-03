@@ -22,11 +22,20 @@ func _game(seed_value: int, origin: String = "", regime: String = "", layout: in
 	agency.offer_candidates()
 	agency.found("", {"origin": origin, "layout": layout})
 	agency.appoint(session.agency.candidates[0], true)
+	_ordinary_director(session)
 	var community := CommunitySystem.new(sim, registry)
 	sim.add_system(community)
 	session.service.money = 5000
 	session.service.trust = 50
 	return [session, sim, community, agency]
+
+
+## Sets the Director's five attributes to 50, so their effects are neutral.
+func _ordinary_director(session: GameSession) -> void:
+	var chief := session.world.get_character(session.world.player_character_id)
+	for id in Agency.DIRECTOR_ATTRIBUTES:
+		chief.attributes[id] = 50
+	session.agency.recompute(registry, chief)
 
 
 func _ids(list: Array) -> Array:
@@ -242,3 +251,90 @@ func test_the_community_survives_saving() -> void:
 	assert_eq(loaded.agency.programmes.size(), 1)
 	assert_eq(int(loaded.agency.renewals["politics"]), 999)
 	assert_eq(loaded.service.illicit, 77)
+
+
+func test_director_candidates_have_five_numbers() -> void:
+	var g := _game(17)
+	var session: GameSession = g[0]
+	var agency_system: AgencySystem = g[3]
+	agency_system.offer_candidates()
+	for id in session.agency.candidates:
+		var c := session.world.get_character(str(id))
+		for a in Agency.DIRECTOR_ATTRIBUTES:
+			assert_true(c.has_attribute(a), "candidate has %s" % a)
+			assert_true(c.get_attribute(a) >= 5 and c.get_attribute(a) <= 95)
+		assert_true(agency_system.director_numbers(c).contains("Standing"))
+
+
+func test_director_attributes_shape_the_agency() -> void:
+	var g := _game(18)
+	var session: GameSession = g[0]
+	var chief := session.world.get_character(session.world.player_character_id)
+	var budget := session.mod("budget_mult", 1.0)
+	var risk := session.mod("op_risk_mult", 1.0)
+	chief.attributes["ingenuity"] = 90
+	chief.attributes["flair"] = 90
+	session.agency.recompute(registry, chief)
+	assert_true(session.mod("budget_mult", 1.0) > budget)
+	assert_true(session.mod("op_risk_mult", 1.0) < risk)
+	assert_true(session.mod("programme_mult", 1.0) < 1.0, "programmes run faster")
+
+
+func test_standing_and_staying_power_scale_trust() -> void:
+	var g := _game(19)
+	var session: GameSession = g[0]
+	var chief := session.world.get_character(session.world.player_character_id)
+	session.change_trust(-10)
+	assert_eq(session.service.trust, 40, "an ordinary Director takes the full blow")
+	chief.attributes["staying_power"] = 100
+	chief.attributes["standing"] = 100
+	session.agency.recompute(registry, chief)
+	session.service.trust = 50
+	session.change_trust(-10)
+	assert_true(session.service.trust > 40, "a survivor loses less")
+	session.service.trust = 50
+	session.change_trust(8)
+	assert_true(session.service.trust > 58, "a respected Director gains more")
+
+
+func test_officers_and_director_grow_by_doing() -> void:
+	var g := _game(20)
+	var session: GameSession = g[0]
+	var craft := float(session.agency.branches[0]["tradecraft"])
+	CommunitySystem.learn_by_doing(session, registry, "home", true)
+	assert_eq(float(session.agency.branches[0]["tradecraft"]), craft + CommunitySystem.CRAFT_FROM_SUCCESS)
+	var chief := session.world.get_character(session.world.player_character_id)
+	CommunitySystem.learn_by_doing(session, registry, "home", false)
+	assert_eq(chief.get_attribute("standing"), 49, "a blown operation dents standing")
+
+
+func test_a_year_in_office_teaches_the_director() -> void:
+	var g := _game(21)
+	var session: GameSession = g[0]
+	var community: CommunitySystem = g[2]
+	var chief := session.world.get_character(session.world.player_character_id)
+	var before := 0
+	for id in Agency.DIRECTOR_ATTRIBUTES:
+		before += chief.get_attribute(id)
+	community._director_year()
+	var after := 0
+	for id in Agency.DIRECTOR_ATTRIBUTES:
+		after += chief.get_attribute(id)
+	assert_true(after >= before + 2 and after <= before + 6)
+
+
+func test_influence_follows_position() -> void:
+	var g := _game(22)
+	var session: GameSession = g[0]
+	var leader: Character = null
+	var journalist: Character = null
+	for c in session.world.characters_in(session.world.home_country_id):
+		if c.role == "head_of_state" and leader == null:
+			leader = c
+		if c.role == "journalist" and journalist == null:
+			journalist = c
+	assert_true(leader != null)
+	var value := Influence.of(leader, registry, session)
+	assert_true(value >= 0 and value <= 100)
+	if journalist != null:
+		assert_true(value > Influence.of(journalist, registry, session))

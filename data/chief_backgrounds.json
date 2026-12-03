@@ -1,37 +1,141 @@
 [
-  {"id": "career_officer", "name": "Career intelligence officer",
-   "strength": "Knows the service from the inside; officers trust and work for him.",
-   "weakness": "Has no friends in politics; one warrant fewer each month.",
-   "effects": {"man_hours": 6, "noise_mult": -0.1, "red_tape": -1},
-   "traits": ["desk_officer", "linguist", "disciplined"]},
-  {"id": "army_officer", "name": "Army officer",
-   "strength": "The army sees him as one of its own; officers are less likely to plot.",
-   "weakness": "Thinks like a soldier; less patient with the slow work of watching.",
-   "effects": {"army_grievance": -6, "red_tape": 1, "notice_mult": -0.1},
-   "traits": ["war_veteran", "disciplined", "popular_with_troops"]},
-  {"id": "businessman", "name": "Businessman",
-   "strength": "Rich, with friends in banks and shipping; brings money and cheap cover abroad.",
-   "weakness": "An outsider; the old guard and the government do not quite trust him.",
-   "effects": {"money": 50, "foreign_cost_mult": -0.15, "trust": -8},
-   "traits": ["self_made", "well_connected", "old_money"]},
-  {"id": "party_official", "name": "Party official",
-   "strength": "The government's man; trusted, and two more warrants each month.",
-   "weakness": "A political appointee; officers keep their distance and work less for him.",
-   "effects": {"trust": 12, "red_tape": 2, "man_hours": -6},
-   "traits": ["well_connected", "orator", "nepotist"]},
-  {"id": "diplomat", "name": "Diplomat",
-   "strength": "Years in embassies abroad; foreign work is cheaper and safer.",
-   "weakness": "Knows little of the street at home.",
-   "effects": {"foreign_cost_mult": -0.2, "foreign_risk_mult": -0.15, "home_cost_mult": 0.1},
-   "traits": ["linguist", "calm", "trained_west"]},
-  {"id": "police_commissioner", "name": "Police commissioner",
-   "strength": "Knows every informer in the capital; sees more at home, and safer.",
-   "weakness": "Has never worked abroad; foreign work costs more.",
-   "effects": {"home_risk_mult": -0.2, "notice_mult": 0.15, "foreign_cost_mult": 0.15},
-   "traits": ["interrogator", "stubborn", "robust"]},
-  {"id": "professor", "name": "Professor",
-   "strength": "A scholar who reads people and papers well; sharper assessments.",
-   "weakness": "An academic; the government finds him odd and the officers find him soft.",
-   "effects": {"noise_mult": -0.2, "confirm_bonus": 0.05, "trust": -5, "man_hours": -3},
-   "traits": ["brilliant", "withdrawn", "idealist"]}
+ {
+  "id": "career_officer",
+  "name": "Career intelligence officer",
+  "strength": "Knows the service from the inside; officers trust and work for him.",
+  "weakness": "Has no friends in politics; one warrant fewer each month.",
+  "effects": {
+   "man_hours": 6,
+   "noise_mult": -0.1,
+   "red_tape": -1
+  },
+  "traits": [
+   "desk_officer",
+   "linguist",
+   "disciplined"
+  ],
+  "director": {
+   "flair": 10,
+   "judgement": 5
+  }
+ },
+ {
+  "id": "army_officer",
+  "name": "Army officer",
+  "strength": "The army sees him as one of its own; officers are less likely to plot.",
+  "weakness": "Thinks like a soldier; less patient with the slow work of watching.",
+  "effects": {
+   "army_grievance": -6,
+   "red_tape": 1,
+   "notice_mult": -0.1
+  },
+  "traits": [
+   "war_veteran",
+   "disciplined",
+   "popular_with_troops"
+  ],
+  "director": {
+   "staying_power": 10,
+   "standing": 5
+  }
+ },
+ {
+  "id": "businessman",
+  "name": "Businessman",
+  "strength": "Rich, with friends in banks and shipping; brings money and cheap cover abroad.",
+  "weakness": "An outsider; the old guard and the government do not quite trust him.",
+  "effects": {
+   "money": 50,
+   "foreign_cost_mult": -0.15,
+   "trust": -8
+  },
+  "traits": [
+   "self_made",
+   "well_connected",
+   "old_money"
+  ],
+  "director": {
+   "ingenuity": 15
+  }
+ },
+ {
+  "id": "party_official",
+  "name": "Party official",
+  "strength": "The government's man; trusted, and two more warrants each month.",
+  "weakness": "A political appointee; officers keep their distance and work less for him.",
+  "effects": {
+   "trust": 12,
+   "red_tape": 2,
+   "man_hours": -6
+  },
+  "traits": [
+   "well_connected",
+   "orator",
+   "nepotist"
+  ],
+  "director": {
+   "standing": 10,
+   "staying_power": 5
+  }
+ },
+ {
+  "id": "diplomat",
+  "name": "Diplomat",
+  "strength": "Years in embassies abroad; foreign work is cheaper and safer.",
+  "weakness": "Knows little of the street at home.",
+  "effects": {
+   "foreign_cost_mult": -0.2,
+   "foreign_risk_mult": -0.15,
+   "home_cost_mult": 0.1
+  },
+  "traits": [
+   "linguist",
+   "calm",
+   "trained_west"
+  ],
+  "director": {
+   "standing": 10,
+   "judgement": 5
+  }
+ },
+ {
+  "id": "police_commissioner",
+  "name": "Police commissioner",
+  "strength": "Knows every informer in the capital; sees more at home, and safer.",
+  "weakness": "Has never worked abroad; foreign work costs more.",
+  "effects": {
+   "home_risk_mult": -0.2,
+   "notice_mult": 0.15,
+   "foreign_cost_mult": 0.15
+  },
+  "traits": [
+   "interrogator",
+   "stubborn",
+   "robust"
+  ],
+  "director": {
+   "flair": 10,
+   "staying_power": 5
+  }
+ },
+ {
+  "id": "professor",
+  "name": "Professor",
+  "strength": "A scholar who reads people and papers well; sharper assessments.",
+  "weakness": "An academic; the government finds him odd and the officers find him soft.",
+  "effects": {
+   "noise_mult": -0.2,
+   "confirm_bonus": 0.05,
+   "trust": -5,
+   "man_hours": -3
+  },
+  "traits": [
+   "brilliant",
+   "withdrawn",
+   "idealist"
+  ],
+  "director": {
+   "judgement": 15
+  }
+ }
 ]

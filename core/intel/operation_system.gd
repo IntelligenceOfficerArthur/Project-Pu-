@@ -455,6 +455,9 @@ func _team_member(country_id: String) -> Character:
 func _finish(op: Dictionary, status: String, text: String) -> void:
 	op["status"] = status
 	op["outcome"] = text
+	if status in ["done", "failed"]:
+		var duty := "home" if op["country_id"] == sim.session.world.home_country_id else "foreign"
+		CommunitySystem.learn_by_doing(sim.session, data, duty, status == "done")
 	_log(op, text)
 	resources_changed.emit()
 	operations_changed.emit()

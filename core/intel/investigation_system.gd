@@ -629,4 +629,4 @@ func _case_report(case: Dictionary, c: Character, title: String, stamp: String) 
 
 
 func _change_trust(amount: int) -> void:
-	sim.session.service.trust = clampi(sim.session.service.trust + amount, 0, 100)
+	sim.session.change_trust(amount)

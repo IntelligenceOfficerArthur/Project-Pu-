@@ -635,6 +635,9 @@ func _exposure(section: Dictionary) -> void:
 	resources_changed.emit()
 
 
+const CHIEF_GROWTH_CHANCE := 0.25
+
+
 func _monthly(section: Dictionary) -> void:
 	var session := sim.session
 	var c := _chief(section)
@@ -650,6 +653,9 @@ func _monthly(section: Dictionary) -> void:
 		var growth := (4.0 + 8.0 * manage) * (1.0 - _host_security(section) / 150.0)
 		section["familiarity"] = minf(float(section["familiarity"]) + growth, FAMILIARITY_MAX)
 	if c != null:
+		# A chief in the field grows by doing: a point of tradecraft now and then.
+		if not travelling(section) and c.get_attribute("tradecraft") < 90 and session.rng.chance(CHIEF_GROWTH_CHANCE):
+			c.attributes["tradecraft"] = c.get_attribute("tradecraft") + 1
 		_learn_about_chief(c)
 		_chief_life(section, c)
 

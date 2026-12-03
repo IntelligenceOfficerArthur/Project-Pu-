@@ -226,5 +226,65 @@
             "cool under pressure",
             "ice-cold under pressure"
         ]
+    },
+    {
+        "id": "standing",
+        "name": "Standing",
+        "topic": "standing among the powerful",
+        "bands": [
+            "held in contempt by those who matter",
+            "little regarded by those who matter",
+            "respected well enough",
+            "well regarded by those who matter",
+            "held in great respect by those who matter"
+        ]
+    },
+    {
+        "id": "staying_power",
+        "name": "Staying Power",
+        "topic": "staying power",
+        "bands": [
+            "unlikely to last long in any post",
+            "easily toppled",
+            "as durable as most",
+            "hard to dislodge",
+            "a born survivor"
+        ]
+    },
+    {
+        "id": "ingenuity",
+        "name": "Ingenuity",
+        "topic": "resourcefulness",
+        "bands": [
+            "wasteful with money and people",
+            "not very resourceful",
+            "resourceful enough",
+            "resourceful",
+            "remarkably resourceful"
+        ]
+    },
+    {
+        "id": "flair",
+        "name": "Flair",
+        "topic": "instinct for the trade",
+        "bands": [
+            "without any instinct for the trade",
+            "short on instinct for the trade",
+            "of ordinary instinct",
+            "gifted with a good nose for the trade",
+            "gifted with an uncanny nose for the trade"
+        ]
+    },
+    {
+        "id": "judgement",
+        "name": "Judgement",
+        "topic": "judgement",
+        "bands": [
+            "erratic in judgement",
+            "unsteady in judgement",
+            "of ordinary judgement",
+            "sound in judgement",
+            "of exceptionally cool judgement"
+        ]
     }
 ]

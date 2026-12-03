@@ -10,7 +10,8 @@
             "aristocracy",
             "landowners",
             "industrialists"
-        ]
+        ],
+        "influence": 80
     },
     {
         "id": "intelligence_chief",
@@ -24,7 +25,8 @@
         "secondary_factions": [
             "army_officers",
             "ruling_party"
-        ]
+        ],
+        "influence": 45
     },
     {
         "id": "intelligence_officer",
@@ -39,7 +41,8 @@
             "army_officers",
             "intelligentsia",
             "ruling_party"
-        ]
+        ],
+        "influence": 10
     },
     {
         "id": "minister",
@@ -56,7 +59,8 @@
             "aristocracy",
             "industrialists",
             "landowners"
-        ]
+        ],
+        "influence": 55
     },
     {
         "id": "general",
@@ -71,7 +75,8 @@
             "aristocracy",
             "nationalists",
             "landowners"
-        ]
+        ],
+        "influence": 50
     },
     {
         "id": "military_intelligence_chief",
@@ -84,7 +89,8 @@
         ],
         "secondary_factions": [
             "army_officers"
-        ]
+        ],
+        "influence": 35
     },
     {
         "id": "police_chief",
@@ -98,7 +104,8 @@
         "secondary_factions": [
             "ruling_party",
             "organised_crime"
-        ]
+        ],
+        "influence": 40
     },
     {
         "id": "industrialist",
@@ -112,7 +119,8 @@
         "secondary_factions": [
             "aristocracy",
             "liberals"
-        ]
+        ],
+        "influence": 40
     },
     {
         "id": "cleric",
@@ -125,7 +133,8 @@
         ],
         "secondary_factions": [
             "religious_movement"
-        ]
+        ],
+        "influence": 35
     },
     {
         "id": "union_leader",
@@ -138,7 +147,8 @@
         ],
         "secondary_factions": [
             "communists"
-        ]
+        ],
+        "influence": 35
     },
     {
         "id": "journalist",
@@ -152,7 +162,8 @@
         "secondary_factions": [
             "intelligentsia",
             "liberals"
-        ]
+        ],
+        "influence": 30
     },
     {
         "id": "opposition_leader",
@@ -169,7 +180,8 @@
         "secondary_factions": [
             "intelligentsia",
             "students"
-        ]
+        ],
+        "influence": 45
     },
     {
         "id": "foreign_intelligence_chief",
@@ -180,7 +192,8 @@
         "factions": [
             "security_service"
         ],
-        "secondary_factions": []
+        "secondary_factions": [],
+        "influence": 45
     },
     {
         "id": "section_chief",
@@ -195,6 +208,7 @@
             "army_officers",
             "intelligentsia",
             "ruling_party"
-        ]
+        ],
+        "influence": 15
     }
 ]

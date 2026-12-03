@@ -1722,3 +1722,45 @@ numbers are back. The words stay next to them.
 
 Code: `DocumentWriter.estimate_number` and `skill_table` (`ui/documents/document_writer.gd`),
 `AgencySystem.skill_numbers`, `CommunitySystem.level_words` / `craft_words`.
+
+## 31. Director attributes, influence and growth by doing (built)
+Closer to the inspiring game's character model, in PUČ's own names and numbers: few headline
+numbers that each touch many mechanics a little, and people who change by doing their work.
+
+**The Director's five attributes** (0..100, 50 is ordinary; `Agency.DIRECTOR_ATTRIBUTES`,
+attributes with `"director": true` in `data/character_attributes.json`). Effects scale with
+(value − 50) / 50, so a Director at 100 gets the full amount and one at 0 the opposite
+(`Agency._director_mods`):
+
+| Attribute | Effects at 100 |
+|---|---|
+| Standing | confidence gains ×1.25 (`praise_mult`), silence −15%, source pitches +10% |
+| Staying Power | confidence losses ×0.75 (`blame_mult`) |
+| Ingenuity | budget +10%, programmes 20% faster (`programme_mult`), +15K dark money a month |
+| Flair | operation risk −12%, operations ready 10% faster, investigations 15% faster |
+| Judgement | work at home and abroad −8%, cleaner signs (noise −10%), +6 man-hours |
+
+- Every change to the government's confidence now goes through `GameSession.change_trust`,
+  which applies Standing and Staying Power.
+- Candidates are rolled at 30..70 plus their career's leaning (`"director"` in
+  `data/chief_backgrounds.json`: a businessman leans to Ingenuity, a professor to Judgement, an
+  army officer to Staying Power...). The founding screen shows all five on each candidate, the
+  candidate dossier ("As Director: ...") and the agency file show them too, and the Director's
+  own file has an AS DIRECTOR table with exact values. For anyone else with these attributes the
+  table shows the service's estimate.
+- A Director without them (an old save) keeps the earlier effects of analysis, tradecraft and
+  management.
+
+**Growth by doing.**
+- Each January the Director gains 1 to 3 points in two random attributes ("A year in office").
+- A finished operation raises the tradecraft of the branch that ran it (home or abroad) by 1, and
+  gives a 30% chance of +1 Flair. A failed one costs the Director 1 Standing
+  (`CommunitySystem.learn_by_doing`).
+- A Section Chief working in the field has a 25% chance each month to gain a point of
+  tradecraft (up to 90).
+
+**Influence.** Every person has one headline number, 0..100, shown in their file: a base for
+their position (`"influence"` in `data/roles.json`: head of state 80, minister 55, general 50,
+journalist 30...), plus half of what they have built up by acting (`ActorState.influence`),
+wealth, +10 for commanding a unit, the Director's Standing, and ×0.4 once out of office
+(`core/actors/influence.gd`). For now it is shown, not yet used to gate actions.

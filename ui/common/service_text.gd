@@ -15,9 +15,14 @@ static func resources_line() -> String:
 	var money := millions(s.service.money)
 	if s.service.illicit > 0:
 		money += " (+%s dark)" % millions(s.service.illicit)
-	return "%s · Hours %d/%d · Warrants %d/%d · Trust %s · Attention %.0f/%.0f" % [
-		money, free, capacity, s.service.red_tape, quota, trust_words(s.service.trust),
+	return "%s · Hours %d/%d · Warrants %d/%d · Trust %d · Attention %.0f/%.0f" % [
+		money, free, capacity, s.service.red_tape, quota, s.service.trust,
 		Attention.used(s), Attention.capacity(s)]
+
+
+static func resources_tip() -> String:
+	return "Trust: the government's confidence, 0-100. Below %d it demands cuts; below %d at a review the Director is dismissed. It also sets the budget and the monthly warrants." % [
+			CommunitySystem.DOWNSIZE_TRUST, AgendaSystem.DISMISSAL_TRUST]
 
 
 ## The government's confidence in the service, in words.
@@ -58,7 +63,7 @@ static func agenda_bbcode() -> String:
 			var mark := "[color=#6fbf73][x][/color]" if done else "[ ]"
 			lines.append("%s %s  [color=#8b919a](%d of %d)[/color]" % [mark, o["text"], p[0], p[1]])
 	lines.append("")
-	lines.append("[i]The government's confidence: %s.[/i]" % trust_words(s.service.trust))
+	lines.append("[i]The government's confidence: %s (%d/100).[/i]" % [trust_words(s.service.trust), s.service.trust])
 	return "\n".join(lines)
 
 

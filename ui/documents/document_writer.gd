@@ -1039,7 +1039,7 @@ static func agenda() -> Dictionary:
 			var mark := "[x]" if p[0] >= p[1] else "[ ]"
 			lines.append("%s %s  (%d of %d)" % [mark, o["text"], p[0], p[1]])
 	lines.append("")
-	lines.append("The government's confidence in the service is %s." % ServiceText.trust_words(session.service.trust))
+	lines.append("The government's confidence in the service is %s (%d/100)." % [ServiceText.trust_words(session.service.trust), session.service.trust])
 	return {
 		"classification": "TOP SECRET",
 		"file": "DIRECTIVE",

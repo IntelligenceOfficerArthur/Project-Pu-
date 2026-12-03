@@ -852,7 +852,8 @@ func _refresh_clock() -> void:
 
 func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
-	_resources_label.tooltip_text = _resources_label.text
+	_resources_label.tooltip_text = ServiceText.resources_tip()
+	_resources_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_refresh_rail()
 	if _drawer.visible:
 		_fill_drawer()

@@ -209,7 +209,8 @@ func _refresh_clock() -> void:
 
 func _refresh_service() -> void:
 	_resources_label.text = ServiceText.resources_line()
-	_resources_label.tooltip_text = _resources_label.text
+	_resources_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_resources_label.tooltip_text = _resources_label.text + "\n" + ServiceText.resources_tip()
 	_fill_reports()
 	_dossier.refresh_if(["agenda", "opportunity", "agency"])
 

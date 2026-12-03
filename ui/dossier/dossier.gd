@@ -165,6 +165,7 @@ func _fill_order_bar() -> void:
 		"opportunity":
 			_opportunity_buttons()
 		"agency":
+			_community_buttons()
 			_group = "Expand"
 			for d in Data.get_all("directorates"):
 				var id := str(d["id"])
@@ -290,7 +291,7 @@ func _signal_buttons() -> void:
 		if sk.has("knowers") and (sk["knowers"] as Array).is_empty():
 			continue
 		var index := i
-		var poor := GameState.session.service.money < politics.silence_cost()
+		var poor := not GameState.session.service.can_pay_covert(politics.silence_cost())
 		_small_button("Buy silence (%s): %s" % [ServiceText.millions(politics.silence_cost()), str(sk["what"]) if str(sk["what"]).length() <= 40 else str(sk["what"]).left(38) + "..."], func() -> void:
 			if politics.buy_silence(index):
 				_status("Those who know have been looked after.")
@@ -490,6 +491,11 @@ func _secret_buttons(person: Character) -> void:
 				secrets.give_to_government(person.id, kind)
 				_changed()
 				_refresh_document(), why_give != "", "Quietly: the government will be grateful.\n" + why_give)
+		var why_extort := secrets.extort_blocker(person.id, kind)
+		_small_button("Make them pay  (%s dark money)" % ServiceText.millions(secrets.extort_value(person.id, kind)), func() -> void:
+			secrets.extort(person.id, kind)
+			_changed()
+			_refresh_document(), why_extort != "", "Blackmail: money for bribes and silence, a bitter enemy, and an illegal act in our own files.\n" + why_extort)
 
 
 ## The government wants our reading of a great power's move.
@@ -572,6 +578,91 @@ func _investigate_buttons(person: Character) -> void:
 			_status("The %s is on %s." % [s["name"], person.display_name()])
 			_refresh_document())
 		_order_bar.add_button(b, _group)
+
+
+## The community's choices: cuts, renewals, programmes, organisation, dark money.
+func _community_buttons() -> void:
+	var community: CommunitySystem = GameState.community
+	if community == null:
+		return
+	var agency: Agency = GameState.session.agency
+	_group = ""
+	if community.downsizing_pending():
+		for o in [["scapegoat", "Offer a scapegoat", "An officer is thrown out. Trust recovers a little; the officers resent it."],
+				["cut", "Accept the cuts", "%d man-hours a week fewer, until hiring rebuilds them. Trust recovers." % CommunitySystem.CUT_HOURS],
+				["refuse", "Refuse", "Trust falls further."]]:
+			var how: String = o[0]
+			_small_button(o[1], func() -> void:
+				community.answer_downsizing(how)
+				_status("Answered the government.")
+				_changed()
+				_refresh_document(), false, o[2])
+	for id in agency.renewals:
+		var cap_id := str(id)
+		var blocker := community.renew_blocker(cap_id)
+		_small_button("Pay for %s  (%s)" % [str(Data.get_entry("capabilities", cap_id).get("name", cap_id)).to_lower(), ServiceText.millions(community.renewal_cost(cap_id))], func() -> void:
+			if community.renew(cap_id):
+				_status("Paid.")
+				_changed()
+				_refresh_document(), blocker != "", blocker)
+	_group = "Capabilities"
+	for c in Data.get_all("capabilities"):
+		var cap_id := str(c["id"])
+		var blocker := community.capability_blocker(cap_id)
+		var level := agency.capability(cap_id)
+		if level >= community.cap_limit(cap_id):
+			continue
+		_small_button("%s → %s  (%s, %d days)" % [c["name"], CommunitySystem.level_words(level + 1), ServiceText.millions(community.capability_cost(cap_id)), CommunitySystem.CAPABILITY_DAYS * (level + 1)], func() -> void:
+			if community.start_capability(cap_id):
+				_status("Programme started: %s." % c["name"])
+				_changed()
+				_refresh_document(), blocker != "", "%s%s" % [c["description"], ("\n" + blocker) if blocker != "" else ""])
+	_group = "Officers"
+	for i in agency.branches.size():
+		var branch := i
+		var bname := str(agency.branches[i]["name"])
+		var tb := community.training_blocker(branch)
+		_small_button("Train: %s  (%s, %d days)" % [bname, ServiceText.millions(CommunitySystem.TRAINING_COST), CommunitySystem.TRAINING_DAYS], func() -> void:
+			if community.start_training(branch):
+				_status("Training started.")
+				_changed()
+				_refresh_document(), tb != "", "Better craft: safer, sharper work in this branch's duties.%s" % (("\n" + tb) if tb != "" else ""))
+		var hb := community.hiring_blocker(branch)
+		_small_button("Hire: %s  (%s, %d days)" % [bname, ServiceText.millions(CommunitySystem.HIRING_COST), CommunitySystem.HIRING_DAYS], func() -> void:
+			if community.start_hiring(branch):
+				_status("Hiring campaign started.")
+				_changed()
+				_refresh_document(), hb != "", "%d more man-hours a week; the new men lower the branch's craft a little.%s" % [CommunitySystem.HIRING_HOURS, ("\n" + hb) if hb != "" else ""])
+	_group = "Organisation"
+	for l in CommunitySystem.LAYOUTS.size():
+		var layout_index := l
+		var rb := community.restructure_blocker(layout_index)
+		if rb == "Already organised that way.":
+			continue
+		_small_button("Reorganise: %s  (%s)" % [CommunitySystem.LAYOUT_NAMES[l].to_lower(), ServiceText.millions(CommunitySystem.RESTRUCTURE_COST)], func() -> void:
+			if community.restructure(layout_index):
+				_status("Reorganised.")
+				_changed()
+				_refresh_document(), rb != "", "A little trust and some craft are lost in the upheaval.%s" % (("\n" + rb) if rb != "" else ""))
+	for i in agency.branches.size():
+		for f in community.available_forms():
+			var branch := i
+			var form_id := str(f["id"])
+			if str(agency.branches[i]["form"]) == form_id:
+				continue
+			var fb := community.change_form_blocker(branch, form_id)
+			_small_button("Make %s a %s  (%s)" % [agency.branches[i]["name"], str(f["name"]).to_lower(), ServiceText.millions(CommunitySystem.RESTRUCTURE_COST)], func() -> void:
+				if community.change_form(branch, form_id):
+					_status("Reformed.")
+					_changed()
+					_refresh_document(), fb != "", "%s%s" % [f["description"], ("\n" + fb) if fb != "" else ""])
+	if GameState.session.service.illicit > 0:
+		_group = ""
+		_small_button("Launder dark money  (%s → %s)" % [ServiceText.millions(GameState.session.service.illicit), ServiceText.millions(roundi(GameState.session.service.illicit * CommunitySystem.LAUNDER_RATE))], func() -> void:
+			community.launder()
+			_status("Laundered.")
+			_changed()
+			_refresh_document(), false, "Into the official funds, at a loss; a trail may be left.")
 
 
 func _add_order_button(action_id: String, blocker: String, cost: Dictionary, callback: Callable) -> void:

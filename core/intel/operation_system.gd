@@ -217,7 +217,7 @@ func bribe_blocker(op: Dictionary) -> String:
 		return "Not under way."
 	if float(op["bribe"]) > 0.0:
 		return "A guard is already paid."
-	if _service().money < BRIBE_COST * ServiceState.MONEY_SCALE:
+	if not _service().can_pay_covert(BRIBE_COST * ServiceState.MONEY_SCALE):
 		return "Not enough money."
 	return ""
 
@@ -227,7 +227,7 @@ func bribe(id: int) -> bool:
 	var op := get_operation(id)
 	if bribe_blocker(op) != "":
 		return false
-	_service().money -= BRIBE_COST * ServiceState.MONEY_SCALE
+	_service().pay_covert(BRIBE_COST * ServiceState.MONEY_SCALE)
 	op["bribes"] = int(op["bribes"]) + 1
 	op["bribe"] = BRIBE_EFFECT
 	if sim.session.rng.chance(BRIBE_BETRAYAL):
@@ -269,7 +269,7 @@ func _day(op: Dictionary) -> void:
 	var country_id := str(op["country_id"])
 	op["detection"] = minf(float(op["detection"]) + _security(country_id) / 100.0 * DETECTION_PER_DAY * float(PACE_DETECTION[pace]), 100.0)
 	if op["phase"] == "prepare":
-		op["readiness"] = minf(float(op["readiness"]) + READINESS_PER_DAY * team_skill(country_id) * speed, 100.0)
+		op["readiness"] = minf(float(op["readiness"]) + READINESS_PER_DAY * team_skill(country_id) * speed * sim.session.mod("op_readiness_mult", 1.0), 100.0)
 	op["progress"] = float(op["progress"]) + speed
 	var days := int(type_of(op)["phases"][op["phase"]])
 	if float(op["progress"]) < days:
@@ -295,7 +295,8 @@ func failure_chance(op: Dictionary, phase: String) -> float:
 	var weight: float = RISK_WEIGHT.get(phase, 0.5)
 	if phase == "withdraw" and op["country_id"] == sim.session.world.home_country_id:
 		weight = HOME_WITHDRAW_WEIGHT
-	return clampf(float(op["detection"]) / 100.0 * weight - float(op["readiness"]) / 200.0 - float(op["bribe"]), 0.02, 0.9)
+	var chance := float(op["detection"]) / 100.0 * weight - float(op["readiness"]) / 200.0 - float(op["bribe"])
+	return clampf(chance * sim.session.mod("op_risk_mult", 1.0), 0.02, 0.9)
 
 
 ## True when the operation goes on; false when it has ended here.

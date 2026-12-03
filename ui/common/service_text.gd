@@ -12,8 +12,11 @@ static func resources_line() -> String:
 	var capacity := ServiceState.man_hours_capacity(s.world, int(s.mod("man_hours")))
 	var free: int = GameState.opportunities.man_hours_free() if GameState.opportunities != null else capacity
 	var quota: int = GameState.opportunities.warrant_quota() if GameState.opportunities != null else s.service.red_tape
+	var money := millions(s.service.money)
+	if s.service.illicit > 0:
+		money += " (+%s dark)" % millions(s.service.illicit)
 	return "%s · Hours %d/%d · Warrants %d/%d · Trust %s · Attention %.0f/%.0f" % [
-		millions(s.service.money), free, capacity, s.service.red_tape, quota, trust_words(s.service.trust),
+		money, free, capacity, s.service.red_tape, quota, trust_words(s.service.trust),
 		Attention.used(s), Attention.capacity(s)]
 
 

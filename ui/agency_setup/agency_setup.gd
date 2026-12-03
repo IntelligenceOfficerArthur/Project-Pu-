@@ -16,6 +16,11 @@ var _points_label: Label
 var _level_labels := {}
 var _chief_buttons: Array[Button] = []
 var _view: DocumentView
+var _community: CommunitySystem
+var _origins: Array = []
+var _origin := ""
+var _origin_buttons: Array[Button] = []
+var _layout: OptionButton
 
 
 func _ready() -> void:
@@ -42,10 +47,15 @@ func _ready() -> void:
 	for edge in ["left", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + edge, 24)
 	root.add_child(margin)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(450, 0)
+	margin.add_child(scroll)
 	var side := VBoxContainer.new()
 	side.custom_minimum_size = Vector2(430, 0)
+	side.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", 8)
-	margin.add_child(side)
+	scroll.add_child(side)
 
 	if _succession:
 		side.add_child(_label("A NEW DIRECTOR", 26, Palette.ACCENT))
@@ -57,6 +67,37 @@ func _ready() -> void:
 		_name_edit = LineEdit.new()
 		_name_edit.text = _agency.default_name()
 		side.add_child(_name_edit)
+		# Where the service came from, and how it is organised.
+		_community = CommunitySystem.new(Simulation.new(_session), Data.registry)
+		_origins = _community.available_origins()
+		side.add_child(_label("ORIGIN", 15, Palette.ACCENT))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 6)
+		grid.add_theme_constant_override("v_separation", 6)
+		side.add_child(grid)
+		for i in _origins.size():
+			var o: Dictionary = _origins[i]
+			var ob := Button.new()
+			ob.text = str(o["name"])
+			ob.toggle_mode = true
+			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ob.tooltip_text = str(o["description"])
+			ob.pressed.connect(_select_origin.bind(i))
+			grid.add_child(ob)
+			_origin_buttons.append(ob)
+		var org_row := HBoxContainer.new()
+		var org_label := _label("Organisation", 15, DESK_LIGHT)
+		org_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		org_row.add_child(org_label)
+		_layout = OptionButton.new()
+		_layout.add_item("As it grew up", 0)
+		for l in CommunitySystem.LAYOUT_NAMES.size():
+			_layout.add_item(CommunitySystem.LAYOUT_NAMES[l], l + 1)
+		_layout.tooltip_text = "One service is strong and simple. Several branches each have their own form and craft: a scandal in one does not sink the others, but each costs officers in overheads, and foreign services have more doors to knock on."
+		org_row.add_child(_layout)
+		side.add_child(org_row)
+		side.add_child(HSeparator.new())
 		_points_label = _label("", 15, DESK_LIGHT)
 		side.add_child(_points_label)
 		for d in Data.get_all("directorates"):
@@ -113,7 +154,9 @@ func _ready() -> void:
 
 	_view = DocumentView.new()
 	root.add_child(_view)
-	_select(0)
+	if not _succession and not _origins.is_empty():
+		_select_origin(0)
+	_select(0, _succession or _origins.is_empty())
 
 
 func _label(text: String, size: int, color: Color) -> Label:
@@ -147,13 +190,49 @@ func _refresh_points() -> void:
 		(_level_labels[id] as Label).text = words[Agency.START_LEVEL + int(_points[id])]
 
 
-func _select(i: int) -> void:
+func _select(i: int, show: bool = true) -> void:
 	if _candidates.is_empty():
 		return
 	_selected = i
 	for j in _chief_buttons.size():
 		_chief_buttons[j].button_pressed = j == i
-	_view.show_document(_agency.candidate_dossier(_candidates[i]))
+	if show:
+		_view.show_document(_agency.candidate_dossier(_candidates[i]))
+
+
+func _select_origin(i: int) -> void:
+	_origin = str(_origins[i]["id"])
+	for j in _origin_buttons.size():
+		_origin_buttons[j].button_pressed = j == i
+	_view.show_document(origin_dossier(_origins[i], _session.world.home_country()))
+
+
+## A page on an origin: what it is, its branches, strengths and weaknesses.
+static func origin_dossier(o: Dictionary, home: Country) -> Dictionary:
+	var lines: Array[String] = [str(o["description"]), ""]
+	lines.append("[b]BRANCHES[/b]")
+	for b: Dictionary in o.get("branches", []):
+		var form := Data.get_entry("agency_forms", str(b["form"]))
+		var duties: Array = (b["duties"] as Array).map(func(d: Variant) -> String: return str(Agency.DUTY_NAMES.get(str(d), d)))
+		lines.append("[b]%s[/b]: %s for %s. Officers %s." % [CommunitySystem._named(str(b["name"]), home.adjective),
+				str(form.get("name", "")).to_lower(), ", ".join(duties), CommunitySystem.craft_words(float(b["tradecraft"]))])
+		lines.append("   [i]%s[/i]" % form.get("description", ""))
+	lines.append("")
+	lines.append("[b]CAPABILITIES[/b]")
+	var caps: Dictionary = o.get("capabilities", {})
+	for id in caps:
+		lines.append("%s: %s." % [Data.get_entry("capabilities", str(id)).get("name", id), CommunitySystem.level_words(int(caps[id]))])
+	lines.append("")
+	lines.append("[b]STRENGTHS[/b]")
+	for t in o.get("strengths", []):
+		lines.append("+ " + str(t))
+	lines.append("")
+	lines.append("[b]WEAKNESSES[/b]")
+	for t in o.get("weaknesses", []):
+		lines.append("- " + str(t))
+	return {"classification": "SECRET", "file": "ORIGINS", "title": str(o["name"]),
+			"subject": "Where the service comes from", "body": "\n".join(lines),
+			"signature": "Office of the Head of Government"}
 
 
 func _confirm() -> void:
@@ -163,4 +242,7 @@ func _confirm() -> void:
 	if _succession:
 		PhaseManager.appoint_chief(chief)
 	else:
-		PhaseManager.found_agency(_name_edit.text, _points, chief)
+		var extra := _points.duplicate()
+		extra["origin"] = _origin
+		extra["layout"] = _layout.get_selected_id() - 1
+		PhaseManager.found_agency(_name_edit.text, extra, chief)

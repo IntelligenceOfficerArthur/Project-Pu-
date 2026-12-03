@@ -225,7 +225,7 @@ func trial(character_id: String) -> bool:
 	var c := sim.session.world.get_character(character_id)
 	captive["status"] = "tried"
 	c.status = "imprisoned"
-	_trust(TRUST_TRIAL)
+	_trust(TRUST_TRIAL + roundi(sim.session.mod("trial_bonus", 0.0) * 25.0))
 	_extend_fight(str(captive["employer"]), 90)
 	_report(c, "Trial: " + c.display_name(), "CONVICTED",
 			"%s has been tried in public and convicted of espionage for the %s service. The government's confidence in the service grows; the %s service will not forget." % [

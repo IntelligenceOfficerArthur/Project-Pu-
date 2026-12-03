@@ -183,7 +183,8 @@ func best_motive(c: Character) -> String:
 func pitch_chance(c: Character) -> float:
 	var score := float(motive_scores(c)[best_motive(c)])
 	var leverage := LEVERAGE_BONUS if _service().evidence.has(c.id) else 0.0
-	return clampf(0.1 + 0.6 * minf(score, 1.0) + leverage - c.get_attribute("recruit_difficulty") / 250.0, 0.05, 0.85)
+	var base := 0.1 + 0.6 * minf(score, 1.0) + leverage - c.get_attribute("recruit_difficulty") / 250.0
+	return clampf(base * sim.session.mod("source_mult", 1.0), 0.05, 0.85)
 
 
 # --- Monthly life of a source ---------------------------------------------------

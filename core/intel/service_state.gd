@@ -24,6 +24,10 @@ const HOURS_PER_OFFICER := 6
 var money: int = START_MONEY
 var red_tape: int = START_RED_TAPE
 var trust: int = START_TRUST
+## Dark money (thousands): from extortion, front companies, a patron's
+## envelopes. It pays bribes and silence, never salaries; laundering moves it
+## into the official funds at a loss and a risk.
+var illicit: int = 0
 ## The current agenda (see AgendaSystem):
 ## {"started": tick, "review": tick, "priorities": [ids], "objectives": [ ... ]}
 var agenda: Dictionary = {}
@@ -150,9 +154,23 @@ static func man_hours_capacity(world: World, bonus: int = 0) -> int:
 	return 0
 
 
+## Covert spending (bribes, silence): dark money first, then official funds.
+func can_pay_covert(amount: int) -> bool:
+	return illicit + money >= amount
+
+
+func pay_covert(amount: int) -> bool:
+	if not can_pay_covert(amount):
+		return false
+	var from_dark := mini(illicit, amount)
+	illicit -= from_dark
+	money -= amount - from_dark
+	return true
+
+
 func to_dict() -> Dictionary:
 	return {
-		"money": money, "red_tape": red_tape, "trust": trust,
+		"money": money, "red_tape": red_tape, "trust": trust, "illicit": illicit,
 		"agenda": agenda.duplicate(true), "reviews": reviews.duplicate(true),
 		"end_reason": end_reason,
 		"orders": orders.duplicate(true), "next_order_id": _next_order_id,
@@ -174,6 +192,7 @@ func load_dict(data: Dictionary) -> void:
 	money = int(data.get("money", START_MONEY))
 	red_tape = int(data.get("red_tape", START_RED_TAPE))
 	trust = int(data.get("trust", START_TRUST))
+	illicit = int(data.get("illicit", 0))
 	agenda = _ints(data.get("agenda", {}), ["started", "review", "review_event"])
 	var objectives: Array = []
 	for o in agenda.get("objectives", []):

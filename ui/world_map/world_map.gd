@@ -752,8 +752,13 @@ func _fill_drawer() -> void:
 		return
 	_drawer_title.text = "INBOX"
 	var decide: Array = session.story.open_threads().filter(func(t: Dictionary) -> bool: return str(t["stage"]) != "" and int(t["busy_until"]) <= 0)
-	if not decide.is_empty():
+	var agency_due := not session.agency.downsizing.is_empty() or not session.agency.renewals.is_empty()
+	if not decide.is_empty() or agency_due:
 		add.call("TO DECIDE", {}, Palette.ACCENT.lightened(0.35))
+		if not session.agency.downsizing.is_empty():
+			add.call("● The government demands cuts", {"kind": "agency", "id": ""})
+		for id in session.agency.renewals:
+			add.call("● Needs money: %s" % Data.get_entry("capabilities", str(id)).get("name", id), {"kind": "agency", "id": ""})
 		for t: Dictionary in decide:
 			add.call("● " + str(t["title"]), {"kind": "thread", "id": int(t["id"])})
 	var proposals: Array = session.opportunities.entries.values().filter(func(o: Dictionary) -> bool: return o["status"] == OpportunityBoard.OPEN)
@@ -781,6 +786,7 @@ func _refresh_rail() -> void:
 	var session: GameSession = GameState.session
 	var waiting := session.story.open_threads().filter(func(t: Dictionary) -> bool: return str(t["stage"]) != "" and int(t["busy_until"]) <= 0).size()
 	waiting += session.opportunities.entries.values().filter(func(o: Dictionary) -> bool: return o["status"] == OpportunityBoard.OPEN).size()
+	waiting += session.agency.renewals.size() + (0 if session.agency.downsizing.is_empty() else 1)
 	_badge("inbox", str(waiting) if waiting > 0 else "")
 	_badge("powers", "!" if GameState.escalation != null and not GameState.escalation.pending().is_empty() else "")
 

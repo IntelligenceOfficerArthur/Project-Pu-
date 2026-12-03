@@ -238,7 +238,7 @@ func review() -> Dictionary:
 		change += TRUST_ALL_MET_BONUS
 	service.trust = clampi(service.trust + change, 0, 100)
 	var need_factor := politics.budget_factor() if politics != null else 1.0
-	var money := roundi(BASE_BUDGET * ServiceState.MONEY_SCALE * (0.5 + service.trust / 100.0) * need_factor)
+	var money := roundi(BASE_BUDGET * ServiceState.MONEY_SCALE * (0.5 + service.trust / 100.0) * need_factor * maxf(session.mod("budget_mult", 1.0), 0.3))
 
 	var lines: Array[String] = ["The government has reviewed the service's work."]
 	for text in met:

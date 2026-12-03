@@ -571,6 +571,8 @@ static func agency_document() -> Dictionary:
 		lines.append("[i]Strength:[/i] %s" % bg.get("strength", ""))
 		lines.append("[i]Weakness:[/i] %s" % bg.get("weakness", ""))
 	lines.append("")
+	lines.append(community_text())
+	lines.append("")
 	lines.append("[b]DIRECTORATES[/b]")
 	for d in Data.get_all("directorates"):
 		var level := agency.level(str(d["id"]))
@@ -597,6 +599,62 @@ static func agency_document() -> Dictionary:
 		"body": "\n".join(lines),
 		"signature": "Office of the Director",
 	}
+
+
+## The community: origin, branches, capabilities, programmes, dark money.
+static func community_text() -> String:
+	var session: GameSession = GameState.session
+	var agency := session.agency
+	var lines: Array[String] = []
+	var origin := Data.get_entry("agency_origins", agency.origin)
+	if not origin.is_empty():
+		lines.append("[b]ORIGIN[/b]")
+		lines.append("[b]%s.[/b] %s" % [origin["name"], origin["description"]])
+		lines.append("")
+	lines.append("[b]BRANCHES[/b]")
+	for b: Dictionary in agency.branches:
+		var form := Data.get_entry("agency_forms", str(b["form"]))
+		var duties: Array = (b["duties"] as Array).map(func(d: Variant) -> String: return str(Agency.DUTY_NAMES.get(str(d), d)))
+		lines.append("[b]%s[/b]: %s for %s. Officers %s." % [b["name"], str(form.get("name", b["form"])).to_lower(),
+				", ".join(duties), CommunitySystem.craft_words(float(b["tradecraft"]))])
+	if agency.branches.size() > 1:
+		lines.append("[i]Several branches: a scandal in one does not sink the others, but each needs its own officers, and foreign services have more doors to knock on.[/i]")
+	if agency.cut_hours > 0:
+		lines.append("The government has cut %d man-hours a week from the officer corps; hiring rebuilds it." % agency.cut_hours)
+	lines.append("")
+	lines.append("[b]CAPABILITIES[/b]")
+	var any := false
+	for c in Data.get_all("capabilities"):
+		var level := agency.capability(str(c["id"]))
+		if level <= 0:
+			continue
+		any = true
+		var due := ""
+		if agency.renewals.has(str(c["id"])):
+			due = "  [color=#d9573f]Needs money by %s.[/color]" % session.date_at(int(agency.renewals[str(c["id"])])).format_long()
+		lines.append("[b]%s[/b]: %s. %s%s" % [c["name"], CommunitySystem.level_words(level), c["description"], due])
+	if not any:
+		lines.append("[i]None yet: the service does the basics and nothing more.[/i]")
+	if not agency.programmes.is_empty():
+		lines.append("")
+		lines.append("[b]PROGRAMMES UNDER WAY[/b]")
+		for p: Dictionary in agency.programmes:
+			var what := ""
+			match str(p["kind"]):
+				"capability":
+					what = "Building up %s" % str(Data.get_entry("capabilities", str(p["target"])).get("name", p["target"])).to_lower()
+				"training":
+					what = "Training the officers of %s" % agency.branches[mini(int(p["branch"]), agency.branches.size() - 1)]["name"]
+				"hiring":
+					what = "Hiring for %s" % agency.branches[mini(int(p["branch"]), agency.branches.size() - 1)]["name"]
+			lines.append("%s, until %s." % [what, session.date_at(int(p["done"])).format_long()])
+	if session.service.illicit > 0:
+		lines.append("")
+		lines.append("Dark money: %s, for bribes and silence; laundering it loses a third and may leave a trail." % ServiceText.millions(session.service.illicit))
+	if not agency.downsizing.is_empty():
+		lines.append("")
+		lines.append("[color=#d9573f][b]The government demands cuts.[/b] An answer is expected by %s.[/color]" % session.date_at(int(agency.downsizing["since"]) + CommunitySystem.DOWNSIZE_DAYS * GameSession.HOURS_PER_DAY).format_long())
+	return "\n".join(lines)
 
 
 ## The Director's position at home and our quarrels with other services.

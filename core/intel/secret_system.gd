@@ -126,7 +126,7 @@ func leak(character_id: String, kind: String) -> Dictionary:
 		if actors != null:
 			sim.session.actors.grievance[c.id] = minf(actors.grievance_of(c) + 20.0, 100.0)
 	else:
-		var fall := clampf(FALL_PER_SEVERITY * sev + (DOCUMENT_BONUS if item["level"] == "document" else 0.0), 0.0, 0.95)
+		var fall := clampf(FALL_PER_SEVERITY * sev + (DOCUMENT_BONUS if item["level"] == "document" else 0.0) + sim.session.mod("leak_bonus", 0.0), 0.0, 0.95)
 		if sim.session.rng.chance(fall):
 			c.status = "disgraced"
 			if actors != null and c.country_id == world.home_country_id:
@@ -147,6 +147,54 @@ func leak(character_id: String, kind: String) -> Dictionary:
 	resources_changed.emit()
 	secrets_changed.emit()
 	return report
+
+
+const EXTORT_BASE := 20            ## thousands
+const EXTORT_PER_SEVERITY := 40
+const EXTORT_GRIEVANCE := 30.0
+const EXTORT_TRACED := 0.15
+const TRUST_EXTORT_TRACED := -3
+
+
+func extort_blocker(character_id: String, kind: String) -> String:
+	var item := _item(character_id, kind)
+	if item.is_empty():
+		return "We have nothing on that."
+	if item.get("extorted", false):
+		return "Already squeezed."
+	if not item.get("true", true) and item["level"] != "document":
+		return "Nobody pays for a rumour that is not true."
+	return ""
+
+
+func extort_value(character_id: String, kind: String) -> int:
+	var item := _item(character_id, kind)
+	var value := EXTORT_BASE + EXTORT_PER_SEVERITY * maxi(severity(character_id, kind), 1)
+	return roundi(value * (1.5 if item.get("level", "") == "document" else 1.0))
+
+
+## Quietly makes them pay for our silence: dark money, a bitter enemy, and a
+## deed of our own that may one day come out.
+func extort(character_id: String, kind: String) -> int:
+	if extort_blocker(character_id, kind) != "":
+		return 0
+	var item := _item(character_id, kind)
+	item["extorted"] = true
+	var amount := extort_value(character_id, kind)
+	_service().illicit += amount
+	var c := sim.session.world.get_character(character_id)
+	sim.session.actors.grievance[c.id] = minf(float(sim.session.actors.grievance.get(c.id, 50.0)) + EXTORT_GRIEVANCE, 100.0)
+	PoliticsSystem.record(_service(), sim.session.tick, "blackmailed %s for money" % c.display_name(), "illegal")
+	var lines := ["%s has paid %.2fM to keep it quiet that they %s." % [c.display_name(), amount / 1000.0, _deed(kind, item)]]
+	if c.country_id == sim.session.world.home_country_id and sim.session.rng.chance(EXTORT_TRACED):
+		_change_trust(TRUST_EXTORT_TRACED)
+		lines.append("They have complained to a minister. The government does not like it.")
+	var report := sim.session.knowledge.add_report(sim.session.tick, c.id, "Paid for silence: " + c.display_name(), " ".join(lines),
+			{"kind": "order", "stamp": "PAID"})
+	report_received.emit(report)
+	resources_changed.emit()
+	secrets_changed.emit()
+	return amount
 
 
 func give_blocker(character_id: String, kind: String) -> String:

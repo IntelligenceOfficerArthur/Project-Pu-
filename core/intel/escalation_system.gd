@@ -155,6 +155,8 @@ func insight(country_id: String) -> Dictionary:
 				lied = true
 			else:
 				q += 0.35 if src["rank"] == "agent" else 0.2
+	if q > 0.0:
+		q += sim.session.mod("escalation_insight", 0.0)
 	return {"quality": clampf(q, 0.0, 0.95), "lied": lied}
 
 

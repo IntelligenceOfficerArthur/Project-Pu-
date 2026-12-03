@@ -210,6 +210,10 @@ func dismiss_chief(reason: String) -> void:
 	if old != null:
 		old.status = "retired"
 	agency.dismissals += 1
+	if agency.dismissals >= Agency.MAX_DISMISSALS and agency.reforms == 0:
+		# Once, the government remakes the service rather than abolishing it.
+		reason = "%s\n%s" % [reason, CommunitySystem.reform(session, data)]
+		agency.recompute(data, null)
 	if agency.dismissals >= Agency.MAX_DISMISSALS:
 		session.service.end_reason = "%s\nThe government has lost patience with the %s itself, and has dissolved it. Its work passes to the Interior Ministry." % [reason, agency.name]
 		session.phase = GamePhase.Id.GAME_OVER
@@ -270,6 +274,7 @@ func upgrade(directorate_id: String) -> bool:
 
 ## Sets the founding name and directorate levels (START_LEVEL each plus the
 ## points given in extra: directorate id -> points).
+## extra may also hold "origin" (id), "layout" (int) and "forms" (Array).
 func found(agency_name: String, extra: Dictionary) -> void:
 	var agency := _agency()
 	agency.name = agency_name.strip_edges() if agency_name.strip_edges() != "" else default_name()
@@ -280,6 +285,15 @@ func found(agency_name: String, extra: Dictionary) -> void:
 		points = mini(points, Agency.FOUNDING_POINTS - spent)
 		spent += points
 		agency.levels[str(d["id"])] = Agency.START_LEVEL + points
+	var community := CommunitySystem.new(sim, data)
+	var origin := str(extra.get("origin", ""))
+	if origin != "" and community.available_origins().any(func(o: Dictionary) -> bool: return str(o["id"]) == origin):
+		community.apply_origin(origin, int(extra.get("layout", -1)), extra.get("forms", []))
+	else:
+		# No origin chosen: one plain independent service of average craft.
+		var duties: Array[String] = []
+		duties.assign(Agency.DUTIES)
+		agency.branches = [{"name": agency.name, "form": "independent", "duties": duties, "tradecraft": 50.0}]
 	agency.recompute(data, sim.session.world.get_character(sim.session.world.player_character_id))
 
 

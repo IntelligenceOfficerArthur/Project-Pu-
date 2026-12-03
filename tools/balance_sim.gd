@@ -50,9 +50,11 @@ func _run() -> void:
 		YEARS = int(args[0])
 	var tot := {"accused_guilty": 0, "accused_innocent": 0, "dismissals": 0, "dissolved": 0, "rolled_up": 0,
 			"broke_months": 0, "leads": 0, "events": 0, "home_coups": 0, "coups_abroad": 0, "fled": 0, "final_money": 0, "final_trust": 0}
-	for seed_value in range(1, 11):
+	var offset := int(OS.get_environment("SEED_OFFSET")) if OS.get_environment("SEED_OFFSET") != "" else 0
+	for seed_value in range(1 + offset, 11 + offset):
 		var gs = root.get_node("GameState")
-		gs.new_game(seed_value)
+		gs.new_game(seed_value, "", seed_value if OS.get_environment("ORIGINS") != "" else -1)
+		var demands := 0
 		var w = gs.session.world
 		var hostile = null
 		for c in w.countries.values():
@@ -90,6 +92,18 @@ func _run() -> void:
 				gs.escalation.answer("bluff" if est < int(a["shown"]) else ("hiding" if est > int(a["shown"]) else "real"))
 			if day % 7 == 0:
 				_act(gs, tot, accused)
+			# The community: answer cuts, pay renewals, build when there is money to spare.
+			if gs.community.downsizing_pending():
+				demands += 1
+				gs.community.answer_downsizing("cut")
+			for id in gs.session.agency.renewals.keys():
+				gs.community.renew(str(id))
+			if day % 30 == 0 and gs.session.service.money > 700:
+				for cap in ["persuasion", "criminal", "signals", "direct_action", "politics"]:
+					if gs.community.start_capability(cap):
+						break
+			if day % 30 == 15 and gs.session.service.money > 600:
+				gs.community.start_training(0)
 			if day % 30 == 0 and gs.session.service.money < 60:
 				broke += 1
 		var rolled := 0
@@ -108,6 +122,12 @@ func _run() -> void:
 			if str(r.get("stamp", "")) == "ASSESSED" and str(r["body"]).contains("bore the service out"): right += 1
 			if str(r.get("stamp", "")) == "HIDDEN": found += 1
 		print("   great powers: asked %d, right %d, hidden found %d" % [asked, right, found])
+		var caps := []
+		for id in gs.session.agency.capabilities:
+			if int(gs.session.agency.capabilities[id]) > 0:
+				caps.append("%s %d" % [id, gs.session.agency.capabilities[id]])
+		print("   community: %s, %d branch(es), craft %s, caps [%s], dark %.2fM, cut demands %d, reforms %d" % [gs.session.agency.origin, gs.session.agency.branches.size(),
+				", ".join(gs.session.agency.branches.map(func(b): return "%.0f" % b["tradecraft"])), ", ".join(caps), gs.session.service.illicit / 1000.0, demands, gs.session.agency.reforms])
 		tot["rolled_up"] += rolled
 		tot["broke_months"] += broke
 		tot["dismissals"] += gs.session.agency.dismissals

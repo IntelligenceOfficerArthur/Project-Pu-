@@ -132,7 +132,7 @@ func on_month(_sim: Simulation) -> void:
 	var drift := signf(NEED_BASELINE - service.need) * minf(NEED_DRIFT, absf(NEED_BASELINE - service.need))
 	service.need = clampf(service.need + drift - (0.0 if _threat_this_month else QUIET_FALL), 0.0, 100.0)
 	_threat_this_month = false
-	_skeletons_surface(SKELETON_MONTHLY * _press_factor())
+	_skeletons_surface(SKELETON_MONTHLY * _press_factor() * maxf(sim.session.mod("skeleton_mult", 1.0), 0.2))
 	_contact_month()
 	_their_signals()
 	politics_changed.emit()
@@ -280,7 +280,7 @@ func _skeletons_surface(chance: float) -> void:
 		_assign_knowers(s)
 		if sim.session.rng.chance(chance if chance >= 1.0 else chance * knower_factor(s)):
 			s["out"] = true
-			var change := int(TRUST_SKELETON.get(str(s["severity"]), -1))
+			var change := roundi(int(TRUST_SKELETON.get(str(s["severity"]), -1)) * sim.session.agency.scandal_factor())
 			sim.session.service.trust = clampi(sim.session.service.trust + change, 0, 100)
 			var when := sim.session.date_at(int(s["tick"])).format_long()
 			var report := sim.session.knowledge.add_report(sim.session.tick, "", "Scandal: the service's past",
@@ -320,7 +320,7 @@ func knower_factor(s: Dictionary) -> float:
 
 
 func silence_cost() -> int:
-	return SILENCE_COST * ServiceState.MONEY_SCALE
+	return roundi(SILENCE_COST * ServiceState.MONEY_SCALE * maxf(sim.session.mod("silence_cost_mult", 1.0), 0.3))
 
 
 ## Pays the knowers of a skeleton to keep quiet (a promotion, a posting, cash).
@@ -331,9 +331,9 @@ func buy_silence(index: int) -> bool:
 	var s: Dictionary = hidden[index]
 	_assign_knowers(s)
 	var knowers: Array = s["knowers"]
-	if knowers.is_empty() or _service().money < silence_cost():
+	if knowers.is_empty() or not _service().can_pay_covert(silence_cost()):
 		return false
-	_service().money -= silence_cost()
+	_service().pay_covert(silence_cost())
 	for id in knowers:
 		sim.session.actors.grievance[str(id)] = maxf(float(sim.session.actors.grievance.get(str(id), 50.0)) - 30.0, 0.0)
 	s["knowers"] = []

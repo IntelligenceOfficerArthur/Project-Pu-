@@ -51,7 +51,7 @@ func test_founding_sets_levels_and_the_chief() -> void:
 	assert_true(session.mod("foreign_cost_mult", 1.0) < 1.0, "a strong foreign directorate makes work abroad cheaper")
 
 
-func test_a_dismissed_chief_is_replaced_until_the_agency_is_dissolved() -> void:
+func test_a_dismissed_chief_is_replaced_then_reformed_then_dissolved() -> void:
 	var g := _prepared(3)
 	var session: GameSession = g[0]
 	var agency: AgencySystem = g[2]
@@ -67,8 +67,14 @@ func test_a_dismissed_chief_is_replaced_until_the_agency_is_dissolved() -> void:
 		assert_eq(session.service.trust, clampi(AgencySystem.NEW_CHIEF_TRUST + int(registry.get_entry("chief_backgrounds", session.agency.chief_background).get("effects", {}).get("trust", 0)), 15, 95), "a fresh start")
 	assert_eq(needed[0], Agency.MAX_DISMISSALS - 1)
 	agency.dismiss_chief("Test.")
-	assert_eq(session.phase, GamePhase.Id.GAME_OVER, "too many dismissals: the agency is dissolved")
-	assert_eq(session.agency.chiefs.size(), Agency.MAX_DISMISSALS)
+	assert_ne(session.phase, GamePhase.Id.GAME_OVER, "the first time, the service is reformed instead")
+	assert_eq(session.agency.reforms, 1)
+	assert_eq(session.agency.branches.size(), 1)
+	assert_eq(str(session.agency.branches[0]["form"]), "ministry")
+	while session.phase != GamePhase.Id.GAME_OVER:
+		assert_true(agency.appoint(session.agency.candidates[0]))
+		agency.dismiss_chief("Test.")
+	assert_eq(session.agency.chiefs.size(), Agency.MAX_DISMISSALS + Agency.MAX_DISMISSALS - 1, "dissolved after the reformed service fails as well")
 
 
 func test_upgrading_a_directorate_costs_and_helps() -> void:

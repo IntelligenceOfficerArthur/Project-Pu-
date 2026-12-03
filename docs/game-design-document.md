@@ -1571,3 +1571,127 @@ The paper and typewriter style is gone. Every screen now uses a flat, dark opera
 - Only documents longer than 16 lines fold their sections.
 
 **Map screen:** the hover card, actor bar and section panel use the dark panel style. The rail's counts are red badges in the icon's corner. The actor icons were redrawn in light strokes.
+
+## 29. The intelligence community: origins, branches, capabilities (built)
+
+The player runs a whole *intelligence community*, not a single office. The community has three layers, each a strategic choice:
+- **Where it came from:** the origin.
+- **How it is organised:** one to three branches, each with a form, duties and its own officers.
+- **What it is good at:** capabilities.
+
+Money, too, now comes in official and dark forms. The mechanics follow the agency design of the espionage strategy game the project is inspired by. The names, numbers and content are PUČ's own. Code: `core/intel/community_system.gd` (CommunitySystem), with state in `Agency` and `ServiceState.illicit`. Data: `data/agency_origins.json`, `data/agency_forms.json`, `data/capabilities.json`.
+
+### 29.1 Origins
+At founding the player picks one of the origins open to their country. Each sets up the branches, their forms and craft, starting capabilities, money, trust, other modifiers, and secrets already in the cupboard (skeletons).
+- **The Old Hands.** Veterans of the defeated wartime service, paid by a great power. One patron-funded branch with first-rate craft; military affairs 2, direct action 1, deep state 1. Trust −15 and two wartime skeletons. Needs a patron, so it is not available to a superpower.
+- **New civilian services.** Two independent services, one at home and one abroad, both green. +0.3M and trust +5. Foreign services recruit our people 20% more easily. Politics 1, science 1.
+- **Police special branch.** One police branch: many officers at home, clumsy abroad, amateurish craft. Criminal investigation 2, persuasion 1.
+- **The party's security organs.** Only in one-party states, personalist dictatorships and juntas. State security (party form, home and signals) and a skilled foreign directorate (ministry form). Doctrine 2, deep state 2, persuasion 1. Deeply infiltrated (+15% foreign recruitment) and one skeleton from an old purge.
+- **Army intelligence department.** One military branch, competent. Military affairs 3, irregular warfare 1, signals 1.
+- **The resistance network.** One secret organisation, competent. Irregular warfare 3, persuasion 2, doctrine 1. −0.2M, trust +5, 6 man-hours fewer, and one skeleton (post-war executions).
+
+Without an origin (quick start and tests) the service is a single independent branch of average craft with no capabilities.
+
+### 29.2 Branches, duties and forms
+**Duties.** There are four: security at home, intelligence abroad, military intelligence and signals. Each belongs to exactly one branch. The layouts are:
+1. One service for everything.
+2. Home + abroad. Abroad includes military and signals.
+3. Home + abroad (with military) + a signals agency.
+
+At founding the organisation can be kept "as it grew up" or changed to a layout. Splitting or merging branches carries tradecraft over from whichever branch held each duty.
+
+**Forms.** Each branch has an organisational form. Each form changes costs, legal powers (warrants), risks and budget. A form's effects for a duty apply only if the branch holds that duty.
+- *Independent:* 5% cheaper abroad.
+- *Ministry:* +1 warrant, budget +10%, scandals surface 15% more often.
+- *Military:* the army is happier. At home, −1 warrant and riskier work. Better readings of the great powers.
+- *Police:* at home, cheaper work, +6 man-hours and faster cases; abroad, 25% dearer.
+- *Party:* only in autocracies. At home, +2 warrants and more signs noticed. Scandals surface 30% less often; 10% dearer abroad.
+- *Patron-funded:* needs a patron. +0.06M a month from the patron, but the government budget is 40% lower. Foreign services recruit our people 10% more easily; work abroad is safer.
+- *Secret organisation:* +0.03M dark money a month. +2 warrants at home. Scandals surface 30% more often; budget −20%.
+
+**Wide or tall.** Each branch beyond the first gives +1 warrant, its own legal mandate. It also costs 4 man-hours in overheads, and foreign services find our people 5% easier to recruit, because there are more doors to knock on. In exchange, a scandal lands on one branch only: trust lost to a surfacing skeleton is ×0.8 with two branches and ×0.65 with three.
+
+**Changing the organisation in play.** Reorganising to another layout, or changing a branch's form, costs 0.3M and −3 trust, and each affected branch loses 5 craft in the upheaval. A reorganisation can happen at most once a year.
+
+### 29.3 Tradecraft, training and hiring
+Each branch has a tradecraft from 10 to 90, shown as words: amateurish, green, competent, experienced, first-rate.
+
+Craft above 50 lowers the risk of the branch's duties by (craft − 50)/300. Below 50 it raises them by the same amount:
+- **Home** duty: risk at home.
+- **Foreign** duty: risk abroad, and half as much on operation failure.
+- **Military** duty: readings of the great powers.
+- **Signals** duty: confirmations.
+
+Programmes for officers:
+- **Training:** 0.1M and 90 days, +10 craft, up to 90.
+- **Hiring:** 0.15M and 60 days, +6 man-hours, but the new intake lowers the branch's craft by 4. Hiring first rebuilds hours the government has cut. This is the classic choice between quantity and quality.
+
+### 29.4 Capabilities
+There are twelve optional specialisations, each with levels 0–3 (absent, basic, capable, excellent). Effects per level:
+
+| Capability | Effect per level |
+|---|---|
+| Persuasion | recruiting sources +8% |
+| Politics and diplomacy | budget +5%; buying silence 15% cheaper |
+| Science and technology | operations get ready 10% faster; confirmations +2% |
+| Business and money | +0.02M dark money a month; 3% cheaper abroad |
+| Press and culture | leaks +8% likelier to bring someone down; our scandals surface 10% less often |
+| Signals and codes | confirmations +3%; noise −4% |
+| Irregular warfare | 5% safer abroad |
+| Military affairs | readings of the great powers +0.07; army grievance −2 |
+| Direct action | operations fail 8% less often |
+| Criminal investigation | cases 8% faster; trials win more trust |
+| Doctrine and ideology | foreign services recruit our people 8% less easily |
+| Deep state | +0.5 warrant; scandals surface 12% less often |
+
+**Building a level.** A programme costs 0.12M × the level being reached and takes 60 days × that level. At most two programmes (capabilities, training or hiring) run at once.
+
+**Small countries.** A country of fewer than 10 million people that is not a superpower cannot take a technical capability (science, signals) beyond level 2.
+
+**Renewals.** Each month a capability at level 2 or more has a 5% chance of needing fresh money: 0.05M × its level within 60 days, for equipment, camps, expenses and the like. Unpaid, it loses a level.
+
+### 29.5 Dark money
+`ServiceState.illicit` is money outside the books.
+
+Where it comes from:
+- *Extortion:* a person's file → Secrets → "Make them pay". This brings 20 + 40 × severity thousand, ×1.5 with documents. It works once per secret, and not on a falsehood without documents. The target becomes bitter (+30 grievance) and an illegal skeleton is recorded. If the target is at home, there is a 15% chance they complain: −3 trust.
+- Front companies (business capability).
+- A secret organisation's own sources.
+
+How it is spent:
+- It pays covert costs first: bribes in operations and the knowers' silence. It never pays for hiring or programmes.
+- *Laundering* moves it all into the official funds at 70%, with a 25% chance of leaving a skeleton.
+
+The top bar shows it as "(+0.12M dark)".
+
+### 29.6 Cuts and reform
+**Cuts.** When trust is below 25, at most once a year, the government demands cuts. It appears in the inbox under TO DECIDE. The Director has three answers:
+- *Offer a scapegoat:* an officer is dismissed; +6 trust; officers' grievance +10.
+- *Accept the cuts:* −10 man-hours until hiring rebuilds them; +8 trust.
+- *Refuse:* −4 trust.
+
+No answer within 30 days counts as a refusal.
+
+**Reform.** The first time the Director dismissals reach the limit (3), the government does not dissolve the service. It remakes it:
+- one ministry branch holding all duties;
+- craft averaged and reduced by 15;
+- every capability −1;
+- programmes, renewals and cuts cleared;
+- the files purged, so all hidden skeletons are gone;
+- the dismissal count reset to 1.
+
+A second failure dissolves it as before.
+
+### 29.7 Interface
+- **Founding screen:** an ORIGIN grid of the origins open to the country. Clicking one shows its page: branches with forms and craft, capabilities, strengths and weaknesses. An *Organisation* picker sits below it, then the directorate points and the Director candidates.
+- **Agency file:** sections for ORIGIN, BRANCHES, CAPABILITIES (with due renewals), PROGRAMMES UNDER WAY, dark money, and any demand for cuts.
+  - Main actions: answer the cuts, pay a renewal, launder.
+  - Menus: *Capabilities ▾* (one programme per capability), *Officers ▾* (train or hire, per branch), *Organisation ▾* (layouts and forms), *Expand ▾* (directorates).
+- **Inbox:** demands for cuts and due renewals appear under TO DECIDE and count in the inbox badge.
+
+### 29.8 Not built (yet)
+- *Transferable funds* for financing other actors.
+- *Customers* who buy intelligence.
+- Operations fought branch against branch, chosen by which duty the target falls under.
+
+Directorates (section 4.0) stay as the community's core departments; capabilities are the optional specialisations on top of them.

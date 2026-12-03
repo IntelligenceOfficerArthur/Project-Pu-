@@ -30,6 +30,7 @@ var captives: CaptiveSystem = null
 var operations: OperationSystem = null
 var secrets: SecretSystem = null
 var escalation: EscalationSystem = null
+var community: CommunitySystem = null
 ## The world map (provinces, distances), loaded once.
 var map: MapData = null
 ## Developer view: shows the hidden truth (true values, plans, plants).
@@ -46,12 +47,17 @@ func has_session() -> bool:
 
 ## Starts a new run without the setup screens (tests, quick start): the first
 ## offered country, a default agency and the first candidate as chief.
-func new_game(seed_value: int = -1, home_history_id: String = "") -> void:
+## origin_index >= 0 picks that one of the origins open to the country (cycling).
+func new_game(seed_value: int = -1, home_history_id: String = "", origin_index: int = -1) -> void:
 	if seed_value < 0:
 		seed_value = randi()  # the only use of the global RNG: choosing a seed
 	_prepared = _build(seed_value, home_history_id)
 	var candidates := prepare_agency()
-	found_agency("", {}, candidates[0])
+	var extra := {}
+	if origin_index >= 0:
+		var origins := CommunitySystem.new(Simulation.new(_prepared), Data.registry).available_origins()
+		extra["origin"] = str(origins[origin_index % origins.size()]["id"])
+	found_agency("", extra, candidates[0])
 
 
 ## A world being prepared: generated, but the game has not started yet.
@@ -98,6 +104,7 @@ func prepared_agency() -> AgencySystem:
 
 ## Founds the agency (name, extra directorate points) with its first chief,
 ## and starts the game.
+## points may also carry "origin", "layout" and "forms" (see AgencySystem.found).
 func found_agency(agency_name: String, points: Dictionary, chief_id: String) -> void:
 	_prepared_agency.found(agency_name, points)
 	_prepared_agency.appoint(chief_id, true)
@@ -283,6 +290,11 @@ func _set_session(new_session: GameSession) -> void:
 	simulation.add_system(escalation)
 	escalation.resources_changed.connect(EventBus.resources_changed.emit)
 	escalation.report_received.connect(EventBus.report_received.emit)
+	community = CommunitySystem.new(simulation, Data.registry)
+	community.politics = politics
+	simulation.add_system(community)
+	community.resources_changed.connect(EventBus.resources_changed.emit)
+	community.report_received.connect(EventBus.report_received.emit)
 	actors.news.connect(func(r: Dictionary) -> void:
 		EventBus.news.emit(r)
 		EventBus.report_received.emit(r))
